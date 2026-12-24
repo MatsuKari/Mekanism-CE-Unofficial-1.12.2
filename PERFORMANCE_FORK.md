@@ -31,3 +31,22 @@ No blocks, items, recipes or config options were removed, and worlds from 10.0.5
 
 - Works with old versions of Flux Networks again by falling back to Forge Energy (#216).
 - Missing fluid and gas textures no longer crash the GUI (#202).
+
+## Multiblock interaction (10.0.5.2222)
+
+- Right-clicking any block on the shell of a formed structure opens its screen, including structural glass, reactor glass,
+  the laser focus matrix, ports and evaporation blocks. The distance check uses the clicked block, not the controller.
+- The particles shown when a structure forms appear again on the largest turbine and fission reactor.
+
+## Backported from Mekanism 10 (10.0.5.2222)
+
+Code, models, textures and sounds come from [Mekanism](https://github.com/mekanism/Mekanism) (MIT license), adapted to 1.12.2.
+
+- Pigment extractor, pigment mixer, painting machine, the 16 pigments and the dye base, with JEI pages.
+  - Lapis lazuli, bone meal, cocoa beans and ink sacs give 256 mB like any other dye, because they are the dyes in 1.12.
+    The higher amounts of Mekanism 10 would multiply them for free.
+  - Painting a carpet takes 256 mB as in current versions of Mekanism. Version 10.1 took 32 mB and gave 128 mB back.
+- Missing crusher, enrichment chamber and combiner recipes for items that exist in 1.12.2. Existing recipes were not changed.
+- The antiprotonic nucleosynthesizer uses the antimatter amounts and times of Mekanism 10, and has its other recipes for
+  items that exist in 1.12.2. The recipes that only this mod has are still there.
+- The SPS already used the values of Mekanism 10. The polonium per antimatter and the energy are now config options.

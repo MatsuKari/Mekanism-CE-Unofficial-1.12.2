@@ -312,6 +312,9 @@ public class CommonProxy implements IGuiProvider {
             case 78 -> new ContainerSPSMultiblock(player.inventory, (TileEntityContainerBlock) tileEntity);
             case 79 ->
                     new ContainerDimensionalStabilizer(player.inventory, (TileEntityDimensionalStabilizer) tileEntity);
+            case 100 -> new ContainerPigmentExtractor(player.inventory, (TileEntityPigmentExtractor) tileEntity);
+            case 101 -> new ContainerPigmentMixer(player.inventory, (TileEntityPigmentMixer) tileEntity);
+            case 102 -> new ContainerPaintingMachine(player.inventory, (TileEntityPaintingMachine) tileEntity);
             case QIOGuiConstants.DRIVE_ARRAY ->
                     new ContainerQIODriveArray(player.inventory, (TileEntityQIODriveArray) tileEntity);
             case QIOGuiConstants.DRIVE_ARRAY_FREQUENCY ->
@@ -387,6 +390,9 @@ public class CommonProxy implements IGuiProvider {
             case 77 -> false;
             case 78 -> tile instanceof TileEntitySPSCasing;
             case 79 -> tile instanceof TileEntityDimensionalStabilizer;
+            case 100 -> tile instanceof TileEntityPigmentExtractor;
+            case 101 -> tile instanceof TileEntityPigmentMixer;
+            case 102 -> tile instanceof TileEntityPaintingMachine;
             case QIOGuiConstants.DRIVE_ARRAY, QIOGuiConstants.DRIVE_ARRAY_FREQUENCY ->
                     tile instanceof TileEntityQIODriveArray;
             case QIOGuiConstants.DASHBOARD -> tile instanceof TileEntityQIODashboard;

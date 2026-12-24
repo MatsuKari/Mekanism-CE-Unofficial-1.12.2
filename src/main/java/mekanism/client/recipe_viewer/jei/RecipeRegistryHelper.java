@@ -99,6 +99,18 @@ public final class RecipeRegistryHelper {
         mekanism.client.jei.RecipeRegistryHelper.registerFarm(registry);
     }
 
+    public static void registerPigmentExtractor(IModRegistry registry) {
+        mekanism.client.jei.RecipeRegistryHelper.registerPigmentExtractor(registry);
+    }
+
+    public static void registerPigmentMixer(IModRegistry registry) {
+        mekanism.client.jei.RecipeRegistryHelper.registerPigmentMixer(registry);
+    }
+
+    public static void registerPaintingMachine(IModRegistry registry) {
+        mekanism.client.jei.RecipeRegistryHelper.registerPaintingMachine(registry);
+    }
+
     public static void registerAntiprotonicNucleosynthesizer(IModRegistry registry) {
         mekanism.client.jei.RecipeRegistryHelper.registerAntiprotonicNucleosynthesizer(registry);
     }

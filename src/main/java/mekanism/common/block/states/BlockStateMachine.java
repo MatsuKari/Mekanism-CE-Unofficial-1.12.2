@@ -140,7 +140,12 @@ public class BlockStateMachine extends ExtendedBlockState {
         MODIFICATION_STATION(MachineBlock.MACHINE_BLOCK_4, 11, "Modification_Station", 75, TileEntityModificationStation::new, true, true, true, Plane.HORIZONTAL, false, false, false),
         RADIOACTIVE_WASTE_BARREL(MachineBlock.MACHINE_BLOCK_4, 12, "radioactive_waste_barrel", -1, TileEntityRadioactiveWasteBarrel::new, false, false, false, Plane.HORIZONTAL, false, false, false),
         SPS(MachineBlock.MACHINE_BLOCK_4, 13, "sps", 76, TileEntitySPS::new, true, false, false, Plane.HORIZONTAL, true, false, false),
-        DIMENSIONAL_STABILIZER(MachineBlock.MACHINE_BLOCK_4, 14, "dimensional_stabilizer", 79, TileEntityDimensionalStabilizer::new, true, false, true, BlockStateUtils.NO_ROTATION, true, true, true);
+        DIMENSIONAL_STABILIZER(MachineBlock.MACHINE_BLOCK_4, 14, "dimensional_stabilizer", 79, TileEntityDimensionalStabilizer::new, true, false, true, BlockStateUtils.NO_ROTATION, true, true, true),
+
+        //Pigment machines, always keep them last to not move the ordinals of the other machines
+        PIGMENT_EXTRACTOR(MachineBlock.MACHINE_BLOCK_3, 8, "PigmentExtractor", 100, TileEntityPigmentExtractor::new, true, false, true, Plane.HORIZONTAL, true, true, true),
+        PIGMENT_MIXER(MachineBlock.MACHINE_BLOCK_3, 15, "PigmentMixer", 101, TileEntityPigmentMixer::new, true, true, true, Plane.HORIZONTAL, true, false, false),
+        PAINTING_MACHINE(MachineBlock.MACHINE_BLOCK_4, 15, "PaintingMachine", 102, TileEntityPaintingMachine::new, true, false, true, Plane.HORIZONTAL, true, true, true);
 
 
         private static final Map<MachineBlock, Int2ReferenceMap<MachineType>> VALID_METAS = new EnumMap<>(MachineBlock.class);
@@ -290,6 +295,9 @@ public class BlockStateMachine extends ExtendedBlockState {
                 case RECYCLER -> MekanismConfig.current().usage.recycler.val();
                 case AMBIENT_ACCUMULATOR_ENERGY -> MekanismConfig.current().usage.AmbientAccumulatorEnergy.val();
                 case MODIFICATION_STATION -> MekanismConfig.current().usage.modificationStation.val();
+                case PIGMENT_EXTRACTOR -> MekanismConfig.current().usage.pigmentExtractor.val();
+                case PIGMENT_MIXER -> MekanismConfig.current().usage.pigmentMixer.val();
+                case PAINTING_MACHINE -> MekanismConfig.current().usage.paintingMachine.val();
                 case DIMENSIONAL_STABILIZER -> 5000;
                 default -> 0;
             };
@@ -342,6 +350,9 @@ public class BlockStateMachine extends ExtendedBlockState {
                 case HYBRID_STORAGE -> MekanismConfig.current().storage.HybridStorageEnergy.val();
                 case MODIFICATION_STATION -> MekanismConfig.current().storage.modificationStation.val();
                 case SPS -> 1000000000; //todo
+                case PIGMENT_EXTRACTOR -> MekanismConfig.current().storage.pigmentExtractor.val();
+                case PIGMENT_MIXER -> MekanismConfig.current().storage.pigmentMixer.val();
+                case PAINTING_MACHINE -> MekanismConfig.current().storage.paintingMachine.val();
                 case DIMENSIONAL_STABILIZER -> 40000;
                 default -> 400 * getUsage();
             };

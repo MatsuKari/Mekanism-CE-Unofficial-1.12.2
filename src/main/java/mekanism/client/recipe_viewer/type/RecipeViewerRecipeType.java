@@ -39,6 +39,9 @@ public final class RecipeViewerRecipeType {
     public static final IRecipeViewerRecipeType<?> NUCLEOSYNTHESIZING = MekanismJEIRecipeType.NUCLEOSYNTHESIZING;
     public static final IRecipeViewerRecipeType<?> ENERGY_CONVERSION = MekanismJEIRecipeType.ENERGY_CONVERSION;
     public static final IRecipeViewerRecipeType<?> NUTRITIONAL_LIQUIFICATION = MekanismJEIRecipeType.NUTRITIONAL_LIQUIFICATION;
+    public static final IRecipeViewerRecipeType<?> PIGMENT_EXTRACTING = MekanismJEIRecipeType.PIGMENT_EXTRACTING;
+    public static final IRecipeViewerRecipeType<?> PIGMENT_MIXING = MekanismJEIRecipeType.PIGMENT_MIXING;
+    public static final IRecipeViewerRecipeType<?> PAINTING = MekanismJEIRecipeType.PAINTING;
 
     public static final IRecipeViewerRecipeType<?> METALLURGIC_INFUSING = simple(Recipe.METALLURGIC_INFUSER.getJEICategory());
     public static final IRecipeViewerRecipeType<?> EVAPORATING = simple(Recipe.THERMAL_EVAPORATION_PLANT.getJEICategory());

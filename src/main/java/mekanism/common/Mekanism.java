@@ -486,6 +486,9 @@ public class Mekanism {
         registerTileEntity(TileEntitySPSPort.class, "sps_port");
         registerTileEntity(TileEntityOrganicFarm.class, "organic_farm");
         registerTileEntity(TileEntityAntiprotonicNucleosynthesizer.class, "antiprotonic_nucleosynthesizer");
+        registerTileEntity(TileEntityPigmentExtractor.class, "pigment_extractor");
+        registerTileEntity(TileEntityPigmentMixer.class, "pigment_mixer");
+        registerTileEntity(TileEntityPaintingMachine.class, "painting_machine");
         registerTileEntity(TileEntityStamping.class, "stamping");
         registerTileEntity(TileEntityRolling.class, "rolling");
         registerTileEntity(TileEntityBrushed.class, "brushed");
@@ -905,6 +908,7 @@ public class Mekanism {
          * ADD START
          */
         event.blacklist(MekanismBlocks.MachineBlock3, 9); // Isotopic Centrifuge
+        event.blacklist(MekanismBlocks.MachineBlock3, 15); // Pigment Mixer
         /**
          * ADD END
          */

@@ -2601,3 +2601,31 @@ configuration.mekanism.client.qio.tooltip=Settings for configuring Mekanism's QI
 
 cmd.mek.radiation.unavailable=Radiation data is unavailable or radiation is disabled; no change was made.
 radiation.data.unavailable=Radiation unavailable
+
+#Pigment machines
+item.dye_base.name=Dye Base
+tile.MachineBlock3.PigmentExtractor.name=Pigment Extractor
+tooltip.PigmentExtractor=A machine used to extract pigments from blocks and items.
+sound_event.mekanism.tile.machine.pigment_extractor=Pigment extractor extracts
+tile.MachineBlock3.PigmentMixer.name=Pigment Mixer
+tooltip.PigmentMixer=A sturdy machine capable of mixing two pigments together to produce a new pigment.
+sound_event.mekanism.tile.machine.pigment_mixer=Pigment mixer sloshes
+tile.MachineBlock4.PaintingMachine.name=Painting Machine
+tooltip.PaintingMachine=A machine used to color blocks and items via a careful application of a stored pigment.
+sound_event.mekanism.tile.machine.painting_machine=Painting machine sprays
+gas.pigment_white=White Pigment
+gas.pigment_orange=Orange Pigment
+gas.pigment_magenta=Magenta Pigment
+gas.pigment_light_blue=Light Blue Pigment
+gas.pigment_yellow=Yellow Pigment
+gas.pigment_lime=Lime Pigment
+gas.pigment_pink=Pink Pigment
+gas.pigment_gray=Gray Pigment
+gas.pigment_light_gray=Light Gray Pigment
+gas.pigment_cyan=Cyan Pigment
+gas.pigment_purple=Purple Pigment
+gas.pigment_blue=Blue Pigment
+gas.pigment_brown=Brown Pigment
+gas.pigment_green=Green Pigment
+gas.pigment_red=Red Pigment
+gas.pigment_black=Black Pigment

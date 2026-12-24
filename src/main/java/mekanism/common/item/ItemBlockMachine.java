@@ -350,7 +350,8 @@ public class ItemBlockMachine extends ItemBlock implements ILegacyEnergizedItem,
             place = MekanismUtils.isValidBoundingBlockPosition(world, pos.up(), pos)
                     && MekanismUtils.isValidBoundingBlockPosition(world, pos.offset(right), pos)
                     && MekanismUtils.isValidBoundingBlockPosition(world, pos.offset(right).up(), pos);
-        } else if (type == MachineType.SOLAR_NEUTRON_ACTIVATOR || type == MachineType.SEISMIC_VIBRATOR || type == MachineType.ISOTOPIC_CENTRIFUGE) {
+        } else if (type == MachineType.SOLAR_NEUTRON_ACTIVATOR || type == MachineType.SEISMIC_VIBRATOR || type == MachineType.ISOTOPIC_CENTRIFUGE ||
+                type == MachineType.PIGMENT_MIXER) {
             BlockPos abovePos = pos.up();
             if (!MekanismUtils.isValidBoundingBlockPosition(world, abovePos, pos)) {
                 place = false;

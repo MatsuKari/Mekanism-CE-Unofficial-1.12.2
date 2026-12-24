@@ -1,0 +1,20 @@
+{
+  "type": "forge:ore_shapeless",
+  "ingredients": [
+    {
+      "type": "forge:ore_dict",
+      "ore": "dustWood"
+    },
+    {
+      "type": "forge:ore_dict",
+      "ore": "dustWood"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    }
+  ],
+  "result": {
+    "item": "mekanism:dye_base",
+    "count": 3
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "result": {
+    "item": "mekanism:machineblock3",
+    "data": 15
+  },
+  "pattern": [
+    "ACA",
+    "HXH",
+    "ACA"
+  ],
+  "type": "mekanism:ore_shaped",
+  "conditions": [
+    {
+      "type": "mekanism:recipe_enabled",
+      "machineType": "PigmentMixer"
+    }
+  ],
+  "key": {
+    "A": {
+      "item": "mekanism:reinforcedalloy"
+    },
+    "C": {
+      "item": "#CIRCUITELITE"
+    },
+    "H": {
+      "item": "mekanism:hdpe_rod"
+    },
+    "X": {
+      "item": "mekanism:basicblock",
+      "data": 8
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+      "forge_marker": 1,
+      "defaults": {
+            "model": "mekanism:pigment_extractor"
+      },
+      "variants": {
+            "facing": {
+                  "east": {"y": 90},
+                  "south": {"y": 180},
+                  "north": {},
+                  "west": {"y": -90}
+            },
+            "active": {
+                  "true": {
+                    "model": "mekanism:pigment_extractor_active"
+                  },
+                  "false": {}
+            },
+            "inventory": [{}]
+      }
+}

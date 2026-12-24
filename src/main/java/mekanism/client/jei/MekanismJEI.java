@@ -1,5 +1,8 @@
 package mekanism.client.jei;
 
+import mekanism.client.jei.machine.other.PaintingRecipeCategory;
+import mekanism.client.jei.machine.chemical.PigmentMixerRecipeCategory;
+import mekanism.client.jei.machine.chemical.PigmentExtractorRecipeCategory;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -177,6 +180,9 @@ public class MekanismJEI implements IModPlugin {
         addRecipeCategory(registry, MachineType.NUTRITIONAL_LIQUIFIER, new ItemStackToFluidOptionalItemRecipeCategory(guiHelper, RecipeViewerRecipeType.NUTRITIONAL_LIQUIFICATION, false));
         addRecipeCategory(registry, MachineType.ORGANIC_FARM, new FarmMachineRecipeCategory(guiHelper, Recipe.ORGANIC_FARM.getJEICategory(), "tile.MachineBlock3.OrganicFarm.name", ProgressType.TALL_RIGHT));
         addRecipeCategory(registry, MachineType.ANTIPROTONIC_NUCLEOSYNTHESIZER, new NucleosynthesizingRecipeCategory(guiHelper, RecipeViewerRecipeType.NUCLEOSYNTHESIZING));
+        addRecipeCategory(registry, MachineType.PIGMENT_EXTRACTOR, new PigmentExtractorRecipeCategory<>(guiHelper));
+        addRecipeCategory(registry, MachineType.PIGMENT_MIXER, new PigmentMixerRecipeCategory<>(guiHelper));
+        addRecipeCategory(registry, MachineType.PAINTING_MACHINE, new PaintingRecipeCategory<>(guiHelper));
         addRecipeCategory(registry, MachineType.STAMPING, new ItemStackToItemStackRecipeCategory(guiHelper, RecipeViewerRecipeType.STAMPING));
         addRecipeCategory(registry, MachineType.ROLLING, new ItemStackToItemStackRecipeCategory(guiHelper, RecipeViewerRecipeType.ROLLING));
         addRecipeCategory(registry, MachineType.BRUSHED, new ItemStackToItemStackRecipeCategory(guiHelper, RecipeViewerRecipeType.BRUSHED));
@@ -251,6 +257,9 @@ public class MekanismJEI implements IModPlugin {
         mekanism.client.recipe_viewer.jei.RecipeRegistryHelper.registerNutritional(registry);
         mekanism.client.recipe_viewer.jei.RecipeRegistryHelper.registerFarm(registry);
         mekanism.client.recipe_viewer.jei.RecipeRegistryHelper.registerAntiprotonicNucleosynthesizer(registry);
+        mekanism.client.recipe_viewer.jei.RecipeRegistryHelper.registerPigmentExtractor(registry);
+        mekanism.client.recipe_viewer.jei.RecipeRegistryHelper.registerPigmentMixer(registry);
+        mekanism.client.recipe_viewer.jei.RecipeRegistryHelper.registerPaintingMachine(registry);
         mekanism.client.recipe_viewer.jei.RecipeRegistryHelper.registerStamping(registry);
         mekanism.client.recipe_viewer.jei.RecipeRegistryHelper.registerRolling(registry);
         mekanism.client.recipe_viewer.jei.RecipeRegistryHelper.registerBrushed(registry);

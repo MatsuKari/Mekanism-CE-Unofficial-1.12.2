@@ -1,6 +1,8 @@
 package mekanism.common;
 
 
+import mekanism.common.recipe.ParityRecipes;
+import mekanism.common.recipe.PigmentRecipes;
 import mekanism.api.EnumColor;
 import mekanism.api.gas.GasRegistry;
 import mekanism.api.gas.GasStack;
@@ -439,15 +441,25 @@ public class MekanismRecipe {
             });
         }
 
+        PigmentRecipes.addRecipes();
+        ParityRecipes.addRecipes();
+
         //Antiprotonic Nucleosynthesizer Recipes
         if (MekanismConfig.current().general.machinesManager.isEnabled(BlockStateMachine.MachineType.ANTIPROTONIC_NUCLEOSYNTHESIZER)) {
-            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.WOOL, 1, 8), new GasStack(MekanismFluids.Antimatter, 500), new ItemStack(Blocks.QUARTZ_BLOCK), 0, 500);
-            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.WOOL, 1, 4), new GasStack(MekanismFluids.Antimatter, 500), new ItemStack(Blocks.GLOWSTONE), 0, 500);
-            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(MekanismItems.Ingot, 1, 6), new GasStack(MekanismFluids.Antimatter, 500), new ItemStack(Items.IRON_INGOT), 0, 500);
-            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Items.COAL), new GasStack(MekanismFluids.Antimatter, 500), new ItemStack(Items.DIAMOND), 0, 1000);
-            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Items.DIAMOND), new GasStack(MekanismFluids.Antimatter, 500), new ItemStack(Items.EMERALD), 0, 1000);
-            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.WOOL, 1, 14), new GasStack(MekanismFluids.Antimatter, 500), new ItemStack(Blocks.REDSTONE_BLOCK), 0, 500);
-            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.WOOL, 1, 11), new GasStack(MekanismFluids.Antimatter, 500), new ItemStack(Blocks.LAPIS_BLOCK), 0, 500);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.WOOL, 1, 8), new GasStack(MekanismFluids.Antimatter, 2), new ItemStack(Blocks.QUARTZ_BLOCK), 0, 500);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.WOOL, 1, 4), new GasStack(MekanismFluids.Antimatter, 2), new ItemStack(Blocks.GLOWSTONE), 0, 500);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(MekanismItems.Ingot, 1, 6), new GasStack(MekanismFluids.Antimatter, 1), new ItemStack(Items.IRON_INGOT), 0, 200);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Items.COAL), new GasStack(MekanismFluids.Antimatter, 4), new ItemStack(Items.DIAMOND), 0, 1000);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Items.DIAMOND), new GasStack(MekanismFluids.Antimatter, 4), new ItemStack(Items.EMERALD), 0, 1000);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.WOOL, 1, 14), new GasStack(MekanismFluids.Antimatter, 2), new ItemStack(Blocks.REDSTONE_BLOCK), 0, 500);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.WOOL, 1, 11), new GasStack(MekanismFluids.Antimatter, 2), new ItemStack(Blocks.LAPIS_BLOCK), 0, 500);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.RED_FLOWER, 1, OreDictionary.WILDCARD_VALUE), new GasStack(MekanismFluids.Antimatter, 2), new ItemStack(Blocks.CHORUS_FLOWER), 0, 500);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.YELLOW_FLOWER), new GasStack(MekanismFluids.Antimatter, 2), new ItemStack(Blocks.CHORUS_FLOWER), 0, 500);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Items.EGG), new GasStack(MekanismFluids.Antimatter, 4), new ItemStack(Blocks.DRAGON_EGG), 0, 1000);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Items.GOLDEN_APPLE), new GasStack(MekanismFluids.Antimatter, 3), new ItemStack(Items.GOLDEN_APPLE, 1, 1), 0, 750);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.BEACON), new GasStack(MekanismFluids.Antimatter, 3), new ItemStack(Items.END_CRYSTAL), 0, 750);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Blocks.CHEST), new GasStack(MekanismFluids.Antimatter, 2), new ItemStack(Blocks.ENDER_CHEST), 0, 500);
+            RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(Items.SKULL), new GasStack(MekanismFluids.Antimatter, 5), new ItemStack(Items.SKULL, 1, 1), 0, 1250);
             RecipeHandler.addNucleosynthesizerRecipe(new ItemStack(MekanismItems.EmptyCrystals, 64), new GasStack(MekanismFluids.UnstableDimensional, 10000), new ItemStack(MekanismItems.CosmicMatter), 80000, 2000);
         }
 

@@ -60,6 +60,10 @@ public class MekanismJEIRecipeType<RECIPE> implements IRecipeViewerRecipeType<RE
     public static final MekanismJEIRecipeType<NutritionalRecipe> NUTRITIONAL_LIQUIFICATION = machine(Recipe.NUTRITIONAL_LIQUIFIER, MachineType.NUTRITIONAL_LIQUIFIER,
             "tile.MachineBlock3.NutritionalLiquifier.name", NutritionalRecipe.class, -20, -12, 132, 62);
 
+    public static final MekanismJEIRecipeType<PigmentExtractingRecipe> PIGMENT_EXTRACTING = machine(Recipe.PIGMENT_EXTRACTOR, MachineType.PIGMENT_EXTRACTOR, "tile.MachineBlock3.PigmentExtractor.name", PigmentExtractingRecipe.class, -20, -12, 132, 62);
+    public static final MekanismJEIRecipeType<PigmentMixingRecipe> PIGMENT_MIXING = machine(Recipe.PIGMENT_MIXER, MachineType.PIGMENT_MIXER, "tile.MachineBlock3.PigmentMixer.name", PigmentMixingRecipe.class, -4, -4, 169, 79);
+    public static final MekanismJEIRecipeType<PaintingRecipe> PAINTING = machine(Recipe.PAINTING_MACHINE, MachineType.PAINTING_MACHINE, "tile.MachineBlock4.PaintingMachine.name", PaintingRecipe.class, -25, -13, 146, 60);
+
     private final ResourceLocation id;
     private final String translationKey;
     private final Class<? extends RECIPE> recipeClass;

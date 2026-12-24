@@ -12,6 +12,7 @@ import mekanism.common.MekanismItems;
 import mekanism.common.Resource;
 import mekanism.common.block.states.BlockStateMachine;
 import mekanism.common.config.MekanismConfig;
+import mekanism.common.recipe.PigmentRecipes;
 import mekanism.common.recipe.RecipeHandler;
 import mekanism.common.recipe.RecipeHandler.Recipe;
 import mekanism.common.util.StackUtils;
@@ -106,6 +107,8 @@ public final class OreDictManager {
             RecipeHandler.addChemicalOxidizerRecipe(sulfur, new GasStack(MekanismFluids.SulfurDioxide, 100));
             RecipeHandler.addEnrichmentChamberRecipe(sulfur, new ItemStack(Items.GUNPOWDER));
         });
+
+        PigmentRecipes.addOreDictRecipes();
 
         OreDictionary.getOres("dustSalt", false).forEach(salt -> RecipeHandler.addChemicalOxidizerRecipe(StackUtils.size(salt, 1), new GasStack(MekanismFluids.Brine, 15)));
 

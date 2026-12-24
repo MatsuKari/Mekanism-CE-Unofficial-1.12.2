@@ -332,6 +332,30 @@ public final class RecipeHandler {
         addRecipe(Recipe.ANTIPROTONIC_NUCLEOSYNTHESIZER, new NucleosynthesizerRecipe(inputSolid, inputGas, outputSolid, extraEnergy, ticks));
     }
 
+    /**
+     * Add a Pigment Extractor recipe.
+     *
+     * @param input  - input ItemStack
+     * @param output - pigment extracted from it
+     */
+    public static void addPigmentExtractingRecipe(ItemStack input, GasStack output) {
+        addRecipe(Recipe.PIGMENT_EXTRACTOR, new PigmentExtractingRecipe(input, output));
+    }
+
+    /**
+     * Add a Pigment Mixer recipe.
+     */
+    public static void addPigmentMixingRecipe(GasStack leftInput, GasStack rightInput, GasStack output) {
+        addRecipe(Recipe.PIGMENT_MIXER, new PigmentMixingRecipe(leftInput, rightInput, output));
+    }
+
+    /**
+     * Add a Painting Machine recipe. An input equal to the output is never painted, so the input may be a wildcard over all the colors.
+     */
+    public static void addPaintingRecipe(ItemStack input, GasStack pigment, ItemStack output) {
+        addRecipe(Recipe.PAINTING_MACHINE, new PaintingRecipe(input, pigment, output));
+    }
+
     public static void addStampingRecipe(ItemStack input, ItemStack output) {
         addRecipe(Recipe.STAMPING, new StampingRecipe(input, output));
     }
@@ -644,6 +668,21 @@ public final class RecipeHandler {
     }
 
 
+    @Nullable
+    public static PigmentExtractingRecipe getPigmentExtractingRecipe(@Nonnull ItemStackInput input) {
+        return getRecipe(input, Recipe.PIGMENT_EXTRACTOR);
+    }
+
+    @Nullable
+    public static PigmentMixingRecipe getPigmentMixingRecipe(@Nonnull ChemicalPairInput input) {
+        return getRecipe(input, Recipe.PIGMENT_MIXER);
+    }
+
+    @Nullable
+    public static PaintingRecipe getPaintingRecipe(@Nonnull NucleosynthesizerInput input) {
+        return getRecipe(input, Recipe.PAINTING_MACHINE);
+    }
+
     /**
      * Gets the Nutritional Liquifier Recipe for the ItemStackInput in the parameters.
      *
@@ -730,6 +769,17 @@ public final class RecipeHandler {
     public static boolean isInPressurizedRecipe(@Nonnull ItemStack stack) {
         if (!stack.isEmpty()) {
             for (PressurizedInput key : Recipe.PRESSURIZED_REACTION_CHAMBER.get().keySet()) {
+                if (key.containsType(stack)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isInPaintingRecipe(@Nonnull ItemStack stack) {
+        if (!stack.isEmpty()) {
+            for (NucleosynthesizerInput key : Recipe.PAINTING_MACHINE.get().keySet()) {
                 if (key.containsType(stack)) {
                     return true;
                 }
@@ -874,6 +924,15 @@ public final class RecipeHandler {
         public static final Recipe<ChemicalGasInput, GasOutput, ReplicatorGasStackRecipe> REPLICATOR_GASES_RECIPE = new Recipe<>("ReplicatorGasesRecipe", ChemicalGasInput.class, GasOutput.class, ReplicatorGasStackRecipe.class);
 
         public static final Recipe<GasAndFluidInput, FluidOutput, ReplicatorFluidStackRecipe> REPLICATOR_FLUIDSTACK_RECIPE = new Recipe<>("ReplicatorFluidStackRecipe", GasAndFluidInput.class, FluidOutput.class, ReplicatorFluidStackRecipe.class);
+
+        public static final Recipe<ItemStackInput, GasOutput, PigmentExtractingRecipe> PIGMENT_EXTRACTOR = new Recipe<>(
+                MachineType.PIGMENT_EXTRACTOR, ItemStackInput.class, GasOutput.class, PigmentExtractingRecipe.class);
+
+        public static final Recipe<ChemicalPairInput, GasOutput, PigmentMixingRecipe> PIGMENT_MIXER = new Recipe<>(
+                MachineType.PIGMENT_MIXER, ChemicalPairInput.class, GasOutput.class, PigmentMixingRecipe.class);
+
+        public static final Recipe<NucleosynthesizerInput, ItemStackOutput, PaintingRecipe> PAINTING_MACHINE = new Recipe<>(
+                MachineType.PAINTING_MACHINE, NucleosynthesizerInput.class, ItemStackOutput.class, PaintingRecipe.class);
 
         /**
          * ADD END

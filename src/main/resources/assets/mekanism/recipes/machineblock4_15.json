@@ -1,0 +1,33 @@
+{
+  "result": {
+    "item": "mekanism:machineblock4",
+    "data": 15
+  },
+  "pattern": [
+    "ACA",
+    "DXD",
+    "ACA"
+  ],
+  "type": "mekanism:ore_shaped",
+  "conditions": [
+    {
+      "type": "mekanism:recipe_enabled",
+      "machineType": "PaintingMachine"
+    }
+  ],
+  "key": {
+    "A": {
+      "item": "mekanism:enrichedalloy"
+    },
+    "C": {
+      "item": "#CIRCUITADVANCED"
+    },
+    "D": {
+      "item": "mekanism:dye_base"
+    },
+    "X": {
+      "item": "mekanism:basicblock",
+      "data": 8
+    }
+  }
+}

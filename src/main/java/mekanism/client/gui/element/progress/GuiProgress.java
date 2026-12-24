@@ -1,5 +1,13 @@
 package mekanism.client.gui.element.progress;
 
+import org.lwjgl.opengl.GL11;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.BufferBuilder;
+import mekanism.api.gas.Gas;
+import javax.annotation.Nullable;
+import java.util.function.IntSupplier;
 import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiTexturedElement;
@@ -21,6 +29,8 @@ public class GuiProgress extends GuiTexturedElement implements IRecipeViewerReci
     protected final ProgressType type;
     private IRecipeViewerRecipeType<?>[] recipeCategories;
     private BooleanSupplier warningSupplier;
+    private IntSupplier colorFrom;
+    private IntSupplier colorTo;
 
     public GuiProgress(IProgressInfoHandler.IBooleanProgressInfoHandler handler, ProgressType type, IGuiWrapper gui, int x, int y) {
         this((IProgressInfoHandler) handler, type, gui, x, y);
@@ -41,6 +51,22 @@ public class GuiProgress extends GuiTexturedElement implements IRecipeViewerReci
     public GuiProgress warning(@Nonnull mekanism.common.inventory.warning.WarningTracker.WarningType type, @Nonnull BooleanSupplier warningSupplier) {
         this.warningSupplier = ISupportsWarning.compound(this.warningSupplier, gui().trackWarning(type, warningSupplier));
         return this;
+    }
+
+    /**
+     * Tints the filled part of the bar with a gradient, from the side the progress starts at to the side it ends at.
+     */
+    public GuiProgress colored(@Nonnull IntSupplier from, @Nonnull IntSupplier to) {
+        this.colorFrom = from;
+        this.colorTo = to;
+        return this;
+    }
+
+    /**
+     * @return opaque tint of the gas, white if there is none
+     */
+    public static int getColor(@Nullable Gas gas) {
+        return gas == null ? 0xFFFFFFFF : 0xFF000000 | gas.getTint();
     }
 
     @Override
@@ -94,11 +120,38 @@ public class GuiProgress extends GuiTexturedElement implements IRecipeViewerReci
                 if (type.isReverse()) {
                     innerOffsetX += width - displayInt;
                 }
-                GuiUtils.blit(relativeX + innerOffsetX, relativeY, type.getOverlayX(warning) + innerOffsetX, type.getOverlayY(warning), displayInt, height, type.getTextureWidth(),
-                        type.getTextureHeight());
+                if (colorFrom == null || warning) {
+                    GuiUtils.blit(relativeX + innerOffsetX, relativeY, type.getOverlayX(warning) + innerOffsetX, type.getOverlayY(warning), displayInt, height, type.getTextureWidth(),
+                            type.getTextureHeight());
+                } else {
+                    blitGradient(relativeX + innerOffsetX, relativeY, type.getOverlayX(false) + innerOffsetX, type.getOverlayY(false), displayInt, height, colorFrom.getAsInt(),
+                            colorTo.getAsInt());
+                }
             }
         }
         MekanismRenderer.resetColor();
+    }
+
+    private void blitGradient(int x, int y, int u, int v, int drawWidth, int drawHeight, int from, int to) {
+        int left = type.isReverse() ? to : from;
+        int right = type.isReverse() ? from : to;
+        double minU = u / (double) type.getTextureWidth(), maxU = (u + drawWidth) / (double) type.getTextureWidth();
+        double minV = v / (double) type.getTextureHeight(), maxV = (v + drawHeight) / (double) type.getTextureHeight();
+        MekanismRenderer.resetColor();
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+        colored(buffer.pos(x, y, 0).tex(minU, minV), left);
+        colored(buffer.pos(x, y + drawHeight, 0).tex(minU, maxV), left);
+        colored(buffer.pos(x + drawWidth, y + drawHeight, 0).tex(maxU, maxV), right);
+        colored(buffer.pos(x + drawWidth, y, 0).tex(maxU, minV), right);
+        tessellator.draw();
+        GlStateManager.shadeModel(GL11.GL_FLAT);
+    }
+
+    private static void colored(BufferBuilder buffer, int color) {
+        buffer.color(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, 0xFF).endVertex();
     }
 
     protected double getProgress() {

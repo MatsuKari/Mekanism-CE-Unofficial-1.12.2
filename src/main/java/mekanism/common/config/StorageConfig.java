@@ -128,6 +128,15 @@ public class StorageConfig extends BaseConfig {
             "Base energy storage (Joules).");
 
 
+    public final DoubleOption pigmentExtractor = new DoubleOption(this, "PigmentExtractorStorage", 40000D,
+            "Base energy storage (Joules).");
+
+    public final DoubleOption pigmentMixer = new DoubleOption(this, "PigmentMixerStorage", 80000D,
+            "Base energy storage (Joules).");
+
+    public final DoubleOption paintingMachine = new DoubleOption(this, "PaintingMachineStorage", 40000D,
+            "Base energy storage (Joules).");
+
     @Override
     public String getCategory() {
         return "storage";

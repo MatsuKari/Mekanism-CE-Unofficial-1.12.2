@@ -1,0 +1,12 @@
+{
+  "parent": "mekanism:block/machine",
+  "textures": {
+    "sides": "mekanism:blocks/painting_machine/right",
+    "front": "mekanism:blocks/painting_machine/front",
+    "west": "mekanism:blocks/painting_machine/right",
+    "east": "mekanism:blocks/painting_machine/left",
+    "south": "mekanism:blocks/painting_machine/back",
+    "up": "mekanism:blocks/painting_machine/top",
+    "down": "mekanism:blocks/painting_machine/bottom"
+  }
+}

@@ -57,24 +57,22 @@ public class MekanismFluids {
     public static final Gas NutritionalPaste = new Gas("nutritionalpaste", 0XEB6CA3);
 
     //color gas
-    /*
-    public static final Gas WHITE = new Gas("white.name", 16383998);
-    public static final Gas ORANGE = new Gas("orange.name", 16351261);
-    public static final Gas MAGENTA = new Gas("magenta.name", 13061821);
-    public static final Gas LIGHT_BLUE = new Gas("lightBlue.name", 3847130);
-    public static final Gas YELLOW = new Gas("yellow.name", 16701501);
-    public static final Gas LIME = new Gas("lime.name", 8439583);
-    public static final Gas PINK = new Gas("pink.name", 15961002);
-    public static final Gas GRAY = new Gas("gray.name", 4673362);
-    public static final Gas SILVER = new Gas("silver.name", 10329495);
-    public static final Gas CYAN = new Gas("cyan.name", 1481884);
-    public static final Gas PURPLE = new Gas("purple.name", 8991416);
-    public static final Gas BLUE = new Gas("blue.name", 3949738);
-    public static final Gas BROWN = new Gas("brown.name", 8606770);
-    public static final Gas GREEN = new Gas("green.name", 6192150);
-    public static final Gas RED = new Gas("red.name", 11546150);
-    public static final Gas BLACK = new Gas("black.name", 1908001);
-     */
+    public static final Gas WHITE = pigment("white", 16383998);
+    public static final Gas ORANGE = pigment("orange", 16351261);
+    public static final Gas MAGENTA = pigment("magenta", 13061821);
+    public static final Gas LIGHT_BLUE = pigment("light_blue", 3847130);
+    public static final Gas YELLOW = pigment("yellow", 16701501);
+    public static final Gas LIME = pigment("lime", 8439583);
+    public static final Gas PINK = pigment("pink", 15961002);
+    public static final Gas GRAY = pigment("gray", 4673362);
+    public static final Gas SILVER = pigment("light_gray", 10329495);
+    public static final Gas CYAN = pigment("cyan", 1481884);
+    public static final Gas PURPLE = pigment("purple", 8991416);
+    public static final Gas BLUE = pigment("blue", 3949738);
+    public static final Gas BROWN = pigment("brown", 8606770);
+    public static final Gas GREEN = pigment("green", 6192150);
+    public static final Gas RED = pigment("red", 11546150);
+    public static final Gas BLACK = pigment("black", 1908001);
 
     /**
      * sddsd2332 add gas
@@ -87,6 +85,12 @@ public class MekanismFluids {
     /**
      * ADD END
      */
+
+    private static Gas pigment(String color, int tint) {
+        Gas pigment = new Gas("pigment_" + color, new ResourceLocation(Mekanism.MODID, "blocks/liquid/pigment"));
+        pigment.setTint(tint);
+        return pigment;
+    }
 
     public static void register() {
         GasRegistry.register(Hydrogen).registerFluid("liquidhydrogen");
@@ -128,7 +132,6 @@ public class MekanismFluids {
 
         GasRegistry.register(Biofuel).registerFluid("bioethanol").setVisible(false);
         //color gas
-        /*
         GasRegistry.register(WHITE);
         GasRegistry.register(ORANGE);
         GasRegistry.register(MAGENTA);
@@ -145,7 +148,6 @@ public class MekanismFluids {
         GasRegistry.register(GREEN);
         GasRegistry.register(RED);
         GasRegistry.register(BLACK);
-         */
 
         /** Register sddsd2332 add new gas */
         GasRegistry.register(NutrientSolution);

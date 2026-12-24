@@ -259,6 +259,30 @@ public class RecipeRegistryHelper {
         registerRecipeItem(registry, MachineType.ORGANIC_FARM, Recipe.ORGANIC_FARM);
     }
 
+    public static void registerPigmentExtractor(IModRegistry registry) {
+        if (!MachineType.PIGMENT_EXTRACTOR.isEnabled()) {
+            return;
+        }
+        addRecipes(registry, Recipe.PIGMENT_EXTRACTOR, PigmentExtractorRecipeWrapper::new);
+        registerRecipeItem(registry, MachineType.PIGMENT_EXTRACTOR, Recipe.PIGMENT_EXTRACTOR);
+    }
+
+    public static void registerPigmentMixer(IModRegistry registry) {
+        if (!MachineType.PIGMENT_MIXER.isEnabled()) {
+            return;
+        }
+        addRecipes(registry, Recipe.PIGMENT_MIXER, PigmentMixerRecipeWrapper::new);
+        registerRecipeItem(registry, MachineType.PIGMENT_MIXER, Recipe.PIGMENT_MIXER);
+    }
+
+    public static void registerPaintingMachine(IModRegistry registry) {
+        if (!MachineType.PAINTING_MACHINE.isEnabled()) {
+            return;
+        }
+        addRecipes(registry, Recipe.PAINTING_MACHINE, PaintingRecipeWrapper::new);
+        registerRecipeItem(registry, MachineType.PAINTING_MACHINE, Recipe.PAINTING_MACHINE);
+    }
+
     public static void registerAntiprotonicNucleosynthesizer(IModRegistry registry) {
         if (!MachineType.ANTIPROTONIC_NUCLEOSYNTHESIZER.isEnabled()) {
             return;

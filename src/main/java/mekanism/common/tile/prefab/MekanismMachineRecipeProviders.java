@@ -184,6 +184,27 @@ public final class MekanismMachineRecipeProviders {
                         MachinePort.gas("gas_input", MachinePort.Role.INPUT, tile.inputGasTank),
                         MachinePort.item("item_output", MachinePort.Role.OUTPUT, tile.getRecipeOutputSlot())));
 
+        register("pigment_extractor", TileEntityPigmentExtractor.class, TileEntityPigmentExtractor::getRecipes,
+                tile -> MachineRecipeRouteCollectors.collectItemToGas(tile.getRecipes()),
+                tile -> ports(
+                        MachinePort.item("item_input", MachinePort.Role.INPUT, tile.getRecipeInputSlot()),
+                        MachinePort.gas("gas_output", MachinePort.Role.OUTPUT, tile.pigmentTank)));
+
+        register("pigment_mixer", TileEntityPigmentMixer.class, TileEntityPigmentMixer::getRecipes,
+                tile -> MachineRecipeRouteCollectors.collectChemicalPairToGas(tile.getRecipes()),
+                tile -> ports(
+                        MachinePort.gas("left_gas", MachinePort.Role.INPUT, tile.leftTank),
+                        MachinePort.gas("right_gas", MachinePort.Role.INPUT, tile.rightTank),
+                        MachinePort.gas("gas_output", MachinePort.Role.OUTPUT, tile.centerTank)));
+
+        register("painting_machine", TileEntityPaintingMachine.class,
+                TileEntityPaintingMachine::getRecipes,
+                tile -> MachineRecipeRouteCollectors.collectNucleosynthesizerGasToItem(tile.getRecipes()),
+                tile -> ports(
+                        MachinePort.item("item_input", MachinePort.Role.INPUT, tile.getRecipeInputSlot()),
+                        MachinePort.gas("gas_input", MachinePort.Role.INPUT, tile.pigmentTank),
+                        MachinePort.item("item_output", MachinePort.Role.OUTPUT, tile.getRecipeOutputSlot())));
+
         register("rotary_condensentrator", TileEntityRotaryCondensentrator.class,
                 ignored -> RecipeHandler.Recipe.ROTARY_CONDENSENTRATOR.get(),
                 tile -> tile.mode == 0 ?

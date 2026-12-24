@@ -296,6 +296,30 @@
             }],
             "category": "master"
       },
+      "tile.machine.pigmentextractor": {
+            "sounds": [{
+                  "stream": false,
+                  "name": "mekanism:pigmentextractor"
+            }],
+            "subtitle": "sound_event.mekanism.tile.machine.pigment_extractor",
+            "category": "block"
+      },
+      "tile.machine.pigmentmixer": {
+            "sounds": [{
+                  "stream": false,
+                  "name": "mekanism:pigmentmixer"
+            }],
+            "subtitle": "sound_event.mekanism.tile.machine.pigment_mixer",
+            "category": "block"
+      },
+      "tile.machine.paintingmachine": {
+            "sounds": [{
+                  "stream": false,
+                  "name": "mekanism:paintingmachine"
+            }],
+            "subtitle": "sound_event.mekanism.tile.machine.painting_machine",
+            "category": "block"
+      },
       "tile.machine.cheminfuser": {
             "sounds": [{
                   "stream": false,

@@ -2574,3 +2574,31 @@ configuration.mekanism.client.qio.tooltip=配置 Mekanism QIO 的设置
 
 cmd.mek.radiation.unavailable=辐射数据不可用或辐射已禁用；未执行修改。
 radiation.data.unavailable=辐射数据不可用
+
+#Pigment machines
+item.dye_base.name=染料基础
+tile.MachineBlock3.PigmentExtractor.name=颜料提取器
+tooltip.PigmentExtractor=一个用来从方块和物品上提取颜料的机器。
+sound_event.mekanism.tile.machine.pigment_extractor=颜料提取器:提取
+tile.MachineBlock3.PigmentMixer.name=颜料混合器
+tooltip.PigmentMixer=一个混合两种颜料制成一种新颜料的坚固机器。
+sound_event.mekanism.tile.machine.pigment_mixer=颜料混合器:晃荡
+tile.MachineBlock4.PaintingMachine.name=绘画机
+tooltip.PaintingMachine=一个使用存储的颜料给方块和物品精心上色的机器。
+sound_event.mekanism.tile.machine.painting_machine=绘画机喷涂
+gas.pigment_white=白色颜料
+gas.pigment_orange=橙颜料
+gas.pigment_magenta=品红颜料
+gas.pigment_light_blue=浅蓝色颜料
+gas.pigment_yellow=黄色颜料
+gas.pigment_lime=黄绿色颜料
+gas.pigment_pink=粉红色颜料
+gas.pigment_gray=灰色颜料
+gas.pigment_light_gray=浅灰色颜料
+gas.pigment_cyan=青色颜料
+gas.pigment_purple=紫色颜料
+gas.pigment_blue=蓝色颜料
+gas.pigment_brown=棕色颜料
+gas.pigment_green=绿色颜料
+gas.pigment_red=红色颜料
+gas.pigment_black=黑色颜料

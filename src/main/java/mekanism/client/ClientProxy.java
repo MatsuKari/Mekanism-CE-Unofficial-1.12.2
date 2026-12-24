@@ -206,6 +206,9 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityOredictionificator.class, new RenderConfigurableMachine<>());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityOrganicFarm.class, new RenderConfigurableMachine<>());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityAntiprotonicNucleosynthesizer.class, new RenderAntiprotonicNucleosynthesizer());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityPigmentExtractor.class, new RenderConfigurableMachine<>());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityPigmentMixer.class, new RenderPigmentMixer());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityPaintingMachine.class, new RenderConfigurableMachine<>());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityStamping.class, new RenderConfigurableMachine<>());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRolling.class, new RenderConfigurableMachine<>());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBrushed.class, new RenderConfigurableMachine<>());
@@ -373,6 +376,7 @@ public class ClientProxy extends CommonProxy {
         registerItemRender(MekanismItems.MEKA_FISHING_ROD);
         registerItemRender(MekanismItems.HDPE_PELLET);
         registerItemRender(MekanismItems.HDPE_ROD);
+        registerItemRender(MekanismItems.DYE_BASE);
         registerItemRender(MekanismItems.HDPE_SHEET);
         registerItemRender(MekanismItems.HDPE_STICK);
 
@@ -943,6 +947,9 @@ public class ClientProxy extends CommonProxy {
             case 78 -> new mekanism.client.gui.GuiSPSMultiblock(player.inventory, (TileEntitySPSCasing) tileEntity);
             case 79 ->
                     new mekanism.client.gui.GuiDimensionalStabilizer(player.inventory, (TileEntityDimensionalStabilizer) tileEntity);
+            case 100 -> new mekanism.client.gui.machine.GuiPigmentExtractor(player.inventory, (TileEntityPigmentExtractor) tileEntity);
+            case 101 -> new mekanism.client.gui.machine.GuiPigmentMixer(player.inventory, (TileEntityPigmentMixer) tileEntity);
+            case 102 -> new mekanism.client.gui.machine.GuiPaintingMachine(player.inventory, (TileEntityPaintingMachine) tileEntity);
             case QIOGuiConstants.DRIVE_ARRAY ->
                     new GuiQIODriveArray(player.inventory, (TileEntityQIODriveArray) tileEntity);
             case QIOGuiConstants.DRIVE_ARRAY_FREQUENCY ->
@@ -1096,6 +1103,7 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     public void onModelBake(ModelBakeEvent event) {
         IRegistry<ModelResourceLocation, IBakedModel> modelRegistry = event.getModelRegistry();
+        RenderPigmentMixer.bakeShaft();
         qioDriveArrayModelBake(modelRegistry);
         ModelResourceLocation ERL = getInventoryMRL("EnergyCube");
         modelRegistry.putObject(ERL, RenderEnergyCubeItem.model = new ItemLayerWrapper(modelRegistry.getObject(ERL)));

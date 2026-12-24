@@ -202,6 +202,12 @@ public class GeneralConfig extends BaseConfig {
     public final DoubleOption evaporationHeatCapacity = new DoubleOption(this, "EvaporationHeatCapacity", 100D,
             "Heat capacity of each Thermal Evaporation Tower layer.", 1D, 1_000_000D);
 
+    public final IntOption spsInputPerAntimatter = new IntOption(this, "SPSInputPerAntimatter", 1_000,
+            "How much polonium (mB) the SPS has to process to make 1 mB of antimatter. The input tank holds twice as much.", 1, 1_000_000);
+
+    public final DoubleOption spsEnergyPerInput = new DoubleOption(this, "SPSEnergyPerInput", 1_000_000D,
+            "Energy (Joules) the SPS needs to process 1 mB of polonium.", 1D, Double.MAX_VALUE);
+
     public final DoubleOption evaporationMaxTemp = new DoubleOption(this, "EvaporationMaxTemp", 3000D,
             "Max Temperature of the Thermal Evaporation Tower.");
 

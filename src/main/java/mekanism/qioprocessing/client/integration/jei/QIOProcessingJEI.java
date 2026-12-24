@@ -152,6 +152,9 @@ public final class QIOProcessingJEI implements IModPlugin {
             case "isotopic_centrifuge" -> add(result, Recipe.ISOTOPIC_CENTRIFUGE);
             case "pressurized_reaction_chamber" -> add(result, Recipe.PRESSURIZED_REACTION_CHAMBER);
             case "antiprotonic_nucleosynthesizer" -> add(result, Recipe.ANTIPROTONIC_NUCLEOSYNTHESIZER);
+            case "pigment_extractor" -> add(result, Recipe.PIGMENT_EXTRACTOR);
+            case "pigment_mixer" -> add(result, Recipe.PIGMENT_MIXER);
+            case "painting_machine" -> add(result, Recipe.PAINTING_MACHINE);
             case "rotary_condensentrator" -> add(result, Recipe.ROTARY_CONDENSENTRATOR);
             case "solar_neutron_activator" -> add(result, Recipe.SOLAR_NEUTRON_ACTIVATOR);
             case "chance_machine" -> {

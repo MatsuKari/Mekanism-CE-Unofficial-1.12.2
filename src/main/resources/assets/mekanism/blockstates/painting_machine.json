@@ -1,0 +1,21 @@
+{
+      "forge_marker": 1,
+      "defaults": {
+            "model": "mekanism:painting_machine"
+      },
+      "variants": {
+            "facing": {
+                  "east": {"y": 90},
+                  "south": {"y": 180},
+                  "north": {},
+                  "west": {"y": -90}
+            },
+            "active": {
+                  "true": {
+                    "model": "mekanism:painting_machine_active"
+                  },
+                  "false": {}
+            },
+            "inventory": [{}]
+      }
+}

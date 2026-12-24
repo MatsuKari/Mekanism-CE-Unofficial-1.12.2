@@ -135,6 +135,15 @@ public class UsageConfig extends BaseConfig {
     public final DoubleOption modificationStation = new DoubleOption(this, "modificationStationUsage", 100D,
             "Energy per operation tick (Joules).");
 
+    public final DoubleOption pigmentExtractor = new DoubleOption(this, "PigmentExtractorUsage", 200D,
+            "Energy per operation tick (Joules).");
+
+    public final DoubleOption pigmentMixer = new DoubleOption(this, "PigmentMixerUsage", 200D,
+            "Energy per operation tick (Joules).");
+
+    public final DoubleOption paintingMachine = new DoubleOption(this, "PaintingMachineUsage", 100D,
+            "Energy per operation tick (Joules).");
+
     @Override
     public String getCategory() {
         return "usage";

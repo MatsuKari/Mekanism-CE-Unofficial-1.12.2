@@ -166,6 +166,7 @@ public class MekanismItems {
     public static final Item HDPE_ROD = new ItemMekanism().setRarity(EnumRarity.UNCOMMON);
     public static final Item HDPE_SHEET = new ItemMekanism().setRarity(EnumRarity.UNCOMMON);
     public static final Item HDPE_STICK = new ItemMekanism().setRarity(EnumRarity.UNCOMMON);
+    public static final Item DYE_BASE = new ItemMekanism();
 
     public static final Item CARDBOARD_HELMET = new ItemMekaCardboardHelmetArmor();
     public static final Item CARDBOARD_CHESTPLATE = new ItemMekaCardboardArmor(1, EntityEquipmentSlot.CHEST);
@@ -337,6 +338,7 @@ public class MekanismItems {
         registry.register(init(HDPE_ROD, "hdpe_rod"));
         registry.register(init(HDPE_SHEET, "hdpe_sheet"));
         registry.register(init(HDPE_STICK, "hdpe_stick"));
+        registry.register(init(DYE_BASE, "dye_base"));
 
         registry.register(init(CARDBOARD_HELMET, "cardboard_helmet"));
         registry.register(init(CARDBOARD_CHESTPLATE, "cardboard_chestplate"));

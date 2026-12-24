@@ -1,0 +1,34 @@
+{
+  "result": {
+    "item": "mekanism:machineblock3",
+    "data": 8
+  },
+  "pattern": [
+    "RCR",
+    "FXF",
+    "RCR"
+  ],
+  "type": "mekanism:ore_shaped",
+  "conditions": [
+    {
+      "type": "mekanism:recipe_enabled",
+      "machineType": "PigmentExtractor"
+    }
+  ],
+  "key": {
+    "R": {
+      "ore": "dustRedstone",
+      "type": "forge:ore_dict"
+    },
+    "C": {
+      "item": "#CIRCUITBASIC"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "X": {
+      "item": "mekanism:basicblock",
+      "data": 8
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "mekanism:block/painting_machine",
+  "textures": {
+    "front": "mekanism:blocks/painting_machine/front_active",
+    "west": "mekanism:blocks/painting_machine/right_active",
+    "east": "mekanism:blocks/painting_machine/left_active"
+  }
+}

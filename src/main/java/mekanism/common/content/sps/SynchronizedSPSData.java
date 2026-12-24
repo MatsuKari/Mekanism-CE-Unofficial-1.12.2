@@ -1,5 +1,6 @@
 package mekanism.common.content.sps;
 
+import mekanism.common.config.MekanismConfig;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
@@ -20,12 +21,13 @@ import java.util.Map;
 
 public class SynchronizedSPSData extends SynchronizedData<SynchronizedSPSData> {
 
+    //Defaults, the values in use are the ones from the config
     public static final int INPUT_PER_ANTIMATTER = 1_000;
     public static final int INPUT_CAPACITY = INPUT_PER_ANTIMATTER * 2;
     public static final int OUTPUT_CAPACITY = 1_000;
     public static final double ENERGY_PER_INPUT = 1_000_000D;
 
-    public final ValidatingGasTank inputTank = new ValidatingGasTank(INPUT_CAPACITY, gas -> gas == MekanismFluids.Polonium, this::isFormed);
+    public final ValidatingGasTank inputTank = new ValidatingGasTank(getInputPerAntimatter() * 2, gas -> gas == MekanismFluids.Polonium, this::isFormed);
     public final ValidatingGasTank outputTank = new ValidatingGasTank(OUTPUT_CAPACITY, gas -> gas == MekanismFluids.Antimatter, this::isFormed);
 
     public final Map<Coord4D, Coord4D> portToCoilMap = new Object2ObjectOpenHashMap<>();
@@ -49,6 +51,14 @@ public class SynchronizedSPSData extends SynchronizedData<SynchronizedSPSData> {
         gasTanks.add(outputTank);
     }
 
+    public static int getInputPerAntimatter() {
+        return MekanismConfig.current().general.spsInputPerAntimatter.val();
+    }
+
+    public static double getEnergyPerInput() {
+        return MekanismConfig.current().general.spsEnergyPerInput.val();
+    }
+
     public void tick(World world) {
         emitProcessedOutput();
         double processed = 0;
@@ -57,8 +67,8 @@ public class SynchronizedSPSData extends SynchronizedData<SynchronizedSPSData> {
         if (couldOperate && (receivedEnergy > 0 || progress >= 1)) {
             double lastProgress = progress;
             long consumedInput;
-            int inputNeeded = (INPUT_PER_ANTIMATTER - inputProcessed) + INPUT_PER_ANTIMATTER * (outputTank.getNeeded() - 1);
-            double processable = receivedEnergy / ENERGY_PER_INPUT;
+            int inputNeeded = (getInputPerAntimatter() - inputProcessed) + getInputPerAntimatter() * (outputTank.getNeeded() - 1);
+            double processable = receivedEnergy / getEnergyPerInput();
             if (processable + progress >= inputNeeded) {
                 processed = process(inputNeeded);
                 consumedInput = (long) processed;
@@ -107,11 +117,11 @@ public class SynchronizedSPSData extends SynchronizedData<SynchronizedSPSData> {
     }
 
     private void emitProcessedOutput() {
-        int available = Math.min(inputProcessed / INPUT_PER_ANTIMATTER, outputTank.getNeeded());
+        int available = Math.min(inputProcessed / getInputPerAntimatter(), outputTank.getNeeded());
         if (available <= 0) return;
         GasStack remainder = outputTank.insert(new GasStack(MekanismFluids.Antimatter, available), Action.EXECUTE, AutomationType.INTERNAL);
         int inserted = available - (remainder == null ? 0 : remainder.amount);
-        inputProcessed -= inserted * INPUT_PER_ANTIMATTER;
+        inputProcessed -= inserted * getInputPerAntimatter();
     }
 
     public boolean canOperate() {
@@ -159,11 +169,11 @@ public class SynchronizedSPSData extends SynchronizedData<SynchronizedSPSData> {
     }
 
     public double getProcessRate() {
-        return (double) Math.round((lastProcessed / INPUT_PER_ANTIMATTER) * 1_000) / 1_000;
+        return (double) Math.round((lastProcessed / getInputPerAntimatter()) * 1_000) / 1_000;
     }
 
     public double getScaledProgress() {
-        return (inputProcessed + progress) / INPUT_PER_ANTIMATTER;
+        return (inputProcessed + progress) / getInputPerAntimatter();
     }
 
     public boolean shouldPlaySoundAt(BlockPos pos) {
