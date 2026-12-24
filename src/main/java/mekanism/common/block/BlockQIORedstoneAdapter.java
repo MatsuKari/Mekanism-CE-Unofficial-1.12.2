@@ -8,13 +8,13 @@ import mekanism.common.block.states.BlockStateQIOComponent;
 import mekanism.common.item.ItemBlockQIOComponent;
 import mekanism.common.security.ISecurityTile;
 import mekanism.common.tile.prefab.TileEntityBasicBlock;
-import mekanism.common.tile.qio.TileEntityQIOComponent;
 import mekanism.common.tile.qio.TileEntityQIORedstoneAdapter;
 import mekanism.common.util.MekanismPlacementData;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.SecurityUtils;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
+import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -41,6 +41,8 @@ import java.util.List;
  */
 public class BlockQIORedstoneAdapter extends BlockMekanismContainer {
 
+    public static final PropertyBool poweredProperty = PropertyBool.create("powered");
+
     public BlockQIORedstoneAdapter() {
         super(Material.IRON);
         setHardness(3.5F);
@@ -50,7 +52,7 @@ public class BlockQIORedstoneAdapter extends BlockMekanismContainer {
 
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateQIOComponent(this);
+        return new BlockStateContainer(this, BlockStateFacing.facingProperty, BlockStateQIOComponent.activeProperty, poweredProperty);
     }
 
     @Nonnull
@@ -73,8 +75,9 @@ public class BlockQIORedstoneAdapter extends BlockMekanismContainer {
         if (tile instanceof TileEntityBasicBlock && ((TileEntityBasicBlock) tile).facing != null) {
             state = state.withProperty(BlockStateFacing.facingProperty, ((TileEntityBasicBlock) tile).facing);
         }
-        return tile instanceof TileEntityQIOComponent
-                ? state.withProperty(BlockStateQIOComponent.activeProperty, ((TileEntityQIOComponent) tile).isActive()) : state;
+        //The torch of the model shows the emitted signal
+        return tile instanceof TileEntityQIORedstoneAdapter adapter ? state.withProperty(BlockStateQIOComponent.activeProperty, adapter.isActive())
+                .withProperty(poweredProperty, adapter.isShowingPower()) : state;
     }
 
     @Nonnull

@@ -18,6 +18,20 @@ public class TileEntitySuperheatingElement extends TileEntityInternalMultiblock 
     private boolean clientActive;
 
     @Override
+    public void doRestrictedTick() {
+        if (getClass() == TileEntitySuperheatingElement.class && playersUsing.isEmpty()) {
+            if (world.isRemote) {
+                onUpdateClient();
+            } else {
+                onUpdateServer();
+            }
+            doIdleTick();
+        } else {
+            super.doRestrictedTick();
+        }
+    }
+
+    @Override
     protected void onUpdateServer() {
         super.onUpdateServer();
         boolean hot = multiblockUUID != null && Boolean.TRUE.equals(SynchronizedBoilerData.hotMap.get(multiblockUUID));

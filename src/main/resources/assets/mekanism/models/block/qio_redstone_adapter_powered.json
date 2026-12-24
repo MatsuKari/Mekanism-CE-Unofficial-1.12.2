@@ -1,0 +1,6 @@
+{
+	"parent": "mekanism:block/qio_redstone_adapter",
+	"textures": {
+		"1": "minecraft:blocks/redstone_torch_on"
+	}
+}

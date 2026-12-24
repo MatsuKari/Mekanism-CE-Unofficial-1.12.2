@@ -1,5 +1,6 @@
 package mekanism.common.content.qio;
 
+import mekanism.common.util.StackUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -247,7 +248,7 @@ public final class QIOSearchQueryParser {
         }
         switch (kind) {
             case ITEM:
-                return entry.getItem().getDisplayName();
+                return StackUtils.getDisplayNameSafe(entry.getItem());
             case FLUID:
                 return entry.getFluid() == null ? "" : entry.getFluid().getLocalizedName();
             case GAS:
@@ -280,7 +281,7 @@ public final class QIOSearchQueryParser {
             // parser side-safe by indexing the stable display/NBT text; the
             // client still presents the full tooltip when hovering a result.
             ItemStack stack = entry.getItem();
-            return stack.getDisplayName() + " " + (stack.hasTagCompound() ? stack.getTagCompound().toString() : "");
+            return StackUtils.getDisplayNameSafe(stack) + " " + (stack.hasTagCompound() ? stack.getTagCompound().toString() : "");
         }
         return resourceName(entry);
     }

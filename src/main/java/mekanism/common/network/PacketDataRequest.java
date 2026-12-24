@@ -21,13 +21,18 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import javax.annotation.Nullable;
+
 public class PacketDataRequest implements IMessageHandler<DataRequestMessage, IMessage> {
 
-    private final Map<EntityPlayer, RequestLimiter> requestLimiters = new WeakHashMap<>();
+    //Server thread only
+    private static final Map<EntityPlayer, RequestLimiter> requestLimiters = new WeakHashMap<>();
 
     @Override
     public IMessage onMessage(DataRequestMessage message, MessageContext context) {
@@ -40,34 +45,65 @@ public class PacketDataRequest implements IMessageHandler<DataRequestMessage, IM
             if (worldServer == null || player.world != worldServer) {
                 return;
             }
-            if (!requestLimiters.computeIfAbsent(player, ignored -> new RequestLimiter())
+            if (requestLimiters.computeIfAbsent(player, ignored -> new RequestLimiter())
                     .allow(message.coord4D, worldServer.getTotalWorldTime())) {
-                return;
-            }
-            TileEntity tileEntity = message.coord4D.getTileEntity(worldServer);
-            if (tileEntity == null || !SecurityUtils.canAccess(player, tileEntity)) {
-                return;
-            }
-            if (tileEntity instanceof TileEntityMultiblock<?> multiblock) {
-                multiblock.sendStructure = true;
-            }
-            if (CapabilityUtils.hasCapability(tileEntity, Capabilities.GRID_TRANSMITTER_CAPABILITY, null)) {
-                IGridTransmitter<?, ?, ?> transmitter = CapabilityUtils.getCapability(tileEntity, Capabilities.GRID_TRANSMITTER_CAPABILITY, null);
-                if (transmitter != null) {
-                    transmitter.setRequestsUpdate();
-                    if (transmitter.hasTransmitterNetwork()) {
-                        transmitter.getTransmitterNetwork().addUpdate(player);
-                    }
-                }
-            }
-            if (CapabilityUtils.hasCapability(tileEntity, Capabilities.TILE_NETWORK_CAPABILITY, null)) {
-                ITileNetwork network = CapabilityUtils.getCapability(tileEntity, Capabilities.TILE_NETWORK_CAPABILITY, null);
-                if (network != null) {
-                    Mekanism.packetHandler.sendTo(new TileEntityMessage(tileEntity, network.getNetworkedData()), (EntityPlayerMP) player);
-                }
+                answer(player, worldServer, message.coord4D);
             }
         }, player);
         return null;
+    }
+
+    private static void answer(EntityPlayer player, World world, Coord4D coord) {
+        TileEntity tileEntity = coord.getTileEntity(world);
+        if (tileEntity == null || !SecurityUtils.canAccess(player, tileEntity)) {
+            return;
+        }
+        if (tileEntity instanceof TileEntityMultiblock<?> multiblock) {
+            multiblock.sendStructure = true;
+        }
+        if (CapabilityUtils.hasCapability(tileEntity, Capabilities.GRID_TRANSMITTER_CAPABILITY, null)) {
+            IGridTransmitter<?, ?, ?> transmitter = CapabilityUtils.getCapability(tileEntity, Capabilities.GRID_TRANSMITTER_CAPABILITY, null);
+            if (transmitter != null) {
+                transmitter.setRequestsUpdate();
+                if (transmitter.hasTransmitterNetwork()) {
+                    transmitter.getTransmitterNetwork().addUpdate(player);
+                }
+            }
+        }
+        if (CapabilityUtils.hasCapability(tileEntity, Capabilities.TILE_NETWORK_CAPABILITY, null)) {
+            ITileNetwork network = CapabilityUtils.getCapability(tileEntity, Capabilities.TILE_NETWORK_CAPABILITY, null);
+            if (network != null) {
+                Mekanism.packetHandler.sendTo(new TileEntityMessage(tileEntity, network.getNetworkedData()), (EntityPlayerMP) player);
+            }
+        }
+    }
+
+    /**
+     * Answers the requests that did not fit into an earlier tick. A client asks only once per tile entity, so dropping them would
+     * leave parts of the area without their data: a single large multiblock has more casings than one tick may answer.
+     */
+    public static void tickDeferredRequests() {
+        for (Map.Entry<EntityPlayer, RequestLimiter> entry : requestLimiters.entrySet()) {
+            RequestLimiter limiter = entry.getValue();
+            if (limiter.hasDeferred()) {
+                EntityPlayer player = entry.getKey();
+                World world = player.world;
+                if (player.isDead || world == null || !world.playerEntities.contains(player)) {
+                    limiter.clearDeferred();
+                    continue;
+                }
+                Coord4D coord;
+                while ((coord = limiter.pollDeferred(world.getTotalWorldTime())) != null) {
+                    if (coord.dimensionId == world.provider.getDimension()) {
+                        answer(player, world, coord);
+                    }
+                }
+            }
+        }
+    }
+
+    public static void clearDeferredRequests() {
+        requestLimiters.clear();
     }
 
     static final class RequestLimiter {
@@ -75,6 +111,7 @@ public class PacketDataRequest implements IMessageHandler<DataRequestMessage, IM
         private static final int MAX_REQUESTS_PER_TICK = 512;
         private static final int SAME_COORD_COOLDOWN_TICKS = 5;
         private static final int MAX_TRACKED_COORDS = 2_048;
+        private static final int MAX_DEFERRED = 32_768;
 
         private final Map<Coord4D, Long> recentCoordinates = new LinkedHashMap<Coord4D, Long>(64, 0.75F, true) {
             @Override
@@ -84,6 +121,34 @@ public class PacketDataRequest implements IMessageHandler<DataRequestMessage, IM
         };
         private long requestTick = Long.MIN_VALUE;
         private int requestsThisTick;
+        private final LinkedHashSet<Coord4D> deferred = new LinkedHashSet<>();
+
+        boolean hasDeferred() {
+            return !deferred.isEmpty();
+        }
+
+        void clearDeferred() {
+            deferred.clear();
+        }
+
+        /**
+         * @return the next deferred request that may be answered in this tick, or null
+         */
+        @Nullable
+        Coord4D pollDeferred(long tick) {
+            Iterator<Coord4D> iterator = deferred.iterator();
+            while (iterator.hasNext()) {
+                if (requestTick == tick && requestsThisTick >= MAX_REQUESTS_PER_TICK) {
+                    return null;
+                }
+                Coord4D coord = iterator.next();
+                iterator.remove();
+                if (allow(coord, tick)) {
+                    return coord;
+                }
+            }
+            return null;
+        }
 
         boolean allow(Coord4D coord, long tick) {
             if (requestTick != tick) {
@@ -95,6 +160,9 @@ public class PacketDataRequest implements IMessageHandler<DataRequestMessage, IM
                 return false;
             }
             if (requestsThisTick >= MAX_REQUESTS_PER_TICK) {
+                if (deferred.size() < MAX_DEFERRED) {
+                    deferred.add(new Coord4D(coord.x, coord.y, coord.z, coord.dimensionId));
+                }
                 return false;
             }
             requestsThisTick++;

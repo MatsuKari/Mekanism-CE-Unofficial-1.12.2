@@ -41,6 +41,11 @@ public class TileEntityInductionCasing extends TileEntityMultiblock<Synchronized
     }
 
     @Override
+    protected boolean isPassiveCasing() {
+        return getClass() == TileEntityInductionCasing.class;
+    }
+
+    @Override
     public void onUpdateServer() {
         super.onUpdateServer();
         if (structure != null && tryClaimStructureServerTick()) {

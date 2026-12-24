@@ -1,5 +1,7 @@
 ![](https://files.thorfusion.com/mekanism/MEKBANNERWHITE1122.png)
 
+> Performance fork by MatsuKari, see [PERFORMANCE_FORK.md](PERFORMANCE_FORK.md) for the changes.
+
 Originally made for Terralization Modpack with fixes from several different forks. Now with new features, bugfixes and performance enhancement.
 
 #### Download at [curseforge](https://www.curseforge.com/minecraft/mc-mods/mekanism-ce)

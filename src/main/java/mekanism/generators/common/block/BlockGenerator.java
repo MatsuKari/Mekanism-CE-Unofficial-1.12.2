@@ -118,7 +118,9 @@ public abstract class BlockGenerator extends BlockMekanismContainer {
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block neighborBlock, BlockPos neighborPos) {
         if (!world.isRemote) {
             final TileEntity tileEntity = MekanismUtils.getTileEntity(world, pos);
-            if (tileEntity instanceof IMultiblock<?> multiblock) {
+            if (tileEntity instanceof TileEntityMultiblock<?> multiblock) {
+                multiblock.onStructureNeighborChange(neighborPos);
+            } else if (tileEntity instanceof IMultiblock<?> multiblock) {
                 multiblock.doUpdate();
             }
             if (tileEntity instanceof TileEntityBasicBlock block) {

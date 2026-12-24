@@ -110,13 +110,19 @@ public final class WorkbenchRuntime {
     }
 
     public static void stop() {
-        if (current != null) {
-            current.closeRecoverySweep();
-            current.sessions.close();
-            current.orderJobs.clear();
-            current.executionQueue.clear();
-            current.queuedExecutionOrders.clear();
+        WorkbenchRuntime stopping = current;
+        if (stopping != null) {
             current = null;
+            try {
+                stopping.closeRecoverySweep();
+                stopping.sessions.close();
+            } catch (IllegalStateException error) {
+                // Must not prevent the next world from starting
+                Mekanism.logger.error("[QIO Workbench] The previous runtime could not be closed", error);
+            }
+            stopping.orderJobs.clear();
+            stopping.executionQueue.clear();
+            stopping.queuedExecutionOrders.clear();
         }
     }
 

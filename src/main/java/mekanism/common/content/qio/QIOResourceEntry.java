@@ -12,6 +12,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Comparator;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -19,6 +20,11 @@ import java.util.UUID;
  * Immutable network/view representation of one QIO resource and its amount.
  */
 public final class QIOResourceEntry {
+
+    /**
+     * Same order as comparing the text form of the ids, without creating it for every comparison.
+     */
+    public static final Comparator<QIOResourceEntry> UUID_ORDER = Comparator.comparing(QIOResourceEntry::getUUID, QIOResourceEntry::compareUUIDs);
 
     private final UUID uuid;
     private final QIOResourceDescriptor descriptor;
@@ -51,6 +57,11 @@ public final class QIOResourceEntry {
     @Nonnull
     public static QIOResourceEntry of(UUID uuid, QIOResourceDescriptor descriptor, QIOAmount amount) {
         return new QIOResourceEntry(uuid, descriptor, amount);
+    }
+
+    public static int compareUUIDs(UUID first, UUID second) {
+        int result = Long.compareUnsigned(first.getMostSignificantBits(), second.getMostSignificantBits());
+        return result == 0 ? Long.compareUnsigned(first.getLeastSignificantBits(), second.getLeastSignificantBits()) : result;
     }
 
     public UUID getUUID() {

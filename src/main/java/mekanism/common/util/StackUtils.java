@@ -151,4 +151,20 @@ public final class StackUtils {
         Block blockFromItem = Block.getBlockFromItem(stack.getItem());
         return blockFromItem.getStateForPlacement(world, pos, EnumFacing.UP, 0, 0, 0, stack.getMetadata(), player, EnumHand.MAIN_HAND);
     }
+
+    /**
+     * Some items throw when they are asked for their name with incomplete NBT. Lists that show every stored item must not
+     * crash the game because of one of them.
+     */
+    @Nonnull
+    public static String getDisplayNameSafe(ItemStack stack) {
+        try {
+            String name = stack.getDisplayName();
+            if (name != null) {
+                return name;
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+        }
+        return String.valueOf(stack.getItem().getRegistryName());
+    }
 }

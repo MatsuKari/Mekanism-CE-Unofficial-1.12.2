@@ -152,7 +152,9 @@ public abstract class BlockBasic extends BlockTileDrops {
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block neighborBlock, BlockPos fromPos) {
         if (!world.isRemote) {
             TileEntity tileEntity = new Coord4D(pos, world).getTileEntity(world);
-            if (tileEntity instanceof IMultiblock<?> multiblock) {
+            if (tileEntity instanceof TileEntityMultiblock<?> multiblock) {
+                multiblock.onStructureNeighborChange(fromPos);
+            } else if (tileEntity instanceof IMultiblock<?> multiblock) {
                 multiblock.doUpdate();
             }
             if (tileEntity instanceof TileEntityBasicBlock block) {

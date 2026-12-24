@@ -42,6 +42,7 @@ public class MultiblockManager<T extends SynchronizedData<T>> {
         boolean recovering;
         PendingFormation<T> pending;
         long nextSaveTick;
+        long nextManagedSweepTick;
         long nextRetryTick;
     }
 
@@ -310,6 +311,15 @@ public class MultiblockManager<T extends SynchronizedData<T>> {
         return state.persistence.state() == MultiblockPersistenceSession.State.READY ? state.persistence : null;
     }
 
+    /**
+     * @return true while no structure in the world can form because its stored data is still being read or written
+     */
+    public boolean isWaitingForStorage(World world) {
+        WorldCacheState<T> state = worlds.get(world);
+        return state != null && state.persistenceFailure == null && state.persistence != null &&
+                (state.recovering || state.pending != null || state.persistence.state() == MultiblockPersistenceSession.State.LOADING);
+    }
+
     public boolean isManaged(World world, String id) {
         WorldCacheState<T> state = worlds.get(world);
         return state != null && state.managed.contains(id);
@@ -443,11 +453,14 @@ public class MultiblockManager<T extends SynchronizedData<T>> {
         try {
             pollTransfer(world, state);
             if (state.persistence.state() != MultiblockPersistenceSession.State.READY) return;
-            for (Map.Entry<String, T> bound : state.bindings.entrySet())
-                snapshot(state, bound.getKey(), bound.getValue());
             long tick = world.getTotalWorldTime();
-            if (force || tick >= state.nextSaveTick) {
-                if (state.persistence.flush()) state.nextSaveTick = tick + 100;
+            if (tick < state.nextSaveTick - 100) state.nextSaveTick = tick;//World time was set back
+            // The structures themselves are the live authority: encoding them is only needed when the
+            // snapshots are about to be handed to the writer. Detaching and closing capture their own.
+            if (force || tick >= state.nextSaveTick && !state.persistence.busy()) {
+                for (Map.Entry<String, T> bound : state.bindings.entrySet())
+                    snapshot(state, bound.getKey(), bound.getValue());
+                state.nextSaveTick = tick + (state.persistence.flush() ? 100 : 20);
             }
         } catch (IOException error) {
             failPersistence(world, state, error);
@@ -675,8 +688,13 @@ public class MultiblockManager<T extends SynchronizedData<T>> {
         Map<String, MultiblockCache<T>> inventories = state.inventories;
         Map<String, Long> inventoryTimestamps = state.timestamps;
         ArrayList<String> idsToKill = new ArrayList<>();
+        long sweepTick = world.getTotalWorldTime();
+        boolean sweepManaged = sweepTick >= state.nextManagedSweepTick || sweepTick < state.nextManagedSweepTick - 40;
+        if (sweepManaged) state.nextManagedSweepTick = sweepTick + 40;
         for (Map.Entry<String, MultiblockCache<T>> entry : inventories.entrySet()) {
             String inventoryID = entry.getKey();
+            // The locations of managed caches are informative, they never decide whether a cache is dropped
+            if (!sweepManaged && state.managed.contains(inventoryID)) continue;
             Set<Coord4D> tilesToKill = new ObjectOpenHashSet<>();
             for (Coord4D obj : entry.getValue().locations) {
                 if (obj.dimensionId != world.provider.getDimension() || !obj.exists(world)) {
@@ -731,11 +749,9 @@ public class MultiblockManager<T extends SynchronizedData<T>> {
             MultiblockCache<T> authority = inventories.get(tile.cachedID);
             if (authority != null) authority.locations.add(Coord4D.get(tile));
             if (syncCanonical && tile.structure != null && state.bindings.get(tile.cachedID) == tile.structure) {
-                try {
-                    snapshot(state, tile.cachedID, tile.structure);
-                } catch (IOException error) {
-                    failPersistence(tile.getWorld(), state, error);
-                }
+                // Only refresh the runtime view here. The durable snapshot is encoded by saveWorld and detached.
+                if (authority != null) authority.sync(tile.structure);
+                else failPersistence(tile.getWorld(), state, new IOException("Missing runtime authority: " + tile.cachedID));
             }
             return;
         }

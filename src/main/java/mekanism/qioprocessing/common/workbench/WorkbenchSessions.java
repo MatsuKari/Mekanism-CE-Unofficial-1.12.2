@@ -239,7 +239,8 @@ public final class WorkbenchSessions implements AutoCloseable {
     @Override
     public void close() {
         if (closed) return;
-        requireOwner();
+        // A crashed server cannot close its own sessions anymore, the next one does it instead
+        if (owner.isAlive()) requireOwner();
         for (UUID player : new ArrayList<>(sessions.keySet())) end(player);
         closed = true;
         worker.shutdownNow();

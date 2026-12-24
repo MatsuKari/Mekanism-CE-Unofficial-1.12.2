@@ -9,6 +9,16 @@ import net.minecraft.util.EnumFacing;
 public class TileEntityRotationalComplex extends TileEntityInternalMultiblock {
 
     @Override
+    public void doRestrictedTick() {
+        //This block is only counted by its multiblock and does not do anything by itself
+        if (getClass() == TileEntityRotationalComplex.class && playersUsing.isEmpty()) {
+            doIdleTick();
+        } else {
+            super.doRestrictedTick();
+        }
+    }
+
+    @Override
     public void setMultiblock(String id) {
         if (id == null && multiblockUUID != null) {
             SynchronizedTurbineData.clientRotationMap.remove(multiblockUUID);

@@ -44,6 +44,11 @@ public interface ITileHeatHandler extends IMekanismHeatHandler {
      * Simulates environmental exchange for one exposed side.
      */
     default double simulateEnvironment(EnumFacing side) {
+        double temperature = HeatAPI.sanitizeTemperature(getTotalTemperature(side));
+        double ambient = HeatAPI.sanitizeTemperature(getAmbientTemperature(side));
+        if (temperature == ambient) {
+            return 0;
+        }
         double heatCapacity = getTotalHeatCapacity(side);
         if (!HeatAPI.isFinite(heatCapacity) || heatCapacity < 1) {
             return 0;
@@ -52,8 +57,6 @@ public interface ITileHeatHandler extends IMekanismHeatHandler {
         if (!HeatAPI.isFinite(invConduction) || invConduction <= 0) {
             invConduction = HeatAPI.MAX_HEAT;
         }
-        double temperature = HeatAPI.sanitizeTemperature(getTotalTemperature(side));
-        double ambient = HeatAPI.sanitizeTemperature(getAmbientTemperature(side));
         double tempToTransfer = (temperature - ambient) / invConduction;
         if (!HeatAPI.isFinite(tempToTransfer)) {
             return 0;
@@ -87,9 +90,11 @@ public interface ITileHeatHandler extends IMekanismHeatHandler {
      */
     default double simulateAdjacent(EnumFacing side) {
         IHeatHandler sink = getAdjacent(side);
+        if (sink == null) {
+            return 0;
+        }
         Object sourceIdentity = getHeatIdentity(side);
-        Object sinkIdentity = sink == null ? null : sink.getHeatIdentity();
-        if (sink == null || sourceIdentity != null && Objects.equals(sourceIdentity, sinkIdentity)) {
+        if (sourceIdentity != null && Objects.equals(sourceIdentity, sink.getHeatIdentity())) {
             return 0;
         }
         double temp = HeatAPI.sanitizeTemperature(getTotalTemperature(side));

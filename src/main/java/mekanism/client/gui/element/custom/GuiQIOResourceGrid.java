@@ -22,6 +22,7 @@ import mekanism.common.inventory.container.QIOItemViewerContainer;
 import mekanism.common.network.qio.PacketQIOViewerAction;
 import mekanism.common.util.LangUtils;
 import mekanism.common.util.MekanismUtils;
+import mekanism.common.util.StackUtils;
 import mekanism.common.util.UnitDisplayUtils;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.client.gui.GuiScreen;
@@ -54,6 +55,14 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
     private SortMode sortMode = SortMode.NAME;
     private boolean descending;
     private boolean sortingPaused;
+    //The contents are requested several times per frame, while names of thousands of items are expensive to resolve
+    private final Map<UUID, String> sortNames = new HashMap<>();
+    private final Map<UUID, Boolean> searchMatches = new HashMap<>();
+    private List<QIOResourceEntry> filteredEntries;
+    private List<QIOResourceEntry> sortedEntries;
+    private QIOItemViewerContainer cachedContainer;
+    private int cachedVersion;
+    private boolean pausedEntriesCurrent;
 
     public GuiQIOResourceGrid(IGuiWrapper gui, int x, int y, int columns, int rows,
                               Supplier<QIOItemViewerContainer> containerSupplier) {
@@ -87,6 +96,7 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
     public GuiQIOResourceGrid search(String query) {
         search = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         searchQuery = QIOSearchQueryParser.parse(search);
+        searchMatches.clear();
         rebuildPausedEntries();
         return this;
     }
@@ -325,6 +335,10 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
         if (!sortingPaused) {
             return getSortedEntries();
         }
+        validateEntryCache();
+        if (pausedEntriesCurrent) {
+            return pausedEntries;
+        }
         QIOItemViewerContainer container = containerSupplier.get();
         if (container == null || container.isKilled()) {
             pausedEntries.clear();
@@ -341,7 +355,48 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
         }
         //26.2 appends newly discovered resources while sorting is paused instead of moving existing slots.
         pausedEntries.addAll(currentEntries.values());
-        return new ArrayList<>(pausedEntries);
+        pausedEntriesCurrent = true;
+        return pausedEntries;
+    }
+
+    private void validateEntryCache() {
+        QIOItemViewerContainer container = containerSupplier.get();
+        if (container == null || container.isKilled()) {
+            invalidateEntryCache();
+            cachedContainer = null;
+        } else if (container != cachedContainer || container.getResourceEntriesVersion() != cachedVersion) {
+            invalidateEntryCache();
+            cachedContainer = container;
+            cachedVersion = container.getResourceEntriesVersion();
+        }
+    }
+
+    private void invalidateEntryCache() {
+        filteredEntries = null;
+        sortedEntries = null;
+        pausedEntriesCurrent = false;
+    }
+
+    private boolean matchesSearch(QIOResourceEntry entry) {
+        Boolean matches = searchMatches.get(entry.getUUID());
+        if (matches == null) {
+            matches = searchQuery.matches(entry);
+            if (hasUsableDisplayPayload(entry)) {
+                searchMatches.put(entry.getUUID(), matches);
+            }
+        }
+        return matches;
+    }
+
+    private String getSortName(QIOResourceEntry entry) {
+        String name = sortNames.get(entry.getUUID());
+        if (name == null) {
+            name = getResourceName(entry);
+            if (hasUsableDisplayPayload(entry)) {
+                sortNames.put(entry.getUUID(), name);
+            }
+        }
+        return name;
     }
 
     @Nonnull
@@ -350,6 +405,9 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
         if (container == null || container.isKilled()) {
             return java.util.Collections.emptyList();
         }
+        if (filteredEntries != null) {
+            return filteredEntries;
+        }
         List<QIOResourceEntry> entries = new ArrayList<>();
         for (QIOResourceEntry entry : container.getResourceEntries()) {
             if (entry.getKind() == null ? !showsAllKinds() : !visibleKinds.contains(entry.getKind())) {
@@ -357,17 +415,22 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
             }
             // Match 26.2: an incomplete/invalid expression behaves like no
             // filter while the user is still typing it.
-            if (!searchQuery.isInvalid() && !searchQuery.matches(entry)) {
+            if (!searchQuery.isInvalid() && !matchesSearch(entry)) {
                 continue;
             }
             entries.add(entry);
         }
+        filteredEntries = entries;
         return entries;
     }
 
     @Nonnull
     private List<QIOResourceEntry> getSortedEntries() {
-        List<QIOResourceEntry> entries = getFilteredEntries();
+        validateEntryCache();
+        if (sortedEntries != null) {
+            return sortedEntries;
+        }
+        List<QIOResourceEntry> entries = new ArrayList<>(getFilteredEntries());
         Comparator<QIOResourceEntry> comparator;
         switch (sortMode) {
             case SIZE:
@@ -387,14 +450,17 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
                 break;
             case NAME:
             default:
-                comparator = Comparator.comparing(this::getResourceName);
+                comparator = Comparator.comparing(this::getSortName);
                 if (descending) {
                     comparator = comparator.reversed();
                 }
                 break;
         }
-        comparator = comparator.thenComparing(entry -> entry.getUUID().toString());
+        comparator = comparator.thenComparing(QIOResourceEntry.UUID_ORDER);
         entries.sort(comparator);
+        if (cachedContainer != null) {
+            sortedEntries = entries;
+        }
         return entries;
     }
 
@@ -404,6 +470,7 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
             return;
         }
         sortingPaused = pause;
+        pausedEntriesCurrent = false;
         pausedEntries.clear();
         if (sortingPaused) {
             pausedEntries.addAll(getSortedEntries());
@@ -411,6 +478,7 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
     }
 
     private void rebuildPausedEntries() {
+        invalidateEntryCache();
         if (sortingPaused) {
             pausedEntries.clear();
             pausedEntries.addAll(getSortedEntries());
@@ -514,6 +582,8 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
             sortingPaused = old.sortingPaused;
             pausedEntries.clear();
             pausedEntries.addAll(old.pausedEntries);
+            searchMatches.clear();
+            invalidateEntryCache();
         }
         // Copy the child scrollbar last. Public search/sort mutators rebuild
         // data and used to wipe the scroll state copied by this hook.
@@ -589,7 +659,7 @@ public class GuiQIOResourceGrid extends GuiElement implements IJEIIngredientHelp
         }
         if (entry.getKind() == QIOResourceKind.ITEM) {
             ItemStack stack = entry.getItem();
-            return stack.isEmpty() ? entry.getDescriptor().getCodecId().toString() : stack.getDisplayName();
+            return stack.isEmpty() ? entry.getDescriptor().getCodecId().toString() : StackUtils.getDisplayNameSafe(stack);
         } else if (entry.getKind() == QIOResourceKind.FLUID) {
             FluidStack stack = entry.getFluid();
             return stack == null || stack.getFluid() == null ? LangUtils.localize("gui.qio.resource.unknown_fluid") : stack.getLocalizedName();

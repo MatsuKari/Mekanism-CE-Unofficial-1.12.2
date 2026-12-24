@@ -192,8 +192,7 @@ public class TileEntityHeatGenerator extends TileEntityGenerator implements ISus
         int lavaBoost = 0;
         double netherBoost = 0D;
         for (EnumFacing side : EnumFacing.VALUES) {
-            Coord4D coord = Coord4D.get(this).offset(side);
-            if (isLava(coord.getPos())) {
+            if (isLava(pos.offset(side))) {
                 lavaBoost++;
             }
         }

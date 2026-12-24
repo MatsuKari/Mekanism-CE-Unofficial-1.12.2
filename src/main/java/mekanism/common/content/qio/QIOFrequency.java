@@ -362,7 +362,7 @@ public class QIOFrequency extends Frequency implements IColorableFrequency {
                 entries.add(entry);
             }
         }
-        entries.sort(Comparator.comparing(entry -> entry.getResourceUUID().toString()));
+        entries.sort(Comparator.comparing(QIOStorageEntry::getResourceUUID, QIOResourceEntry::compareUUIDs));
         return new QIOStorageSnapshot(frequencyUUID, getName(), contentsRevision, capacityRevision,
                 claimLedger.getRevision(), accessRevision, entries, finiteCountCapacity.toBigInteger(), finiteTypeCapacity.toBigInteger(),
                 unlimitedCountDrives, unlimitedTypeDrives);
@@ -1095,7 +1095,7 @@ public class QIOFrequency extends Frequency implements IColorableFrequency {
                 }
             }
         }
-        entries.sort(Comparator.comparing(entry -> entry.getUUID().toString()));
+        entries.sort(QIOResourceEntry.UUID_ORDER);
         return Collections.unmodifiableList(entries);
     }
 
@@ -1745,7 +1745,7 @@ public class QIOFrequency extends Frequency implements IColorableFrequency {
                 entries.add(entry);
             }
         }
-        entries.sort(Comparator.comparing(entry -> entry.getUUID().toString()));
+        entries.sort(QIOResourceEntry.UUID_ORDER);
         return entries;
     }
 

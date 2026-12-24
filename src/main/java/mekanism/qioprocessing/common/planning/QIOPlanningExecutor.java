@@ -462,6 +462,18 @@ public final class QIOPlanningExecutor implements AutoCloseable {
     public synchronized void shutdown(long timeout, TimeUnit unit) {
         requireOwnerThread();
         Objects.requireNonNull(unit, "unit");
+        shutdownNow();
+    }
+
+    /**
+     * Shuts down an executor left behind by a server that ended without its regular stopping event, usually because it
+     * crashed. Its owner thread does not tick anymore, so nothing can publish results concurrently.
+     */
+    synchronized void shutdownAbandoned() {
+        shutdownNow();
+    }
+
+    private void shutdownNow() {
         if (!accepting) return;
         accepting = false;
         for (TaskControl<?> control : tasks.values()) {
@@ -482,6 +494,10 @@ public final class QIOPlanningExecutor implements AutoCloseable {
     @Override
     public void close() {
         shutdown(0, TimeUnit.NANOSECONDS);
+    }
+
+    boolean isOwnerThread() {
+        return Thread.currentThread() == ownerThread;
     }
 
     private void requireOwnerThread() {

@@ -134,6 +134,8 @@ public class MekanismQIOProcessing implements IModule {
      * The first frozen Forge mapping is the only automatic global-catalog trigger. Mapping events
      * also fire while worlds and clients are remapped; those later notifications are ignored.
      */
+    private boolean servicesRunning;
+
     @Mod.EventHandler
     public void loadComplete(FMLLoadCompleteEvent event) {
         QIOWorkbenchDirectoryService.INSTANCE.armInitialFreeze();
@@ -148,6 +150,7 @@ public class MekanismQIOProcessing implements IModule {
 
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
+        servicesRunning = true;
         QIOWorkbenchDirectoryService.INSTANCE.closeInitialWindow();
         RecipeDirectoryService.INSTANCE.closeInitialWindow();
         QIOPlanningService.INSTANCE.start();
@@ -170,25 +173,51 @@ public class MekanismQIOProcessing implements IModule {
 
     @Mod.EventHandler
     public void serverStopping(FMLServerStoppingEvent event) {
-        WorkbenchRuntime.stop();
-        WorkbenchBookRuntime.close();
-        QIOWorkbenchClosureService.shutdown();
-        QIOWorkbenchValidationService.INSTANCE.stop();
-        QIOMaintenanceService.INSTANCE.shutdown();
-        QIOReplanningService.INSTANCE.shutdown();
-        QIOPlanningService.INSTANCE.stop();
-        QIORecipeCatalogService.INSTANCE.clear();
-        QIOOrderService.INSTANCE.clear();
-        QIOClaimWakeService.INSTANCE.shutdown();
-        QIOProcessingExecutionService.INSTANCE.shutdown();
-        QIOEndpointPersistenceService.INSTANCE.clear();
-        QIOProcessingNetworkManager.INSTANCE.shutdown();
-        QIOAutomationDeviceDirectoryCleanupService.clear();
-        QIOAutomationDeviceRegistry.INSTANCE.shutdown();
-        QIOAutomationRecipeConfigService.clearRouteDirectoryCache();
-        QIOCraftingProcessorDeviceRegistry.INSTANCE.clear();
-        QIOPortableTerminalIdentityRegistry.INSTANCE.shutdown();
-        QIOProcessingTerminalDeviceRegistry.INSTANCE.shutdown();
+        stopServices();
+    }
+
+    /**
+     * Forge skips the stopping event when a server crashes, but still sends this one from the same thread.
+     */
+    @Mod.EventHandler
+    public void serverStopped(FMLServerStoppedEvent event) {
+        if (servicesRunning) {
+            stopServices();
+        }
+    }
+
+    private void stopServices() {
+        servicesRunning = false;
+        stopService(WorkbenchRuntime::stop);
+        stopService(WorkbenchBookRuntime::close);
+        stopService(QIOWorkbenchClosureService::shutdown);
+        stopService(QIOWorkbenchValidationService.INSTANCE::stop);
+        stopService(QIOMaintenanceService.INSTANCE::shutdown);
+        stopService(QIOReplanningService.INSTANCE::shutdown);
+        stopService(QIOPlanningService.INSTANCE::stop);
+        stopService(QIORecipeCatalogService.INSTANCE::clear);
+        stopService(QIOOrderService.INSTANCE::clear);
+        stopService(QIOClaimWakeService.INSTANCE::shutdown);
+        stopService(QIOProcessingExecutionService.INSTANCE::shutdown);
+        stopService(QIOEndpointPersistenceService.INSTANCE::clear);
+        stopService(QIOProcessingNetworkManager.INSTANCE::shutdown);
+        stopService(QIOAutomationDeviceDirectoryCleanupService::clear);
+        stopService(QIOAutomationDeviceRegistry.INSTANCE::shutdown);
+        stopService(QIOAutomationRecipeConfigService::clearRouteDirectoryCache);
+        stopService(QIOCraftingProcessorDeviceRegistry.INSTANCE::clear);
+        stopService(QIOPortableTerminalIdentityRegistry.INSTANCE::shutdown);
+        stopService(QIOProcessingTerminalDeviceRegistry.INSTANCE::shutdown);
+    }
+
+    /**
+     * A service that fails to stop must not keep the state of the closed world alive in all the other ones.
+     */
+    private static void stopService(Runnable service) {
+        try {
+            service.run();
+        } catch (RuntimeException | LinkageError error) {
+            Mekanism.logger.error("[QIO Processing] A service failed to stop", error);
+        }
     }
 
     @Override

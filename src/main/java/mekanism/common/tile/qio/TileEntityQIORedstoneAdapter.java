@@ -28,6 +28,14 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOFilterHandler {
     private boolean fuzzy;
     private boolean inverted;
     private boolean powering;
+    private static final int STORED_CACHE_TICKS = 20;
+    //Counting goes through everything that is stored, so it is only repeated when the contents or the settings changed
+    @Nullable
+    private QIOFrequency countedFrequency;
+    private long countedRevision;
+    private long countedTick;
+    private long countedAmount;
+    private boolean storedCountValid;
 
     public TileEntityQIORedstoneAdapter() {
         super("QIORedstoneAdapter");
@@ -81,8 +89,26 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOFilterHandler {
 
     private long getFrequencyStored() {
         QIOFrequency frequency = getQIOFrequency();
+        if (frequency == null) {
+            storedCountValid = false;
+            return 0;
+        }
+        long tick = world == null ? 0 : world.getTotalWorldTime();
+        if (storedCountValid && frequency == countedFrequency && frequency.getContentsRevision() == countedRevision &&
+                tick >= countedTick && tick - countedTick < STORED_CACHE_TICKS) {
+            return countedAmount;
+        }
+        countedAmount = countStored(frequency);
+        countedFrequency = frequency;
+        countedRevision = frequency.getContentsRevision();
+        countedTick = tick;
+        storedCountValid = true;
+        return countedAmount;
+    }
+
+    private long countStored(QIOFrequency frequency) {
         QIOFilter target = getTargetFilter();
-        if (frequency == null || target == null) {
+        if (target == null) {
             return 0;
         }
         long stored = 0;
@@ -113,6 +139,13 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOFilterHandler {
         return isRemote() ? powering : calculatePowering();
     }
 
+    /**
+     * Last signal that was sent to the clients, without calculating it.
+     */
+    public boolean isShowingPower() {
+        return powering;
+    }
+
     public int getRedstoneLevel() {
         return isPowering() ? 15 : 0;
     }
@@ -137,8 +170,19 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOFilterHandler {
     public void handlePacketData(ByteBuf dataStream) {
         super.handlePacketData(dataStream);
         if (world != null && world.isRemote && dataStream.readableBytes() >= 1) {
+            boolean previous = powering;
             powering = dataStream.readBoolean();
+            if (previous != powering) {
+                MekanismUtils.updateBlock(world, getPos());
+            }
         }
+    }
+
+    @Override
+    public void markDirty() {
+        //Every change of the filters or the settings ends up here
+        storedCountValid = false;
+        super.markDirty();
     }
 
     @Override
@@ -160,6 +204,7 @@ public class TileEntityQIORedstoneAdapter extends TileEntityQIOFilterHandler {
     @Override
     public void readSustainedQIOData(NBTTagCompound nbtTags) {
         super.readSustainedQIOData(nbtTags);
+        storedCountValid = false;
         if (!nbtTags.hasKey("qioFilterless")) {
             setFilterless(false);
         }

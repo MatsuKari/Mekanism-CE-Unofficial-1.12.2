@@ -57,6 +57,11 @@ public class TileEntityDynamicTank extends TileEntityMultiblock<SynchronizedTank
     }
 
     @Override
+    protected boolean isPassiveCasing() {
+        return getClass() == TileEntityDynamicTank.class;
+    }
+
+    @Override
     public void onUpdateClient() {
         super.onUpdateClient();
         if (clientHasStructure && isRendering) {

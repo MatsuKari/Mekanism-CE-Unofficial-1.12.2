@@ -10,6 +10,7 @@ import mekanism.api.heat.IHeatHandler;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.inventory.IMekanismInventory;
 import mekanism.common.tile.TileEntityStructuralGlass;
+import mekanism.common.tile.multiblock.TileEntityMultiblock;
 import net.minecraft.util.EnumFacing;
 
 import javax.annotation.Nonnull;
@@ -36,6 +37,16 @@ public abstract class SynchronizedData<T extends SynchronizedData<T>> implements
     public boolean hasRenderer;
 
     private long lastServerTick = Long.MIN_VALUE;
+    private long lastCasingTick = Long.MIN_VALUE;
+    /**
+     * Whether every accessible casing already let go of this structure.
+     */
+    boolean detached;
+    /**
+     * Last known renderer of this structure. Always revalidated before use.
+     */
+    @Nullable
+    public TileEntityMultiblock<?> cachedRenderer;
 
     @Nullable//may be null if structure has not been fully sent
     public Coord4D renderLocation;
@@ -158,6 +169,35 @@ public abstract class SynchronizedData<T extends SynchronizedData<T>> implements
         }
         lastServerTick = gameTime;
         return true;
+    }
+
+    /**
+     * The first loaded casing to tick each game tick runs the complete casing update for the whole structure. Casings
+     * without individual work only need to run it when they are that first casing.
+     *
+     * @return true if no other casing has claimed the given tick yet
+     */
+    public final boolean tryClaimCasingTick(long gameTime) {
+        if (lastCasingTick == gameTime) {
+            return false;
+        }
+        lastCasingTick = gameTime;
+        return true;
+    }
+
+    /**
+     * @return true if the position is inside the bounding box of this structure
+     */
+    public final boolean isInBounds(int x, int y, int z) {
+        return minLocation != null && maxLocation != null && x >= minLocation.x && x <= maxLocation.x &&
+                y >= minLocation.y && y <= maxLocation.y && z >= minLocation.z && z <= maxLocation.z;
+    }
+
+    /**
+     * @return true if the glass is part of this structure
+     */
+    public final boolean ownsGlass(TileEntityStructuralGlass glass) {
+        return structuralGlass.contains(glass);
     }
 
     @Override

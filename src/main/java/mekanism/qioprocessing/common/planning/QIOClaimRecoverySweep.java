@@ -146,7 +146,7 @@ public final class QIOClaimRecoverySweep implements AutoCloseable {
 
     @Override
     public void close() throws IOException {
-        requireOwner();
+        if (owner.isAlive()) requireOwner();
         complete = true;
         if (scan != null) {
             scan.close();

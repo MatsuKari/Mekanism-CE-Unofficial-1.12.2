@@ -39,6 +39,34 @@ public final class QIOHashing {
         return lowerHex(digest.digest(value.toString().getBytes(StandardCharsets.UTF_8)));
     }
 
+    /**
+     * Hashes a text piece by piece. Gives the same result as {@link #sha256(CharSequence)} for the joined text, without
+     * having to hold all of it in memory. Surrogate pairs must not be split between two pieces.
+     */
+    public static final class Streaming {
+
+        private final MessageDigest digest;
+
+        public Streaming() {
+            try {
+                digest = MessageDigest.getInstance("SHA-256");
+            } catch (NoSuchAlgorithmException e) {
+                throw new IllegalStateException("SHA-256 is unavailable", e);
+            }
+        }
+
+        @Nonnull
+        public Streaming add(@Nonnull CharSequence value) {
+            digest.update(value.toString().getBytes(StandardCharsets.UTF_8));
+            return this;
+        }
+
+        @Nonnull
+        public String finish() {
+            return lowerHex(digest.digest());
+        }
+    }
+
     @Nonnull
     static String lowerHex(@Nonnull byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");

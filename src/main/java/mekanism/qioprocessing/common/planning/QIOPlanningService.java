@@ -34,6 +34,11 @@ public final class QIOPlanningService {
 
     /** 启动后台规划执行器。 */
     public synchronized void start() {
+        if (executor != null && !executor.isOwnerThread()) {
+            // The previous server of this game session crashed. This must not prevent the next world from starting.
+            executor.shutdownAbandoned();
+            executor = null;
+        }
         stop();
         QIOProcessingConfig config = MekanismConfig.current().qioProcessing;
         executor = new QIOPlanningExecutor(config.planningWorkerThreads.val(),

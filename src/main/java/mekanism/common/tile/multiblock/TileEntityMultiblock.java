@@ -103,6 +103,46 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
         }
     }
 
+    private static final int MIN_SHARED_SCAN_DELAY = 20;
+    private static final int MAX_SHARED_SCAN_DELAY = 80;
+    /**
+     * Whether another casing already checked everything connected to this one without finding a structure.
+     */
+    private boolean scannedWithoutResult;
+    private long nextSharedScan = Long.MIN_VALUE;
+    private int sharedScanDelay;
+
+    /**
+     * Shares the result of a failed scan with every casing it covered. Without this, all casings of a large structure repeat
+     * the same scan on their own, for example once per second and casing while a part of the structure is not loaded.
+     *
+     * @param conclusive whether nothing but a block change can make the structure valid
+     */
+    public void shareFailedScan(long gameTime, int delay, boolean conclusive) {
+        scannedWithoutResult = conclusive;
+        if (conclusive) {
+            cacheRetry = false;
+        } else {
+            sharedScanDelay = delay;
+            nextSharedScan = gameTime + delay;
+        }
+    }
+
+    public int getNextSharedScanDelay() {
+        return Math.min(MAX_SHARED_SCAN_DELAY, Math.max(MIN_SHARED_SCAN_DELAY, sharedScanDelay * 2));
+    }
+
+    /**
+     * A retry from before the structure formed must not run when the structure is broken much later.
+     */
+    public void cancelCacheRetry() {
+        cacheRetry = false;
+    }
+
+    public boolean isCacheRetryRequested() {
+        return cacheRetry;
+    }
+
     private String cacheFormationFailure;
 
     public void reportCacheFormationFailure(@Nullable String reason) {
@@ -137,6 +177,118 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
         return side -> structure == null ? Collections.emptyList() : structure.getInventorySlots(side);
     }
 
+    /**
+     * Whether this casing currently has no work of its own, so that a single casing per structure and tick is enough.
+     * Must check for the exact class: subclasses, including the ones of other mods, may do work in their update methods.
+     */
+    protected boolean isPassiveCasing() {
+        return false;
+    }
+
+    @Override
+    public void doRestrictedTick() {
+        if (canSkipCasingTick()) {
+            doIdleTick();
+            return;
+        }
+        super.doRestrictedTick();
+    }
+
+    private boolean canSkipCasingTick() {
+        T structure = this.structure;
+        if (structure == null || !playersUsing.isEmpty()) {
+            return false;
+        }
+        if (world.isRemote) {
+            return !isRendering && prevStructure == clientHasStructure && isPassiveCasing();
+        }
+        return prevStructure && structure.isFormed() && isPassiveCasing() && !structure.tryClaimCasingTick(world.getTotalWorldTime());
+    }
+
+    /**
+     * Position of the casing that is currently telling its neighbors about its new state. Server thread only.
+     */
+    @Nullable
+    private static BlockPos announcingCasing;
+
+    private static final int EXTERNAL_TILE_SCAN_INTERVAL = 20;
+    private byte externalTileSides;
+    private long nextExternalTileScan = Long.MIN_VALUE;
+    @Nullable
+    private T externalTileStructure;
+
+    /**
+     * Sides on which another tile entity touches the formed structure from the outside. Neighbor changes refresh the result
+     * immediately, and it is also refreshed periodically for tiles that appear without one, for example with their chunk.
+     *
+     * @return bit set of {@link EnumFacing#ordinal()}
+     */
+    protected final int getExternalTileSides() {
+        T structure = this.structure;
+        if (structure == null) {
+            return 0;
+        }
+        long gameTime = world.getTotalWorldTime();
+        if (structure != externalTileStructure || gameTime >= nextExternalTileScan || gameTime < nextExternalTileScan - 2 * EXTERNAL_TILE_SCAN_INTERVAL) {
+            externalTileStructure = structure;
+            //Spread the scans of a large structure over several ticks
+            nextExternalTileScan = gameTime + EXTERNAL_TILE_SCAN_INTERVAL / 2 + 1 + (pos.hashCode() & 0x7FFFFFFF) % (EXTERNAL_TILE_SCAN_INTERVAL / 2);
+            byte sides = 0;
+            for (EnumFacing side : EnumFacing.VALUES) {
+                if (!structure.isInBounds(pos.getX() + side.getXOffset(), pos.getY() + side.getYOffset(), pos.getZ() + side.getZOffset())) {
+                    BlockPos neighbor = pos.offset(side);
+                    if (world.isBlockLoaded(neighbor, false) && world.getTileEntity(neighbor) != null) {
+                        sides |= (byte) (1 << side.ordinal());
+                    }
+                }
+            }
+            externalTileSides = sides;
+        }
+        return externalTileSides;
+    }
+
+    @Override
+    public void onNeighborChange(net.minecraft.block.Block block) {
+        super.onNeighborChange(block);
+        nextExternalTileScan = Long.MIN_VALUE;
+    }
+
+    /**
+     * Entry point for block neighbor notifications. Validating a structure means scanning all of it, which is pointless for
+     * the most common notifications: cables, pipes, redstone and the like changing on the outside of a formed structure.
+     */
+    public void onStructureNeighborChange(BlockPos fromPos) {
+        //A casing announcing that it gained or lost its structure is not a block change
+        if (!fromPos.equals(announcingCasing) && !isIrrelevantStructureChange(fromPos)) {
+            doUpdate();
+        }
+    }
+
+    private boolean isIrrelevantStructureChange(BlockPos fromPos) {
+        T structure = this.structure;
+        if (structure == null || !structure.isFormed() || structure.minLocation == null || structure.maxLocation == null ||
+                !world.isBlockLoaded(fromPos, false)) {
+            return false;
+        }
+        TileEntity tile = world.getTileEntity(fromPos);
+        if (tile != null && tile.isInvalid()) {
+            return false;
+        }
+        if (structure.isInBounds(fromPos.getX(), fromPos.getY(), fromPos.getZ())) {
+            //Only the unchanged shell is known to still be valid, anything inside has to be checked again
+            return tile instanceof TileEntityMultiblock<?> multiblock && multiblock.structure == structure ||
+                    tile instanceof mekanism.common.tile.TileEntityStructuralGlass glass && structure.ownsGlass(glass);
+        }
+        //On the outside only additional structure blocks can invalidate the structure
+        return !(tile instanceof IStructuralMultiblock) && !(tile instanceof TileEntityMultiblock);
+    }
+
+    @Override
+    public boolean shouldRenderInPass(int pass) {
+        //Only one casing renders the contents of the structure
+        return isRendering && super.shouldRenderInPass(pass);
+    }
+
     @Override
     public void onUpdate() {
         super.onUpdate();
@@ -166,8 +318,18 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
                 getManager().updateCache(this);
             }
             if (ticker == 5 || cacheRetry && ticker >= cacheRetryTick) {
-                cacheRetry = false;
-                doUpdate();
+                if (getManager().isWaitingForStorage(world)) {
+                    //The first casing that scanned the structure already requested the data, scanning it once per casing until
+                    //the data arrives would not change anything
+                    cacheRetry = true;
+                    cacheRetryTick = ticker + 1;
+                } else if (world.getTotalWorldTime() < nextSharedScan && nextSharedScan - world.getTotalWorldTime() <= MAX_SHARED_SCAN_DELAY) {
+                    cacheRetry = true;
+                    cacheRetryTick = ticker + (int) (nextSharedScan - world.getTotalWorldTime());
+                } else if (cacheRetry || !scannedWithoutResult) {
+                    cacheRetry = false;
+                    doUpdate();
+                }
             }
         }
 
@@ -186,7 +348,13 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
                 }
                 TileEntity tile = obj.getTileEntity(world);
                 if (!obj.isAirBlock(world) && (tile == null || tile.getClass() != getClass()) && !(tile instanceof IStructuralMultiblock || tile instanceof IMultiblock)) {
-                    MekanismUtils.notifyNeighborofChange(world, obj, getPos());
+                    BlockPos previousAnnouncer = announcingCasing;
+                    announcingCasing = getPos();
+                    try {
+                        MekanismUtils.notifyNeighborofChange(world, obj, getPos());
+                    } finally {
+                        announcingCasing = previousAnnouncer;
+                    }
                 }
             }
 
@@ -196,6 +364,8 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
         prevStructure = structure != null;
 
         if (structure != null) {
+            sharedScanDelay = 0;
+            nextSharedScan = Long.MIN_VALUE;
             structure.didTick = false;
             if (structure.inventoryID != null) {
                 syncCanonicalCacheFromStructure();
@@ -275,9 +445,17 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
 
     public void sendPacketToRenderer() {
         if (structure != null) {
+            TileEntityMultiblock<?> renderer = structure.cachedRenderer;
+            if (renderer != null && renderer.isRendering && renderer.structure == structure && !renderer.isInvalid() && renderer.getWorld() == world) {
+                Mekanism.packetHandler.sendUpdatePacket(renderer);
+                return;
+            }
             structure.locations.forEach(obj -> {
                 TileEntity tile = obj.getTileEntity(world);
                 if (tile instanceof TileEntityMultiblock<?> tileEntity && tileEntity.isRendering) {
+                    if (tileEntity.structure == structure) {
+                        structure.cachedRenderer = tileEntity;
+                    }
                     Mekanism.packetHandler.sendUpdatePacket(tileEntity);
                 }
             });

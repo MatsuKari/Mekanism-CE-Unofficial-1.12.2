@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import mekanism.common.content.qio.QIOStorageManager;
 import mekanism.common.frequency.FrequencyManager;
 import mekanism.common.inventory.container.PortableQIODashboardContainer;
+import mekanism.common.network.PacketDataRequest;
 import mekanism.common.lib.radiation.RadiationManager;
 import mekanism.common.multiblock.MultiblockManager;
 import net.minecraft.entity.player.EntityPlayer;
@@ -124,6 +125,7 @@ public class CommonWorldTickHandler {
         // Frequencies are global to the save, so tick them once per server tick
         // instead of once for every loaded dimension.
         FrequencyManager.tickServer();
+        PacketDataRequest.tickDeferredRequests();
     }
 
 }

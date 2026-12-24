@@ -47,6 +47,7 @@ import mekanism.common.integration.crafttweaker.CrafttweakerIntegration;
 import mekanism.common.integration.multipart.MultipartMekanism;
 import mekanism.common.lib.radiation.RadiationManager;
 import mekanism.common.multiblock.MultiblockManager;
+import mekanism.common.network.PacketDataRequest;
 import mekanism.common.network.PacketDataRequest.DataRequestMessage;
 import mekanism.common.network.PacketSimpleGui;
 import mekanism.common.network.PacketTransmitterUpdate.PacketType;
@@ -517,20 +518,32 @@ public class Mekanism {
 
     @EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
+        serverStateActive = true;
         if (MekanismConfig.current().general.voiceServerEnabled.val()) {
             voiceManager.start();
         }
         CommandMek.register(event);
     }
 
+    /**
+     * Whether a server is running whose state still has to be released.
+     */
+    private boolean serverStateActive;
+
     @EventHandler
     public void serverStopping(FMLServerStoppingEvent event) {
+        releaseServerState();
+    }
+
+    private void releaseServerState() {
+        serverStateActive = false;
         if (MekanismConfig.current().general.voiceServerEnabled.val()) {
             voiceManager.stop();
         }
 
         //Clear all cache data
         playerState.clear(false);
+        PacketDataRequest.clearDeferredRequests();
         activeVibrators.clear();
         worldTickHandler.resetRegenChunks();
         //Reset consistent managers
@@ -547,6 +560,10 @@ public class Mekanism {
 
     @EventHandler
     public void serverStopped(FMLServerStoppedEvent event) {
+        if (serverStateActive) {
+            //Forge skips the stopping event when the server crashed. Without this the next world would start with the state of this one
+            releaseServerState();
+        }
         // WorldSavedData still reads the manager during the final world save after stopping.
         RadiationManager.INSTANCE.reset();
         MultiblockManager.shutdown();

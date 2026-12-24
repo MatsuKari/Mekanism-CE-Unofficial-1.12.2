@@ -22,6 +22,7 @@ import mekanism.common.util.CapabilityUtils;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import mekanism.common.base.IRedstoneControl;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
@@ -34,7 +35,7 @@ import javax.annotation.Nullable;
 /**
  * Pushes resources from QIO into the adjacent item/fluid/gas handler.
  */
-public class TileEntityQIOExporter extends TileEntityQIOFilterHandler implements IAdvancedTransportEjector {
+public class TileEntityQIOExporter extends TileEntityQIOFilterHandler implements IAdvancedTransportEjector, IRedstoneControl {
 
     private static final int MAX_DELAY = 10;
     private int delay;

@@ -23,13 +23,15 @@ import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 
+import mekanism.common.base.IRedstoneControl;
+
 import java.util.HashSet;
 import java.util.Set;
 
 /**
  * Pulls item, fluid and gas resources from the adjacent block into QIO.
  */
-public class TileEntityQIOImporter extends TileEntityQIOFilterHandler {
+public class TileEntityQIOImporter extends TileEntityQIOFilterHandler implements IRedstoneControl {
 
     private static final int MAX_DELAY = 10;
     private int delay;

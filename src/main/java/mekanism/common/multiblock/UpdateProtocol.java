@@ -1,5 +1,6 @@
 package mekanism.common.multiblock;
 
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import mekanism.api.Coord4D;
 import mekanism.api.gas.GasStack;
@@ -20,12 +21,21 @@ import java.util.*;
 
 public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
 
+    private static final int MAX_ITERATED_NODES = 2048;
+
     /**
      * The multiblock nodes that have already been iterated over.
      */
     public Set<Coord4D> iteratedNodes = new ObjectOpenHashSet<>();
 
     public Set<Coord4D> innerNodes = new ObjectOpenHashSet<>();
+
+    private final Long2ByteOpenHashMap viableNodes = new Long2ByteOpenHashMap();
+
+    /**
+     * Whether a valid shape was found that the pointer is not a part of, in which case the result depends on the pointer.
+     */
+    private boolean touchesOtherStructure;
 
     /**
      * The structures found, all connected by some nodes to the pointer.
@@ -51,17 +61,17 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
         int origX = coord.x, origY = coord.y, origZ = coord.z;
         if (isCorner(origX, origY, origZ)) {
             int xmin = 0, xmax = 0, ymin = 0, ymax = 0, zmin = 0, zmax = 0;
-            if (isViableNode(origX + 1, origY, origZ)) {
+            if (isViableNodeCached(origX + 1, origY, origZ)) {
                 xmax = findViableNode(coord, 1, 0, 0);
             } else {
                 xmin = findViableNode(coord, -1, 0, 0);
             }
-            if (isViableNode(origX, origY + 1, origZ)) {
+            if (isViableNodeCached(origX, origY + 1, origZ)) {
                 ymax = findViableNode(coord, 0, 1, 0);
             } else {
                 ymin = findViableNode(coord, 0, -1, 0);
             }
-            if (isViableNode(origX, origY, origZ + 1)) {
+            if (isViableNodeCached(origX, origY, origZ + 1)) {
                 zmax = findViableNode(coord, 0, 0, 1);
             } else {
                 zmin = findViableNode(coord, 0, 0, -1);
@@ -81,6 +91,8 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
             int width = zmax - zmin + 1;
             isValid = length <= 18 && height <= 18 && width <= 18 &&
                     isAreaLoaded(new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ));
+            //Only the minimum corner can publish the structure, do not scan everything again for the other ones
+            isValid &= xmin == 0 && ymin == 0 && zmin == 0;
             for (int x = xmin; isValid && x <= xmax; x++) {
                 int xPos = origX + x;
                 for (int y = ymin; y <= ymax; y++) {
@@ -88,7 +100,7 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
                     for (int z = zmin; z <= zmax; z++) {
                         int zPos = origZ + z;
                         if (x == xmin || x == xmax || y == ymin || y == ymax || z == zmin || z == zmax) {
-                            if (!isViableNode(xPos, yPos, zPos) || isFrame(coord.translate(x, y, z), minX, maxX, minY, maxY, minZ, maxZ) && !isValidFrame(xPos, yPos, zPos)) {
+                            if (!isViableNodeCached(xPos, yPos, zPos) || isFrame(xPos, yPos, zPos, minX, maxX, minY, maxY, minZ, maxZ) && !isValidFrame(xPos, yPos, zPos)) {
                                 //If it is not a valid node or if it is supposed to be a frame but is invalid
                                 // then we are not valid over all
                                 isValid = false;
@@ -127,7 +139,9 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
 
                     if (structure.volLength >= 3 && structure.volHeight >= 3 && structure.volWidth >= 3) {
                         onStructureCreated(structure, origX, origY, origZ, xmin, xmax, ymin, ymax, zmin, zmax);
-                        if (structure.locations.contains(Coord4D.get(pointer)) && isCorrectCorner(coord, minX, minY, minZ)) {
+                        if (!structure.locations.contains(Coord4D.get(pointer))) {
+                            touchesOtherStructure = true;
+                        } else if (isCorrectCorner(coord, minX, minY, minZ)) {
                             if (canForm(structure)) {
                                 structureFound = structure;
                                 return;
@@ -141,13 +155,13 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
         innerNodes.clear();
         iteratedNodes.add(coord);
 
-        if (iteratedNodes.size() > 2048) {
+        if (iteratedNodes.size() > MAX_ITERATED_NODES) {
             return;
         }
 
         for (EnumFacing side : EnumFacing.VALUES) {
             Coord4D sideCoord = coord.offset(side);
-            if (isViableNode(sideCoord.getPos())) {
+            if (isViableNodeCached(sideCoord.x, sideCoord.y, sideCoord.z)) {
                 if (!iteratedNodes.contains(sideCoord)) {
                     queue.addLast(sideCoord);
                 }
@@ -220,7 +234,7 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
         int y = yShift == 1 ? 1 : 0;
         int z = zShift == 1 ? 1 : 0;
         while (Math.abs(x) + Math.abs(y) + Math.abs(z) < 18 &&
-                isViableNode(orig.x + x + xShift, orig.y + y + yShift, orig.z + z + zShift)) {
+                isViableNodeCached(orig.x + x + xShift, orig.y + y + yShift, orig.z + z + zShift)) {
             x += xShift;
             y += yShift;
             z += zShift;
@@ -228,10 +242,23 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
         return x != 0 ? x : y != 0 ? y : z;
     }
 
+    /**
+     * Every node is looked at from all of its neighbors during a scan, so only ask the world about it once.
+     */
+    private boolean isViableNodeCached(int x, int y, int z) {
+        long key = ((long) x & 0x3FFFFFF) << 38 | ((long) z & 0x3FFFFFF) << 12 | y & 0xFFF;
+        byte cached = viableNodes.get(key);
+        if (cached == 0) {
+            cached = (byte) (isViableNode(x, y, z) ? 1 : 2);
+            viableNodes.put(key, cached);
+        }
+        return cached == 1;
+    }
+
     private boolean isCorner(int x, int y, int z) {
-        return (!isViableNode(x + 1, y, z) || !isViableNode(x - 1, y, z)) &&
-                (!isViableNode(x, y + 1, z) || !isViableNode(x, y - 1, z)) &&
-                (!isViableNode(x, y, z + 1) || !isViableNode(x, y, z - 1));
+        return (!isViableNodeCached(x + 1, y, z) || !isViableNodeCached(x - 1, y, z)) &&
+                (!isViableNodeCached(x, y + 1, z) || !isViableNodeCached(x, y - 1, z)) &&
+                (!isViableNodeCached(x, y, z + 1) || !isViableNodeCached(x, y, z - 1));
     }
 
     /**
@@ -274,7 +301,9 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
     }
 
     /**
-     * @param obj  - location to check
+     * @param x    - x coordinate
+     * @param y    - y coordinate
+     * @param z    - z coordinate
      * @param xmin - minimum x value
      * @param xmax - maximum x value
      * @param ymin - minimum y value
@@ -283,10 +312,10 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
      * @param zmax - maximum z value
      * @return Whether or not the block at the specified location is considered a frame on the multiblock structure.
      */
-    private boolean isFrame(Coord4D obj, int xmin, int xmax, int ymin, int ymax, int zmin, int zmax) {
-        boolean xMatches = obj.x == xmin || obj.x == xmax;
-        boolean yMatches = obj.y == ymin || obj.y == ymax;
-        boolean zMatches = obj.z == zmin || obj.z == zmax;
+    private boolean isFrame(int x, int y, int z, int xmin, int xmax, int ymin, int ymax, int zmin, int zmax) {
+        boolean xMatches = x == xmin || x == xmax;
+        boolean yMatches = y == ymin || y == ymax;
+        boolean zMatches = z == zmin || z == zmax;
         return xMatches && yMatches || xMatches && zMatches || yMatches && zMatches;
     }
 
@@ -368,6 +397,7 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
         pointer.syncCachedDataFromStructure();
         Deque<Coord4D> pathingQueue = new LinkedList<>();
         pathingQueue.add(Coord4D.get(pointer));
+        viableNodes.clear();
         while (pathingQueue.peek() != null) {
             Coord4D next = pathingQueue.removeFirst();
             if (!iteratedNodes.contains(next)) {
@@ -418,6 +448,21 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
                 }
             });
             innerNodes.forEach(this::killInnerNode);
+            //Unless something was not loaded or the search was cut off, the result is the same for every connected casing
+            if (!touchesOtherStructure) {
+                shareFailedScan(iteratedNodes, iteratedNodes.size() <= MAX_ITERATED_NODES && !pointer.isCacheRetryRequested());
+            }
+        }
+    }
+
+    private void shareFailedScan(Collection<Coord4D> nodes, boolean conclusive) {
+        long gameTime = pointer.getWorld().getTotalWorldTime();
+        int delay = pointer.getNextSharedScanDelay();
+        for (Coord4D coord : nodes) {
+            if (pointer.getWorld().isBlockLoaded(coord.getPos(), false) &&
+                    coord.getTileEntity(pointer.getWorld()) instanceof TileEntityMultiblock<?> casing && casing.getManager() == getManager()) {
+                casing.shareFailedScan(gameTime, delay, conclusive);
+            }
         }
     }
 
@@ -538,6 +583,7 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
         } catch (IOException | IllegalArgumentException error) {
             pointer.reportCacheFormationFailure(error.getMessage());
             pauseSourceStructures(previousStructure);
+            shareFailedScan(structureFound.locations, false);
         }
     }
 
@@ -545,7 +591,10 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
      * Detach while the unloading casing and any induction cells are still accessible.
      */
     public void detachCurrentStructure() {
-        if (pointer.structure != null) {
+        if (pointer.structure != null && pointer.structure.detached) {
+            //The other casings of an unloading chunk already did this for everything that is still accessible
+            detachCasing(pointer);
+        } else if (pointer.structure != null) {
             structureFound = pointer.structure;
             pauseSourceStructures(pointer.structure);
         }
@@ -576,6 +625,7 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
                 multiblock.structure = structureFound;
                 multiblock.cacheFormat = managed ? 1 : 0;
                 multiblock.cachedID = idToUse;
+                multiblock.cancelCacheRetry();
                 formedTiles.add(multiblock);
                 if (toUse == null) {
                     toUse = obj;
@@ -669,15 +719,19 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
             for (Coord4D coord : source.locations) {
                 TileEntity tile = coord.getTileEntity(pointer.getWorld());
                 if (tile instanceof TileEntityMultiblock<?> block && block.getManager() == getManager() && block.structure == source) {
-                    TileEntityMultiblock<T> casing = (TileEntityMultiblock<T>) block;
-                    casing.syncCachedDataFromStructure();
-                    getManager().updateCache(casing, true);
-                    casing.structure = null;
-                    casing.markDirty();
-                    casing.requestCacheRetry();
+                    detachCasing((TileEntityMultiblock<T>) block);
                 }
             }
+            source.detached = true;
         }
+    }
+
+    private void detachCasing(TileEntityMultiblock<T> casing) {
+        casing.syncCachedDataFromStructure();
+        getManager().updateCache(casing, true);
+        casing.structure = null;
+        casing.markDirty();
+        casing.requestCacheRetry();
     }
 
     public abstract static class NodeChecker {

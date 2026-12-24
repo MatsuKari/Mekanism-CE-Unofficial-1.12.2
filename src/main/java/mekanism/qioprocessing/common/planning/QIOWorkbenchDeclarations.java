@@ -53,9 +53,9 @@ public final class QIOWorkbenchDeclarations {
         ordered.putAll(capture.recipes);
         recipes = Collections.unmodifiableMap(ordered);
         Map<PortableResourceDescriptor, List<Recipe>> outputs = new TreeMap<>();
-        StringBuilder canonical = new StringBuilder("qio-workbench-declarations-v1\n");
+        QIOHashing.Streaming canonical = new QIOHashing.Streaming().add("qio-workbench-declarations-v1\n");
         for (Recipe recipe : ordered.values()) {
-            canonical.append(recipe.id).append('|').append(recipe.signature).append('\n');
+            canonical.add(recipe.id.toString()).add("|").add(recipe.signature).add("\n");
             if (recipe.automatic) outputs.computeIfAbsent(recipe.output.resource,
                     ignored -> new ArrayList<>()).add(recipe);
         }
@@ -75,7 +75,7 @@ public final class QIOWorkbenchDeclarations {
         capture.rejectedOutputs.forEach((output, reasons) -> rejected.put(output,
                 Collections.unmodifiableList(new ArrayList<>(reasons))));
         rejectedOutputs = Collections.unmodifiableMap(rejected);
-        generation = QIOHashing.sha256(canonical);
+        generation = canonical.finish();
     }
 
     public String getGeneration() {
@@ -167,6 +167,10 @@ public final class QIOWorkbenchDeclarations {
         Objects.requireNonNull(catalog, "catalog");
         Map<ResourceLocation, Recipe> recipes = new LinkedHashMap<>();
         Map<ResourceLocation, String> diagnostics = new LinkedHashMap<>();
+        // The catalog shares its ingredients and item keys between recipes. Keep it that way: converting them
+        // again for every slot needs gigabytes of memory in installations with many ore dictionary recipes.
+        Map<RecipeIngredient, List<Choice>> sharedChoices = new IdentityHashMap<>();
+        Map<RecipeItemKey, Choice> sharedItems = new HashMap<>();
         for (RecipeDeclaration declaration : catalog.recipes()) {
             ResourceLocation id = new ResourceLocation(declaration.id());
             List<List<Choice>> slots = new ArrayList<>(9);
@@ -176,16 +180,16 @@ public final class QIOWorkbenchDeclarations {
                 for (int row = 0; row < declaration.height(); row++) {
                     for (int column = 0; column < declaration.width(); column++) {
                         int source = row * declaration.width() + column;
-                        slots.set(row * 3 + column, choices(inputs.get(source)));
+                        slots.set(row * 3 + column, choices(inputs.get(source), sharedChoices, sharedItems));
                     }
                 }
             } else {
                 for (int index = 0; index < inputs.size() && index < 9; index++) {
-                    slots.set(index, choices(inputs.get(index)));
+                    slots.set(index, choices(inputs.get(index), sharedChoices, sharedItems));
                 }
             }
-            Stack output = Stack.fromRecipeKey(declaration.output(),
-                    declaration.outputCount());
+            Stack output = declaration.outputCount() == 1 ? sharedChoice(declaration.output(), sharedItems).stack :
+                    Stack.fromRecipeKey(declaration.output(), declaration.outputCount());
             Layout layout = declaration.layout() == RecipeDeclaration.Layout.SHAPED ? Layout.SHAPED :
                     declaration.layout() == RecipeDeclaration.Layout.SHAPELESS ? Layout.SHAPELESS :
                             Layout.ORDERED_UNKNOWN;
@@ -201,15 +205,29 @@ public final class QIOWorkbenchDeclarations {
         return index(capture);
     }
 
-    private static List<Choice> choices(RecipeIngredient ingredient) {
-        if (ingredient == null || ingredient.isEmptySlot()) return Collections.singletonList(Choice.EMPTY);
-        List<Choice> result = new ArrayList<>();
-        for (RecipeItemKey key : ingredient.candidates()) {
-            Stack stack = Stack.fromRecipeKey(key, 1);
-            result.add(new Choice(stack, stack.getResource(), 1, false));
+    private static List<Choice> choices(RecipeIngredient ingredient, Map<RecipeIngredient, List<Choice>> sharedChoices,
+                                        Map<RecipeItemKey, Choice> sharedItems) {
+        if (ingredient == null || ingredient.isEmptySlot() || ingredient.candidates().isEmpty()) {
+            return Collections.singletonList(Choice.EMPTY);
         }
-        return result.isEmpty() ? Collections.singletonList(Choice.EMPTY) :
-                Collections.unmodifiableList(result);
+        List<Choice> result = sharedChoices.get(ingredient);
+        if (result == null) {
+            List<Choice> converted = new ArrayList<>(ingredient.candidates().size());
+            for (RecipeItemKey key : ingredient.candidates()) converted.add(sharedChoice(key, sharedItems));
+            result = Collections.unmodifiableList(converted);
+            sharedChoices.put(ingredient, result);
+        }
+        return result;
+    }
+
+    private static Choice sharedChoice(RecipeItemKey key, Map<RecipeItemKey, Choice> sharedItems) {
+        Choice choice = sharedItems.get(key);
+        if (choice == null) {
+            Stack stack = Stack.fromRecipeKey(key, 1);
+            choice = new Choice(stack, stack.getResource(), 1, false);
+            sharedItems.put(key, choice);
+        }
+        return choice;
     }
 
     private static Recipe captureRecipe(IRecipe recipe, @Nullable Stack declaredOutput) {

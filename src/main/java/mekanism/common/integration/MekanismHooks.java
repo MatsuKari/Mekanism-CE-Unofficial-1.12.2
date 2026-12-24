@@ -154,8 +154,14 @@ public final class MekanismHooks {
         NuclearCraft = Loader.isModLoaded(NuclearCraft_MOD_ID);
         Baubles = Loader.isModLoaded(Baubles_MOD_ID);
         if (FluxNetWorksLoaded) {
-            FluxNetworksIntegration.preInit();
-            Mekanism.logger.info("Hooked into Flux Networks successfully.");
+            try {
+                FluxNetworksIntegration.preInit();
+                Mekanism.logger.info("Hooked into Flux Networks successfully.");
+            } catch (LinkageError e) {
+                //Older versions do not have the classes of the native integration, they still work through Forge Energy
+                FluxNetWorksLoaded = false;
+                Mekanism.logger.warn("The installed Flux Networks version is not supported by the native integration, using Forge Energy instead: {}", e.toString());
+            }
         }
         DraconicEvolution = Loader.isModLoaded(DraconicEvolution_MOD_ID);
         DraconicAdditions = Loader.isModLoaded(DraconicAdditions_MOD_ID);

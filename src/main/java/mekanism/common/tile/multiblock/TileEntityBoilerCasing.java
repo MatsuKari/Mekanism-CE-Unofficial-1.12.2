@@ -65,6 +65,11 @@ public class TileEntityBoilerCasing extends TileEntityMultiblock<SynchronizedBoi
     }
 
     @Override
+    protected boolean isPassiveCasing() {
+        return getClass() == TileEntityBoilerCasing.class && (world.isRemote || getExternalTileSides() == 0);
+    }
+
+    @Override
     public void onUpdateClient() {
         super.onUpdateClient();
         if (structure != null && clientHasStructure && isRendering) {
@@ -94,7 +99,15 @@ public class TileEntityBoilerCasing extends TileEntityMultiblock<SynchronizedBoi
     public void onUpdateServer() {
         super.onUpdateServer();
         if (structure != null && structure.isFormed()) {
-            simulateAdjacent();
+            //All parts of the structure share one heat capacitor, only blocks on the outside can exchange heat with it
+            int externalSides = getExternalTileSides();
+            if (externalSides != 0) {
+                for (EnumFacing side : EnumFacing.VALUES) {
+                    if ((externalSides & 1 << side.ordinal()) != 0) {
+                        simulateAdjacent(side);
+                    }
+                }
+            }
             if (structure.sanitizeStoredSubstances()) {
                 markNoUpdateSync();
             }

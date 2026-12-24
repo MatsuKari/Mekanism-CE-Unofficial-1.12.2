@@ -43,6 +43,11 @@ public class TileEntityTurbineCasing extends TileEntityMultiblock<SynchronizedTu
     }
 
     @Override
+    protected boolean isPassiveCasing() {
+        return getClass() == TileEntityTurbineCasing.class;
+    }
+
+    @Override
     public void onUpdateServer() {
         super.onUpdateServer();
         if (structure != null && structure.isFormed()) {

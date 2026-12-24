@@ -12,6 +12,9 @@ import mekanism.common.content.qio.filter.QIOFilter;
 import mekanism.common.inventory.container.MekanismContainer;
 import mekanism.common.inventory.container.slot.ContainerSlotType;
 import mekanism.common.inventory.container.sync.SyncableBoolean;
+import mekanism.common.inventory.container.sync.SyncableInt;
+import mekanism.common.base.IRedstoneControl;
+import mekanism.common.base.IRedstoneControl.RedstoneControl;
 import mekanism.common.inventory.container.sync.SyncableFilterList;
 import mekanism.common.inventory.slot.BasicInventorySlot;
 import mekanism.common.network.to_client.container.property.FilterListPropertyData.FilterListType;
@@ -30,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Shared direction, filter and inventory behavior for QIO automation blocks.
@@ -47,6 +51,10 @@ public abstract class TileEntityQIOFilterHandler extends TileEntityQIOComponent 
     // Upstream QIO components transfer all resources until an enabled filter
     // is installed; the toggle then controls the no-filter case.
     private boolean filterless = true;
+    /**
+     * Only used by the components that implement {@link IRedstoneControl}.
+     */
+    private RedstoneControl controlType = RedstoneControl.DISABLED;
 
     protected TileEntityQIOFilterHandler(String name) {
         super(name);
@@ -265,6 +273,24 @@ public abstract class TileEntityQIOFilterHandler extends TileEntityQIOComponent 
         setFilterless(!filterless);
     }
 
+    public RedstoneControl getControlType() {
+        return controlType;
+    }
+
+    public void setControlType(RedstoneControl type) {
+        controlType = Objects.requireNonNull(type);
+        //Components placed by older versions may not know their current signal yet
+        onAdded();
+        markDirty();
+    }
+
+    /**
+     * Transfers run on their own interval, which a pulse of a single tick would usually miss.
+     */
+    public boolean canPulse() {
+        return false;
+    }
+
     protected boolean acceptsItem(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
@@ -394,6 +420,9 @@ public abstract class TileEntityQIOFilterHandler extends TileEntityQIOComponent 
             }
         }
         nbtTags.setTag("qioFilters", storedFilters);
+        if (this instanceof IRedstoneControl) {
+            nbtTags.setInteger("controlType", controlType.ordinal());
+        }
     }
 
     @Override
@@ -405,6 +434,7 @@ public abstract class TileEntityQIOFilterHandler extends TileEntityQIOComponent 
     @Override
     public void readSustainedQIOData(NBTTagCompound nbtTags) {
         filterless = !nbtTags.hasKey("qioFilterless") || nbtTags.getBoolean("qioFilterless");
+        controlType = MekanismUtils.getByIndex(RedstoneControl.values(), nbtTags.getInteger("controlType"), RedstoneControl.DISABLED);
         filters.clear();
         NBTTagList storedFilters = nbtTags.getTagList("qioFilters", NBT.TAG_COMPOUND);
         for (int i = 0; i < storedFilters.tagCount() && filters.size() < 16; i++) {
@@ -445,6 +475,8 @@ public abstract class TileEntityQIOFilterHandler extends TileEntityQIOComponent 
     public void addContainerTrackers(MekanismContainer container) {
         super.addContainerTrackers(container);
         container.track(SyncableBoolean.create(this::isFilterless, this::setFilterless));
+        container.track(SyncableInt.create(() -> controlType.ordinal(),
+                value -> controlType = MekanismUtils.getByIndex(RedstoneControl.values(), value, RedstoneControl.DISABLED)));
         container.track(SyncableFilterList.create(this::getFiltersForSync, this::setFiltersFromSync,
                 FilterListType.QIO, QIOFilter::writeToPacket));
     }

@@ -259,6 +259,14 @@ public abstract class TileEntityBasicBlock extends TileEntityRestrictedTick impl
     }
 
 
+    /**
+     * Replaces the full tick of a tile that currently has nothing to do, keeping the shared bookkeeping intact.
+     */
+    protected final void doIdleTick() {
+        ticker++;
+        redstoneLastTick = redstone;
+    }
+
     private boolean checkInvalidBlock() {
         if (!isRemote() && MekanismConfig.current().general.destroyDisabledBlocks.val()) {
             MachineType type = MachineType.get(getBlockType(), getBlockMetadata());

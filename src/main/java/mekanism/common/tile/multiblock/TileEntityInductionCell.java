@@ -32,6 +32,16 @@ public class TileEntityInductionCell extends TileEntityBasicBlock implements ISt
     }
 
     @Override
+    public void doRestrictedTick() {
+        //This block is only counted by its multiblock and does not do anything by itself
+        if (getClass() == TileEntityInductionCell.class && playersUsing.isEmpty()) {
+            doIdleTick();
+        } else {
+            super.doRestrictedTick();
+        }
+    }
+
+    @Override
     public void onChunkUnload() {
         if (matrix != null) matrix.internalRemoved();
         super.onChunkUnload();

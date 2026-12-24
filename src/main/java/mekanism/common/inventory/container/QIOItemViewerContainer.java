@@ -35,6 +35,7 @@ public class QIOItemViewerContainer extends MekanismContainer implements IQIOIte
     @Nullable
     protected QIOFrequency frequency;
     private final Map<UUID, QIOResourceEntry> entries = new LinkedHashMap<>();
+    private int entriesVersion;
     private long totalCount;
     private QIOAmount exactTotalCount = QIOAmount.ZERO;
     private QIOCapacitySummary capacitySummary = QIOCapacitySummary.EMPTY;
@@ -362,6 +363,7 @@ public class QIOItemViewerContainer extends MekanismContainer implements IQIOIte
         Map<UUID, QIOResourceEntry> oldEntries = new LinkedHashMap<>(entries);
         QIOCapacitySummary oldCapacity = this.capacitySummary;
         if (first) {
+            entriesVersion++;
             entries.clear();
         }
         applyEntries(snapshot);
@@ -399,6 +401,7 @@ public class QIOItemViewerContainer extends MekanismContainer implements IQIOIte
         if (isRemote()) {
             boolean changed = !killed || !entries.isEmpty() || !capacitySummary.equals(QIOCapacitySummary.EMPTY);
             killed = true;
+            entriesVersion++;
             entries.clear();
             totalCount = 0;
             exactTotalCount = QIOAmount.ZERO;
@@ -434,8 +437,10 @@ public class QIOItemViewerContainer extends MekanismContainer implements IQIOIte
                 continue;
             }
             if (entry.getExactAmount().isZero()) {
+                entriesVersion++;
                 entries.remove(entry.getUUID());
             } else {
+                entriesVersion++;
                 entries.put(entry.getUUID(), entry);
             }
         }
@@ -444,6 +449,13 @@ public class QIOItemViewerContainer extends MekanismContainer implements IQIOIte
     @Nonnull
     public List<QIOResourceEntry> getResourceEntries() {
         return Collections.unmodifiableList(new ArrayList<>(entries.values()));
+    }
+
+    /**
+     * Changes whenever the entries do, so that views only have to filter and sort them again when it is necessary.
+     */
+    public int getResourceEntriesVersion() {
+        return entriesVersion;
     }
 
     @Nullable
