@@ -19,6 +19,7 @@ public class MekanismDamageSource extends DamageSource implements IHasTranslatio
 
     public static final MekanismDamageSource LASER = new MekanismDamageSource("laser");
     public static final MekanismDamageSource RADIATION = new MekanismDamageSource("radiation").setDamageBypassesArmor();
+    public static final MekanismDamageSource SPS = new MekanismDamageSource("sps").setDamageBypassesArmor().setDamageIsAbsolute();
     public static final MekanismDamageSource SMARTATTACKDAMAGE = new MekanismDamageSource("smartattackdamage");
 
     private final String translationKey;

@@ -286,6 +286,11 @@ public abstract class BlockMachine extends BlockMekanismContainer {
                             list.add(stack);
                         }
                     }
+                    case SPS -> {
+                        if (MekanismConfig.current().general.alternativeAntimatter.val()) {
+                            list.add(new ItemStack(this, 1, type.meta));
+                        }
+                    }
                     default -> list.add(new ItemStack(this, 1, type.meta));
                 }
             }

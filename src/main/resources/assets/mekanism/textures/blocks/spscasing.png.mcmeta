@@ -5,6 +5,22 @@
     "layer": "SOLID",
     "textures": [
       "mekanism:blocks/spscasing-ctm"
-    ]
+    ],
+    "extra": {
+      "connect_to": [
+        {
+          "block": "mekanism:basicblock3",
+          "predicate": {
+            "type": "sps_casing"
+          }
+        },
+        {
+          "block": "mekanism:basicblock3",
+          "predicate": {
+            "type": "sps_port"
+          }
+        }
+      ]
+    }
   }
 }

@@ -1,0 +1,25 @@
+{
+  "parent": "mekanism:sps",
+  "criteria": {
+    "experiment": {
+      "trigger": "mekanism:sps_experiment",
+      "conditions": {
+        "type": "minecraft:villager"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "minecraft:spawn_egg",
+      "nbt": "{EntityTag:{id:\"minecraft:villager\"}}"
+    },
+    "title": {
+      "translate": "advancements.mekanism.sps_experiment_villager.title"
+    },
+    "description": {
+      "translate": "advancements.mekanism.sps_experiment_villager.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  }
+}

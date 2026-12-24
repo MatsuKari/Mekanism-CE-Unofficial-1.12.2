@@ -14,12 +14,10 @@ import mekanism.common.inventory.container.ContainerSPSMultiblock;
 import mekanism.common.lib.Color;
 import mekanism.common.lib.Color.ColorFunction;
 import mekanism.common.tile.multiblock.TileEntitySPSCasing;
-import mekanism.common.util.LangUtils;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.text.TextUtils;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -62,7 +60,7 @@ public class GuiSPSMultiblock extends GuiMekanismTile<TileEntitySPSCasing, Conta
 
     @Override
     protected void drawForegroundText(int mouseX, int mouseY) {
-        drawTitleText(new TextComponentString(tileEntity.getName()), 5);
+        drawTitleText(MekanismLang.SPS.translate(), 5);
         renderInventoryText();
         super.drawForegroundText(mouseX, mouseY);
     }
@@ -74,14 +72,11 @@ public class GuiSPSMultiblock extends GuiMekanismTile<TileEntitySPSCasing, Conta
         list.add(new TextComponentGroup().translation(MekanismLang.STATUS.getTranslationKey())
                 .string(" ")
                 .translation(active ? MekanismLang.ACTIVE.getTranslationKey() : MekanismLang.IDLE.getTranslationKey()));
-        if (structure != null) {
+        if (active) {
             list.add(new TextComponentGroup().translation(MekanismLang.SPS_ENERGY_INPUT.getTranslationKey())
-                    .string(" " + MekanismUtils.getEnergyDisplay(structure.lastReceivedEnergy)));
+                    .string(" " + MekanismUtils.getEnergyDisplay(structure.lastReceivedEnergy) + "/t"));
             list.add(new TextComponentGroup().translation(MekanismLang.PROCESS_RATE_MB.getTranslationKey())
-                    .string(" " + structure.getProcessRate() + "mB/t"));
-            list.add(new TextComponentGroup().string(LangUtils.localize("gui.formed") + ": true"));
-        } else {
-            list.add(new TextComponentGroup().string(LangUtils.localize("gui.formed") + ": false"));
+                    .string(" " + structure.getProcessRate() + " mB/t"));
         }
         return list;
     }

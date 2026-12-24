@@ -13,6 +13,7 @@ public final class MekanismCriteriaTriggers {
     public static final SimpleMekanismTrigger CHANGE_ROBIT_SKIN = register(new SimpleMekanismTrigger("change_robit_skin"));
     public static final ConfigurationCardTrigger CONFIGURATION_CARD = register(new ConfigurationCardTrigger());
     public static final MekanismDamageTrigger DAMAGE = register(new MekanismDamageTrigger());
+    public static final SPSExperimentTrigger SPS_EXPERIMENT = register(new SPSExperimentTrigger());
     public static final SimpleMekanismTrigger TELEPORT = register(new SimpleMekanismTrigger("teleport"));
     public static final SimpleMekanismTrigger UNBOX_CARDBOARD_BOX = register(new SimpleMekanismTrigger("unbox_cardboard_box"));
     public static final SimpleMekanismTrigger USE_DOSIMETER = register(new SimpleMekanismTrigger("use_dosimeter"));

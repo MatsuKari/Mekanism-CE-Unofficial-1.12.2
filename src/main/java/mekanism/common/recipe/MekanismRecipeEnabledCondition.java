@@ -43,7 +43,11 @@ public class MekanismRecipeEnabledCondition implements IConditionFactory {
             return () -> MekanismConfig.current().general.controlCircuitOreDict.val();
         }
 
+        if (JsonUtils.hasField(json, "alternativeAntimatter")) {
+            return () -> MekanismConfig.current().general.alternativeAntimatter.val();
+        }
+
         throw new IllegalStateException("Config defined with recipe_enabled condition without a valid field defined! Valid values: \"machineType\", \"generatorType\" "
-                + "(when Mekanism Generators installed) and \"circuitOredict\"");
+                + "(when Mekanism Generators installed), \"circuitOredict\" and \"alternativeAntimatter\"");
     }
 }

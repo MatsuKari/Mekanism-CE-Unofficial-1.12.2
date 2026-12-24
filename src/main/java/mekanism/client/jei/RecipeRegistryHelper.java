@@ -21,6 +21,7 @@ import mekanism.common.recipe.outputs.ChanceOutput2;
 import mekanism.common.recipe.outputs.MachineOutput;
 import mekanism.common.tier.EnergyCubeTier;
 import mekanism.common.tier.FactoryTier;
+import mekanism.common.config.MekanismConfig;
 import mekanism.common.util.MekanismUtils;
 import mezz.jei.api.IModRegistry;
 import mezz.jei.api.recipe.IRecipeWrapperFactory;
@@ -398,12 +399,12 @@ public class RecipeRegistryHelper {
         wrappers.add(new SPSRecipeWrapper(MekanismFluids.Polonium, MekanismFluids.Antimatter));
         String name = "mekanism.sps";
         registry.addRecipes(wrappers, name);
-        if (MachineType.SPS.isEnabled()) {
-            registry.addRecipeCatalyst(MachineType.SPS.getStack(), name);
-        }
         registry.addRecipeCatalyst(BasicBlockType.SPS_CASING.getStack(1), name);
         registry.addRecipeCatalyst(BasicBlockType.SPS_PORT.getStack(1), name);
         registry.addRecipeCatalyst(MachineType.SUPERCHARGED_COIL.getStack(), name);
+        if (MachineType.SPS.isEnabled() && MekanismConfig.current().general.alternativeAntimatter.val()) {
+            registry.addRecipeCatalyst(MachineType.SPS.getStack(), name);
+        }
     }
 
     /**

@@ -49,7 +49,7 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
 - Missing crusher, enrichment chamber and combiner recipes for items that exist in 1.12.2. Existing recipes were not changed.
 - The antiprotonic nucleosynthesizer uses the antimatter amounts and times of Mekanism 10, and has its other recipes for
   items that exist in 1.12.2. The recipes that only this mod has are still there.
-- The SPS already used the values of Mekanism 10. The polonium per antimatter and the energy are now config options.
+- The polonium per antimatter and the energy of the SPS are now config options.
 
 ## Backported from Mekanism 10 and later (10.0.5.2223)
 
@@ -59,6 +59,20 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   chest. The recipe uses wooden slabs, because 1.12 has no barrel.
 - Soul surfer unit for the MekaSuit boots, up to three. Soul sand no longer slows the wearer down and is faster than other
   blocks. 1.12 has no Soul Speed enchantment, so the unit does the work of the enchantment itself.
+- The Supercritical Phase Shifter multiblock works as in Mekanism 10 and is no longer marked as work in progress.
+  - Antimatter is made from polonium in this multiblock only. The recipe of the single block shifter and the reaction chamber
+    recipe with cosmic matter are off, `AlternativeAntimatter` in the config brings them back. Single blocks that were already
+    placed keep working.
+  - Output ports eject everything into the block in front of them and take no energy. Input ports store 1 GJ, which is also
+    what they can hand over per tick (`SPSPortEnergyCapacity`). The output tank has its own option (`SPSOutputTankCapacity`).
+  - Comparators next to a port show the polonium level, and computers can read a port and change its mode.
+  - The core, the orbiting particles and the arcs are visible. They were drawn with the light inside of a solid block, so black.
+  - A configurator used on an unfinished structure tells which block is wrong or that a coil has no port.
+  - The current hurts everything between the coils, armour does not help. Pigs, villagers and creepers that survive are
+    changed as if struck by lightning, with the three hidden advancements. The mooshroom one is missing, as 1.12 has no brown
+    mooshroom.
+  - JEI lists the SPS as the source of antimatter. The recipe was registered with antimatter as an input.
+  - Connected textures work on the ports, and also on the input and output modes of the boiler valve.
 - Robit skins, with the window to choose them in the main screen of the robit. The skin stays on the item. The allay costume
   is available from the start, because the advancement that unlocks it does not exist in 1.12.
   - The robit models are "Model by CyanideX" and "Model by CyanideX, Modified by agnor99". The credits are in the files under

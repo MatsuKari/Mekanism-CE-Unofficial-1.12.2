@@ -4,12 +4,14 @@ import io.netty.buffer.ByteBuf;
 import mekanism.api.Coord4D;
 import mekanism.api.TileNetworkList;
 import mekanism.client.render.bloom.BloomRenderSPS;
+import mekanism.client.render.tileentity.RenderSPS;
 import mekanism.client.sound.SoundHandler;
 import mekanism.common.Mekanism;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.sps.SPSCache;
 import mekanism.common.content.sps.SPSUpdateProtocol;
 import mekanism.common.content.sps.SynchronizedSPSData;
+import mekanism.common.item.ItemConfigurator;
 import mekanism.common.multiblock.MultiblockCache;
 import mekanism.common.multiblock.MultiblockManager;
 import mekanism.common.multiblock.UpdateProtocol;
@@ -25,6 +27,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -75,7 +78,22 @@ public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSDat
         updateSound();
         if (structure == null || !clientHasStructure || !isRendering || !MekanismConfig.current().client.machineEffects.val() || structure.lastProcessed <= 0) {
             orbitEffects.clear();
+        } else {
+            orbitEffects.removeIf(SPSOrbitEffect::tick);
         }
+    }
+
+    @Override
+    protected boolean isPassiveCasing() {
+        if (getClass() != TileEntitySPSCasing.class) {
+            return false;
+        }
+        return isRemote() ? !clientSoundActive && !hasActiveSound() : !lastServerSoundActive && !structure.shouldPlaySoundAt(getPos());
+    }
+
+    @SideOnly(Side.CLIENT)
+    private boolean hasActiveSound() {
+        return activeSound != null;
     }
 
     @Override
@@ -84,6 +102,12 @@ public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSDat
             Mekanism.packetHandler.sendUpdatePacket(this);
             player.openGui(Mekanism.instance, 78, world, getPos().getX(), getPos().getY(), getPos().getZ());
             return true;
+        } else if (!isRemote() && structure == null && hand == EnumHand.MAIN_HAND && stack.getItem() instanceof ItemConfigurator) {
+            ITextComponent problem = new SPSUpdateProtocol(this).describeProblem();
+            if (problem != null) {
+                player.sendMessage(problem);
+                return true;
+            }
         }
         return false;
     }
@@ -95,16 +119,16 @@ public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSDat
             syncSoundState();
             return;
         }
-        if (structure.sanitizeStoredGases()) {
-            markNoUpdateSync();
-        }
         if (tryClaimStructureServerTick()) {
-            boolean needsUpdate = structure.needsRenderUpdate();
+            if (structure.sanitizeStoredGases()) {
+                markNoUpdateSync();
+            }
             double prevEnergy = structure.lastReceivedEnergy;
             double prevProcessed = structure.lastProcessed;
             structure.tick(world);
             boolean coilsDirty = structure.pullCoilLevelsDirty();
-            if (structure.needsRenderUpdate() || needsUpdate || prevEnergy != structure.lastReceivedEnergy || prevProcessed != structure.lastProcessed || coilsDirty) {
+            //The contents only show in the screen, which is kept up to date for the players that look at it
+            if (prevEnergy != structure.lastReceivedEnergy || prevProcessed != structure.lastProcessed || coilsDirty) {
                 sendPacketToRenderer();
             }
             structure.syncPrevTanks();
@@ -153,12 +177,18 @@ public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSDat
         playSoundCooldown = 0;
     }
 
+    @SideOnly(Side.CLIENT)
+    private void removeBolts() {
+        RenderSPS.removeBolts(this);
+    }
+
     @Override
     public void invalidate() {
         super.invalidate();
         if (isRemote()) {
             clientSoundActive = false;
             stopSound();
+            removeBolts();
         }
     }
 
@@ -167,6 +197,7 @@ public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSDat
         if (isRemote()) {
             clientSoundActive = false;
             stopSound();
+            removeBolts();
         }
         super.onChunkUnload();
     }
@@ -214,11 +245,12 @@ public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSDat
             TileUtils.addTankData(data, structure.outputTank);
             data.add(structure.prevCoilLevels.size());
             for (Map.Entry<Coord4D, Integer> entry : structure.prevCoilLevels.entrySet()) {
-                Coord4D coilPos = entry.getKey();
-                data.add(coilPos.x);
-                data.add(coilPos.y);
-                data.add(coilPos.z);
-                data.add(coilPos.dimensionId);
+                Coord4D portPos = entry.getKey();
+                EnumFacing side = structure.getPortInnerSide(portPos);
+                data.add(portPos.x);
+                data.add(portPos.y);
+                data.add(portPos.z);
+                data.add(side == null ? 0 : side.ordinal());
                 data.add(entry.getValue());
             }
         }
@@ -239,13 +271,16 @@ public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSDat
                 TileUtils.readTankData(dataStream, structure.outputTank);
                 int coilCount = dataStream.readInt();
                 structure.prevCoilLevels.clear();
+                structure.portToCoilMap.clear();
                 for (int i = 0; i < coilCount; i++) {
                     int x = dataStream.readInt();
                     int y = dataStream.readInt();
                     int z = dataStream.readInt();
-                    int dim = dataStream.readInt();
+                    EnumFacing side = EnumFacing.byIndex(dataStream.readInt());
                     int level = dataStream.readInt();
-                    structure.prevCoilLevels.put(new Coord4D(x, y, z, dim), level);
+                    Coord4D portPos = new Coord4D(x, y, z, world.provider.getDimension());
+                    structure.portToCoilMap.put(portPos, portPos.offset(side));
+                    structure.prevCoilLevels.put(portPos, level);
                 }
             }
             clientSoundActive = dataStream.readBoolean();

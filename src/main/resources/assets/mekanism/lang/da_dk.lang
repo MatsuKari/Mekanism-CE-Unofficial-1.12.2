@@ -1071,3 +1071,6 @@ gui.protection2=Secondary protection active
 gui.protection.off=Protection disabled
 mekanism.configgui.ctgy.multiblock.multiblock=Multiblock Machine Settings
 tile.MachineBlock4.PersonalBarrel.name=Personlig Tønde
+tile.BasicBlock3.SpsCasing.name=SPS kabinet
+tile.BasicBlock3.SpsPort.name=SPS Stik
+tile.MachineBlock3.SuperchargedCoil.name=Superlader Spole

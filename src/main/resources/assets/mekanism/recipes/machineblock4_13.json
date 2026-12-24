@@ -13,6 +13,10 @@
     {
       "type": "mekanism:recipe_enabled",
       "machineType": "sps"
+    },
+    {
+      "type": "mekanism:recipe_enabled",
+      "alternativeAntimatter": true
     }
   ],
   "key": {

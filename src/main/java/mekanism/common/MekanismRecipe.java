@@ -319,8 +319,10 @@ public class MekanismRecipe {
                 RecipeHandler.addPRCRecipe(StackUtils.size(ore, 1), new FluidStack(FluidRegistry.WATER, 10000), new GasStack(MekanismFluids.Polonium, 1000), new ItemStack(MekanismItems.PoloniumPellet, 1), new GasStack(MekanismFluids.SpentNuclearWaste, 1000), 10000, 2000);
             });
 
-            RecipeHandler.addPRCRecipe(new ItemStack(MekanismItems.CosmicMatter, 64), FluidRegistry.getFluidStack("liquidsuperheatedsodium", 10000), new GasStack(MekanismFluids.UnstableDimensional, 10000),
-                    ItemStack.EMPTY, new GasStack(MekanismFluids.Antimatter, 100), 100000, 24000);
+            if (MekanismConfig.current().general.alternativeAntimatter.val()) {
+                RecipeHandler.addPRCRecipe(new ItemStack(MekanismItems.CosmicMatter, 64), FluidRegistry.getFluidStack("liquidsuperheatedsodium", 10000), new GasStack(MekanismFluids.UnstableDimensional, 10000),
+                        ItemStack.EMPTY, new GasStack(MekanismFluids.Antimatter, 100), 100000, 24000);
+            }
             RecipeHandler.addPRCRecipe(new ItemStack(MekanismItems.ScrapBox, 64), FluidRegistry.getFluidStack("liquidfusionfuel", 10000), new GasStack(MekanismFluids.UnstableDimensional, 10000),
                     new ItemStack(MekanismItems.EmptyCrystals, 1), new GasStack(MekanismFluids.SpentNuclearWaste, 1000), 100000, 10000);
             RecipeHandler.addPRCRecipe(new ItemStack(MekanismItems.EmptyCrystals, 64), FluidRegistry.getFluidStack("liquidfusionfuel", 10000), new GasStack(MekanismFluids.UnstableDimensional, 10000), new ItemStack(MekanismItems.CosmicMatter), new GasStack(MekanismFluids.NuclearWaste, 10), 80000, 2000);

@@ -10,6 +10,8 @@ import mekanism.client.gui.element.gauge.GuiGauge;
 import mekanism.client.jei.BaseRecipeCategory;
 import mekanism.client.jei.MekanismJEI;
 import mekanism.common.MekanismLang;
+import mekanism.common.config.MekanismConfig;
+import mekanism.common.util.MekanismUtils;
 import mekanism.common.lib.Color;
 import mekanism.common.lib.Color.ColorFunction;
 import mekanism.common.util.text.TextUtils;
@@ -28,7 +30,7 @@ public class SPSRecipeCategory extends BaseRecipeCategory<SPSRecipeWrapper> {
     private GuiGauge<?> output;
 
     public SPSRecipeCategory(IGuiHelper helper) {
-        super(helper, "mekanism:gui/Null.png", "mekanism.sps", "tile.MachineBlock4.sps.name", 3, 12, 168, 74);
+        super(helper, "mekanism:gui/Null.png", "mekanism.sps", MekanismLang.SPS.getTranslationKey(), 3, 12, 168, 74);
     }
 
     @Override
@@ -39,6 +41,8 @@ public class SPSRecipeCategory extends BaseRecipeCategory<SPSRecipeWrapper> {
                     .string(" ")
                     .translation(MekanismLang.ACTIVE.getTranslationKey()));
             list.add(new TextComponentGroup().translation(MekanismLang.PROCESS_RATE_MB.getTranslationKey()).string(" 1mB/t"));
+            list.add(new TextComponentGroup().translation(MekanismLang.SPS_ENERGY_INPUT.getTranslationKey())
+                    .string(" " + MekanismUtils.getEnergyDisplay(MekanismConfig.current().general.spsInputPerAntimatter.val() * MekanismConfig.current().general.spsEnergyPerInput.val()) + "/t"));
             return list;
         }));
         input = addElement(dummyGasGauge(GuiGasGauge.Type.STANDARD, GuiGasGauge.GaugeColor.RED, 6, 13));
@@ -59,7 +63,7 @@ public class SPSRecipeCategory extends BaseRecipeCategory<SPSRecipeWrapper> {
     @Override
     public void setRecipe(IRecipeLayout recipeLayout, SPSRecipeWrapper spsRecipeWrapper, IIngredients iIngredients) {
         IGuiIngredientGroup<GasStack> gasStacks = recipeLayout.getIngredientsGroup(MekanismJEI.TYPE_GAS);
-        initGas(gasStacks, 0, true, input, new GasStack(spsRecipeWrapper.getInputGas(), 1000));
+        initGas(gasStacks, 0, true, input, new GasStack(spsRecipeWrapper.getInputGas(), MekanismConfig.current().general.spsInputPerAntimatter.val()));
         initGas(gasStacks, 1, false, output, new GasStack(spsRecipeWrapper.getOutputGas(), 1));
     }
 }

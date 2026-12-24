@@ -45,6 +45,9 @@ public class SPSOrbitEffect extends CustomEffect {
         if (super.tick()) {
             return true;
         }
+        if (multiblock != null && !multiblock.isFormed()) {
+            return true;
+        }
         if (multiblock != null && multiblock.lastReceivedEnergy > 0) {
             speed = (float) Math.max(0.1D, Math.log10(multiblock.lastReceivedEnergy));
         } else {

@@ -194,7 +194,7 @@ public class MekanismJEI implements IModPlugin {
             addRecipeCategory(registry, MachineType.RECYCLER, new RecyclerRecipeCategory(guiHelper));
         }
         addRecipeCategory(registry, MachineType.AMBIENT_ACCUMULATOR, new AmbientGasCategory(guiHelper));
-        addRecipeCategory(registry, MachineType.SPS, new SPSRecipeCategory(guiHelper, RecipeViewerRecipeType.SPS));
+        registry.addRecipeCategories(new SPSRecipeCategory(guiHelper, RecipeViewerRecipeType.SPS));
         registry.addRecipeCategories(new ItemStackToEnergyRecipeCategory<>(guiHelper, RecipeViewerRecipeType.ENERGY_CONVERSION));
         /**
          * ADD END

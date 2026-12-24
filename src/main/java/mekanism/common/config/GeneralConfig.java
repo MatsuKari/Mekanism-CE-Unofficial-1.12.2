@@ -208,6 +208,16 @@ public class GeneralConfig extends BaseConfig {
     public final DoubleOption spsEnergyPerInput = new DoubleOption(this, "SPSEnergyPerInput", 1_000_000D,
             "Energy (Joules) the SPS needs to process 1 mB of polonium.", 1D, Double.MAX_VALUE);
 
+    public final IntOption spsOutputTankCapacity = new IntOption(this, "SPSOutputTankCapacity", 1_000,
+            "Amount of antimatter (mB) that the SPS can store.", 1, Integer.MAX_VALUE);
+
+    public final DoubleOption spsPortEnergyCapacity = new DoubleOption(this, "SPSPortEnergyCapacity", 1_000_000_000D,
+            "Energy (Joules) one SPS Port can store. A port hands over everything it stores each tick, so this is also its maximum rate.", 1D, Double.MAX_VALUE);
+
+    public final BooleanOption alternativeAntimatter = new BooleanOption(this, "AlternativeAntimatter", false,
+            "Antimatter is made from polonium in the SPS multiblock, as in Mekanism 10. If enabled the single block Supercritical Phase Shifter "
+                    + "can be crafted and the Pressurized Reaction Chamber can make antimatter from Cosmic Matter as well. Single blocks that were already placed always keep working.");
+
     public final DoubleOption evaporationMaxTemp = new DoubleOption(this, "EvaporationMaxTemp", 3000D,
             "Max Temperature of the Thermal Evaporation Tower.");
 

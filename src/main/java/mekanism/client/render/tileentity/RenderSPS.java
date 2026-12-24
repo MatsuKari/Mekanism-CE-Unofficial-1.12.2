@@ -3,7 +3,6 @@ package mekanism.client.render.tileentity;
 import mekanism.api.Coord4D;
 import mekanism.client.render.lib.effect.BillboardingEffectRenderer;
 import mekanism.client.render.lib.effect.BoltRenderer;
-import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
 import mekanism.common.content.sps.SynchronizedSPSData;
 import mekanism.common.lib.Color;
 import mekanism.common.lib.effect.BoltEffect;
@@ -11,16 +10,14 @@ import mekanism.common.lib.effect.BoltEffect.BoltRenderInfo;
 import mekanism.common.lib.effect.BoltEffect.SpawnFunction;
 import mekanism.common.lib.effect.CustomEffect;
 import mekanism.common.particle.SPSOrbitEffect;
-import mekanism.common.tile.TileEntitySuperchargedCoil;
 import mekanism.common.tile.multiblock.TileEntitySPSCasing;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.MekanismUtils.ResourceType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.*;
@@ -57,6 +54,12 @@ public class RenderSPS extends TileEntitySpecialRenderer<TileEntitySPSCasing> {
         }
     }
 
+    public static void removeBolts(TileEntitySPSCasing tile) {
+        if (tile.isRendering && tile.structure != null) {
+            BOLT_RENDERERS.remove(getRendererKey(tile, tile.structure));
+        }
+    }
+
     @Override
     public void render(TileEntitySPSCasing tile, double x, double y, double z, float partialTick, int destroyStage, float alpha) {
         if (tile == null || tile.structure == null || !tile.clientHasStructure || !tile.isRendering || tile.structure.renderLocation == null) {
@@ -76,10 +79,7 @@ public class RenderSPS extends TileEntitySpecialRenderer<TileEntitySPSCasing> {
         int targetEffectCount = 0;
 
         if (!minecraft.isGamePaused() && multiblock.lastReceivedEnergy > 0) {
-            for (ArcStart start : getCoilArcStarts(tile, multiblock, bounds)) {
-                if (start.level <= 0) {
-                    continue;
-                }
+            for (ArcStart start : getCoilArcStarts(tile, multiblock)) {
                 int count = 1 + Math.max(0, (start.level - 1) / 2);
                 float size = 0.01F * start.level;
                 BoltEffect bolt = new BoltEffect(BoltRenderInfo.ELECTRICITY, start.localStart, renderCenter, 15)
@@ -110,14 +110,10 @@ public class RenderSPS extends TileEntitySpecialRenderer<TileEntitySPSCasing> {
             tile.orbitEffects.add(new SPSOrbitEffect(multiblock, center));
         }
 
-        if (!minecraft.isGamePaused()) {
-            tile.orbitEffects.removeIf(effect -> {
-                effect.updateMultiblock(multiblock);
-                return effect.tick();
-            });
-        } else {
-            tile.orbitEffects.forEach(effect -> effect.updateMultiblock(multiblock));
-        }
+        //The casing that renders the structure is a solid block without light of its own, the effects would be black in it
+        float lastBrightnessX = OpenGlHelper.lastBrightnessX;
+        float lastBrightnessY = OpenGlHelper.lastBrightnessY;
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
 
         GlStateManager.pushMatrix();
         GlStateManager.translate(x, y, z);
@@ -131,6 +127,7 @@ public class RenderSPS extends TileEntitySpecialRenderer<TileEntitySPSCasing> {
             BillboardingEffectRenderer.render(CORE, tile.getPos(), x, y, z, worldTime, partialTick);
         }
         tile.orbitEffects.forEach(effect -> BillboardingEffectRenderer.render(effect, tile.getPos(), x, y, z, worldTime, partialTick));
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastBrightnessX, lastBrightnessY);
 
         if (tile.orbitEffects.isEmpty() && !bolts.hasBoltsToRender() && multiblock.lastProcessed <= 0) {
             BOLT_RENDERERS.remove(rendererKey);
@@ -163,53 +160,19 @@ public class RenderSPS extends TileEntitySpecialRenderer<TileEntitySPSCasing> {
         return new RenderBounds(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    private static List<ArcStart> getCoilArcStarts(TileEntitySPSCasing tile, SynchronizedSPSData multiblock, RenderBounds bounds) {
+    private static List<ArcStart> getCoilArcStarts(TileEntitySPSCasing tile, SynchronizedSPSData multiblock) {
         List<ArcStart> starts = new ArrayList<>();
-        if (!multiblock.portToCoilMap.isEmpty() && multiblock.minLocation != null && multiblock.maxLocation != null) {
-            for (Map.Entry<Coord4D, Coord4D> entry : multiblock.portToCoilMap.entrySet()) {
-                Coord4D portPos = entry.getKey();
-                Coord4D coilPos = entry.getValue();
-                EnumFacing inner = multiblock.getPortInnerSide(portPos);
-                if (inner == null) {
-                    continue;
-                }
+        for (Map.Entry<Coord4D, Coord4D> entry : multiblock.portToCoilMap.entrySet()) {
+            Coord4D port = entry.getKey();
+            Coord4D coil = entry.getValue();
+            int level = multiblock.getRenderCoilLevel(port);
+            if (level > 0) {
+                //The arc leaves the side of the coil that faces away from its port
                 Vec3d start = new Vec3d(
-                        coilPos.x + 0.5D + inner.getXOffset() * 0.5D,
-                        coilPos.y + 0.5D + inner.getYOffset() * 0.5D,
-                        coilPos.z + 0.5D + inner.getZOffset() * 0.5D);
-                int level = multiblock.getRenderCoilLevel(coilPos);
-                starts.add(new ArcStart(start.subtract(tile.getPos().getX(), tile.getPos().getY(), tile.getPos().getZ()), coilPos.hashCode(), level));
-            }
-            return starts;
-        }
-
-        for (int x = bounds.minX; x <= bounds.maxX; x++) {
-            for (int y = bounds.minY; y <= bounds.maxY; y++) {
-                for (int z = bounds.minZ; z <= bounds.maxZ; z++) {
-                    if (!isBoundary(x, y, z, bounds)) {
-                        continue;
-                    }
-                    BlockPos pos = new BlockPos(x, y, z);
-                    if (BasicBlockType.get(tile.getWorld().getBlockState(pos)) != BasicBlockType.SPS_PORT) {
-                        continue;
-                    }
-                    EnumFacing inner = getPortInnerSide(x, y, z, bounds);
-                    if (inner == null) {
-                        continue;
-                    }
-                    BlockPos coilPos = pos.offset(inner);
-                    TileEntity coilTile = tile.getWorld().getTileEntity(coilPos);
-                    if (!(coilTile instanceof TileEntitySuperchargedCoil)) {
-                        continue;
-                    }
-                    Vec3d start = new Vec3d(
-                            coilPos.getX() + 0.5D + inner.getXOffset() * 0.5D,
-                            coilPos.getY() + 0.5D + inner.getYOffset() * 0.5D,
-                            coilPos.getZ() + 0.5D + inner.getZOffset() * 0.5D);
-                    Coord4D coord = new Coord4D(coilPos, tile.getWorld());
-                    int level = multiblock.getRenderCoilLevel(coord);
-                    starts.add(new ArcStart(start.subtract(tile.getPos().getX(), tile.getPos().getY(), tile.getPos().getZ()), coord.hashCode(), level));
-                }
+                        coil.x + 0.5D + (coil.x - port.x) * 0.5D - tile.getPos().getX(),
+                        coil.y + 0.5D + (coil.y - port.y) * 0.5D - tile.getPos().getY(),
+                        coil.z + 0.5D + (coil.z - port.z) * 0.5D - tile.getPos().getZ());
+                starts.add(new ArcStart(start, port.hashCode(), level));
             }
         }
         return starts;
@@ -227,27 +190,6 @@ public class RenderSPS extends TileEntitySpecialRenderer<TileEntitySPSCasing> {
             z = side == EnumFacing.NORTH ? bounds.minZ + 1.02D : bounds.maxZ - 0.02D;
         }
         return new Vec3d(x, y, z);
-    }
-
-    private static boolean isBoundary(int x, int y, int z, RenderBounds bounds) {
-        return x == bounds.minX || x == bounds.maxX || y == bounds.minY || y == bounds.maxY || z == bounds.minZ || z == bounds.maxZ;
-    }
-
-    private static EnumFacing getPortInnerSide(int x, int y, int z, RenderBounds bounds) {
-        if (x == bounds.minX) {
-            return EnumFacing.EAST;
-        } else if (x == bounds.maxX) {
-            return EnumFacing.WEST;
-        } else if (y == bounds.minY) {
-            return EnumFacing.UP;
-        } else if (y == bounds.maxY) {
-            return EnumFacing.DOWN;
-        } else if (z == bounds.minZ) {
-            return EnumFacing.SOUTH;
-        } else if (z == bounds.maxZ) {
-            return EnumFacing.NORTH;
-        }
-        return null;
     }
 
     private static double randomBetween(double min, double max) {

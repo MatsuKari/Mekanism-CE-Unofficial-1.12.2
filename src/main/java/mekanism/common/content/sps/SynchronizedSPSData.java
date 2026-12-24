@@ -7,15 +7,26 @@ import mekanism.api.AutomationType;
 import mekanism.api.Coord4D;
 import mekanism.api.gas.GasStack;
 import mekanism.api.math.MathUtils;
+import mekanism.common.MekanismDamageSource;
 import mekanism.common.MekanismFluids;
+import mekanism.common.advancements.MekanismCriteriaTriggers;
 import mekanism.common.capabilities.tank.ValidatingGasTank;
 import mekanism.common.multiblock.SynchronizedData;
+import mekanism.common.util.MekanismUtils;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.DamageSource;
+import net.minecraft.entity.EntityList;
+import net.minecraft.entity.effect.EntityLightningBolt;
+import net.minecraft.entity.monster.EntityCreeper;
+import net.minecraft.entity.passive.EntityPig;
+import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import java.util.Map;
 
@@ -28,9 +39,15 @@ public class SynchronizedSPSData extends SynchronizedData<SynchronizedSPSData> {
     public static final double ENERGY_PER_INPUT = 1_000_000D;
 
     public final ValidatingGasTank inputTank = new ValidatingGasTank(getInputPerAntimatter() * 2, gas -> gas == MekanismFluids.Polonium, this::isFormed);
-    public final ValidatingGasTank outputTank = new ValidatingGasTank(OUTPUT_CAPACITY, gas -> gas == MekanismFluids.Antimatter, this::isFormed);
+    public final ValidatingGasTank outputTank = new ValidatingGasTank(MekanismConfig.current().general.spsOutputTankCapacity.val(), gas -> gas == MekanismFluids.Antimatter, this::isFormed);
 
+    /**
+     * The coil behind each port. The client only knows it for the casing that renders the structure.
+     */
     public final Map<Coord4D, Coord4D> portToCoilMap = new Object2ObjectOpenHashMap<>();
+    /**
+     * Strength of the arc of each port with a coil, by the position of the port.
+     */
     public final Map<Coord4D, Integer> coilLevels = new Object2ObjectOpenHashMap<>();
     public final Map<Coord4D, Integer> prevCoilLevels = new Object2ObjectOpenHashMap<>();
 
@@ -147,10 +164,8 @@ public class SynchronizedSPSData extends SynchronizedData<SynchronizedSPSData> {
             return;
         }
         receivedEnergy += energy;
-        Coord4D coilPos = portToCoilMap.get(portPos);
-        if (coilPos != null) {
-            int current = coilLevels.getOrDefault(coilPos, 0);
-            coilLevels.put(coilPos, current + getCoilLevel(energy));
+        if (portToCoilMap.containsKey(portPos)) {
+            coilLevels.merge(portPos, getCoilLevel(energy), Integer::sum);
         }
     }
 
@@ -158,8 +173,8 @@ public class SynchronizedSPSData extends SynchronizedData<SynchronizedSPSData> {
         return portToCoilMap.containsValue(coilPos);
     }
 
-    public int getRenderCoilLevel(Coord4D coilPos) {
-        return prevCoilLevels.getOrDefault(coilPos, 0);
+    public int getRenderCoilLevel(Coord4D portPos) {
+        return prevCoilLevels.getOrDefault(portPos, 0);
     }
 
     public boolean pullCoilLevelsDirty() {
@@ -230,11 +245,52 @@ public class SynchronizedSPSData extends SynchronizedData<SynchronizedSPSData> {
         if (lastReceivedEnergy <= 0 || !couldOperate || world.rand.nextInt(20) != 0) {
             return;
         }
-        AxisAlignedBB deathZone = new AxisAlignedBB(minLocation.x + 2, minLocation.y + 2, minLocation.z + 2,
+        AxisAlignedBB deathZone = new AxisAlignedBB(minLocation.x + 1, minLocation.y + 1, minLocation.z + 1,
                 maxLocation.x, maxLocation.y, maxLocation.z);
         for (Entity entity : world.getEntitiesWithinAABB(Entity.class, deathZone)) {
-            entity.attackEntityFrom(DamageSource.MAGIC, (float) (lastReceivedEnergy / 1_000F));
+            //The damage does not wait for the short immunity after other damage
+            entity.hurtResistantTime = 0;
+            if (entity.attackEntityFrom(MekanismDamageSource.SPS, (float) (lastReceivedEnergy / 1_000F)) && entity.isEntityAlive() && isExperimentTarget(entity)) {
+                experiment(world, entity, deathZone);
+            }
         }
+    }
+
+    private static boolean isExperimentTarget(Entity entity) {
+        return entity instanceof EntityPig || entity instanceof EntityVillager || entity instanceof EntityCreeper;
+    }
+
+    /**
+     * Treats a creature that survived the coils as if it was struck by lightning, without the damage and the fire of it.
+     */
+    private static void experiment(World world, Entity entity, AxisAlignedBB deathZone) {
+        EntityLightningBolt lightning = new EntityLightningBolt(world, entity.posX, entity.posY, entity.posZ, true);
+        if (ForgeEventFactory.onEntityStruckByLightning(entity, lightning)) {
+            return;
+        }
+        ResourceLocation type = EntityList.getKey(entity);
+        boolean wasBurning = entity.isBurning();
+        boolean wasInvulnerable = entity.getIsInvulnerable();
+        entity.setEntityInvulnerable(true);
+        try {
+            entity.onStruckByLightning(lightning);
+        } finally {
+            entity.setEntityInvulnerable(wasInvulnerable);
+        }
+        if (!wasBurning) {
+            entity.extinguish();
+        }
+        AxisAlignedBB advancementArea = deathZone.grow(15);
+        for (EntityPlayer player : world.playerEntities) {
+            if (player instanceof EntityPlayerMP playerMP && advancementArea.contains(player.getPositionVector())) {
+                MekanismCriteriaTriggers.SPS_EXPERIMENT.trigger(playerMP, type);
+            }
+        }
+    }
+
+    @Override
+    protected int getMultiblockRedstoneLevel() {
+        return MekanismUtils.redstoneLevelFromContents(inputTank.getStored(), inputTank.getCapacity());
     }
 
     public EnumFacing getPortInnerSide(Coord4D pos) {

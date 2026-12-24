@@ -1,7 +1,9 @@
 package mekanism.common.content.sps;
 
 import mekanism.api.Coord4D;
+import mekanism.api.EnumColor;
 import mekanism.common.Mekanism;
+import mekanism.common.MekanismLang;
 import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
 import mekanism.common.multiblock.IStructuralMultiblock;
 import mekanism.common.multiblock.MultiblockCache;
@@ -10,11 +12,14 @@ import mekanism.common.multiblock.UpdateProtocol;
 import mekanism.common.tile.TileEntitySuperchargedCoil;
 import mekanism.common.tile.multiblock.TileEntityMultiblock;
 import mekanism.common.tile.multiblock.TileEntitySPSCasing;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
 
+import javax.annotation.Nullable;
 import java.util.*;
 
 public class SPSUpdateProtocol extends UpdateProtocol<SynchronizedSPSData> {
@@ -189,6 +194,79 @@ public class SPSUpdateProtocol extends UpdateProtocol<SynchronizedSPSData> {
             }
         }
         return structure;
+    }
+
+    /**
+     * Looks for the most complete SPS shell around the block and explains the first thing that is wrong with it.
+     *
+     * @return null if there is no shell worth explaining or if nothing is wrong with it
+     */
+    @Nullable
+    public ITextComponent describeProblem() {
+        BlockPos pointerPos = pointer.getPos();
+        BlockPos best = null;
+        int mostBlocks = 0;
+        for (BlockPos min : BlockPos.getAllInBox(pointerPos.add(1 - STRUCTURE_SIZE, 1 - STRUCTURE_SIZE, 1 - STRUCTURE_SIZE), pointerPos)) {
+            BlockPos max = min.add(STRUCTURE_SIZE - 1, STRUCTURE_SIZE - 1, STRUCTURE_SIZE - 1);
+            if (!isBoundary(pointerPos.getX(), pointerPos.getY(), pointerPos.getZ(), min.getX(), max.getX(), min.getY(), max.getY(), min.getZ(), max.getZ()) ||
+                    !isAreaLoaded(min, max)) {
+                continue;
+            }
+            int blocks = 0;
+            for (BlockPos pos : BlockPos.getAllInBox(min, max)) {
+                if (isShellRequirement(pos, min, max) && isAllowedInShell(pos, min, max)) {
+                    blocks++;
+                }
+            }
+            if (blocks > mostBlocks) {
+                mostBlocks = blocks;
+                best = min;
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        BlockPos max = best.add(STRUCTURE_SIZE - 1, STRUCTURE_SIZE - 1, STRUCTURE_SIZE - 1);
+        for (BlockPos pos : BlockPos.getAllInBox(best, max)) {
+            if (isShellRequirement(pos, best, max) && !isAllowedInShell(pos, best, max)) {
+                return MekanismLang.MULTIBLOCK_INVALID_FRAME.translateColored(EnumColor.GREY, getPosText(pos));
+            }
+        }
+        for (BlockPos pos : BlockPos.getAllInBox(best.add(1, 1, 1), max.add(-1, -1, -1))) {
+            TileEntity tile = pointer.getWorld().getTileEntity(pos);
+            if (tile instanceof TileEntitySuperchargedCoil) {
+                boolean connected = false;
+                for (EnumFacing side : EnumFacing.VALUES) {
+                    connected |= BasicBlockType.get(pointer.getWorld().getBlockState(pos.offset(side))) == BasicBlockType.SPS_PORT;
+                }
+                if (!connected) {
+                    return MekanismLang.SPS_INVALID_DISCONNECTED_COIL.translateColored(EnumColor.GREY);
+                }
+            } else if (!pointer.getWorld().isAirBlock(pos)) {
+                IBlockState state = pointer.getWorld().getBlockState(pos);
+                return MekanismLang.MULTIBLOCK_INVALID_INNER.translateColored(EnumColor.GREY, getPosText(pos),
+                        new ItemStack(state.getBlock(), 1, state.getBlock().damageDropped(state)).getTextComponent());
+            }
+        }
+        return null;
+    }
+
+    private static String getPosText(BlockPos pos) {
+        return "(" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + ")";
+    }
+
+    private static boolean isShellRequirement(BlockPos pos, BlockPos min, BlockPos max) {
+        return isBoundary(pos.getX(), pos.getY(), pos.getZ(), min.getX(), max.getX(), min.getY(), max.getY(), min.getZ(), max.getZ()) &&
+                getRequirement(pos.getX(), pos.getY(), pos.getZ(), min.getX(), max.getX(), min.getY(), max.getY(), min.getZ(), max.getZ()) != 0;
+    }
+
+    private boolean isAllowedInShell(BlockPos pos, BlockPos min, BlockPos max) {
+        BasicBlockType type = BasicBlockType.get(pointer.getWorld().getBlockState(pos));
+        if (type == BasicBlockType.SPS_CASING) {
+            return true;
+        }
+        return (type == BasicBlockType.SPS_PORT || type == BasicBlockType.STRUCTURAL_GLASS) &&
+                getRequirement(pos.getX(), pos.getY(), pos.getZ(), min.getX(), max.getX(), min.getY(), max.getY(), min.getZ(), max.getZ()) == 2;
     }
 
     private static boolean isBoundary(int x, int y, int z, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {

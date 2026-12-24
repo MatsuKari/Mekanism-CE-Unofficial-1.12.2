@@ -1,0 +1,25 @@
+{
+  "parent": "mekanism:sps",
+  "criteria": {
+    "experiment": {
+      "trigger": "mekanism:sps_experiment",
+      "conditions": {
+        "type": "minecraft:creeper"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "minecraft:skull",
+      "data": 4
+    },
+    "title": {
+      "translate": "advancements.mekanism.sps_experiment_creeper.title"
+    },
+    "description": {
+      "translate": "advancements.mekanism.sps_experiment_creeper.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  }
+}

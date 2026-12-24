@@ -4,15 +4,21 @@
     "type": "CTM",
     "layer": "SOLID",
     "textures": [
-      "mekanism:block/boiler_valve_output_steam-ctm"
+      "mekanism:blocks/boiler_valve_output_steam-ctm"
     ],
     "extra": {
       "connect_to": [
         {
-          "block": "mekanism:boiler_casing"
+          "block": "mekanism:basicblock2",
+          "predicate": {
+            "type": "boiler_casing"
+          }
         },
         {
-          "block": "mekanism:boiler_valve"
+          "block": "mekanism:basicblock2",
+          "predicate": {
+            "type": "boiler_valve"
+          }
         }
       ]
     }
