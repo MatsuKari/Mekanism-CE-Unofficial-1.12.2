@@ -194,6 +194,14 @@ public abstract class SynchronizedData<T extends SynchronizedData<T>> implements
     }
 
     /**
+     * @return true if the position is on the outer layer of this structure
+     */
+    public final boolean isOnShell(int x, int y, int z) {
+        return isInBounds(x, y, z) && (x == minLocation.x || x == maxLocation.x || y == minLocation.y || y == maxLocation.y ||
+                z == minLocation.z || z == maxLocation.z);
+    }
+
+    /**
      * @return true if the glass is part of this structure
      */
     public final boolean ownsGlass(TileEntityStructuralGlass glass) {

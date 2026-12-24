@@ -185,7 +185,8 @@ public class PacketHandler {
             return false;
         }
         // Ensure packets cannot modify arbitrary loaded tiles from long distance.
-        if (player.getDistanceSq(tileEntity.getPos()) > 256) {
+        double distance = tileEntity instanceof TileEntityBasicBlock basic ? basic.getInteractionDistanceSq(player) : player.getDistanceSq(tileEntity.getPos());
+        if (distance > 256) {
             return false;
         }
         return !requireContainerUser || !(tileEntity instanceof TileEntityBasicBlock basic) || basic.playersUsing.contains(player);

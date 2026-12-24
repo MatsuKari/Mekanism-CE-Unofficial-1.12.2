@@ -2,15 +2,19 @@ package mekanism.generators.common.block;
 
 import buildcraft.api.tools.IToolWrench;
 import mekanism.common.base.IActiveState;
+import mekanism.common.multiblock.MultiblockInteraction;
 import mekanism.common.tile.prefab.TileEntityBasicBlock;
 import mekanism.common.tile.prefab.TileEntityElectricBlock;
 import mekanism.common.util.MekanismUtils;
+import mekanism.generators.common.FusionReactor;
 import mekanism.generators.common.GeneratorsBlocks;
 import mekanism.generators.common.MekanismGenerators;
 import mekanism.generators.common.block.states.BlockStateReactor;
 import mekanism.generators.common.block.states.BlockStateReactor.ReactorBlock;
 import mekanism.generators.common.block.states.BlockStateReactor.ReactorBlockType;
+import mekanism.generators.common.tile.reactor.TileEntityReactorBlock;
 import mekanism.generators.common.tile.reactor.TileEntityReactorController;
+import mekanism.generators.common.tile.reactor.TileEntityReactorGlass;
 import mekanism.generators.common.tile.reactor.TileEntityReactorLogicAdapter;
 import mekanism.generators.common.tile.reactor.TileEntityReactorPort;
 import net.minecraft.block.Block;
@@ -135,6 +139,17 @@ public abstract class BlockReactor extends Block implements ITileEntityProvider 
             if (!entityplayer.isSneaking()) {
                 entityplayer.openGui(MekanismGenerators.instance, ReactorBlockType.get(this, metadata).guiId, world, pos.getX(), pos.getY(), pos.getZ());
                 return true;
+            }
+        } else if (tileEntity instanceof TileEntityReactorBlock block && !entityplayer.isSneaking()) {
+            FusionReactor reactor = block.getReactor();
+            if (reactor != null && reactor.isFormed() && reactor.controller != null) {
+                BlockPos controller = reactor.controller.getPos();
+                entityplayer.openGui(MekanismGenerators.instance, ReactorBlockType.REACTOR_CONTROLLER.guiId, world, controller.getX(), controller.getY(), controller.getZ());
+                return true;
+            }
+            if (this == GeneratorsBlocks.ReactorGlass) {
+                //The same glass is used for the hull of the fission reactor
+                return MultiblockInteraction.activate(world, pos, tile -> tile instanceof TileEntityReactorGlass, entityplayer, hand, stack);
             }
         }
         return false;

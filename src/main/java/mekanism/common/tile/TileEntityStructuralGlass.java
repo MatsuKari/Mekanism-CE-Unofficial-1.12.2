@@ -4,7 +4,9 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import mekanism.api.Coord4D;
 import mekanism.common.multiblock.IMultiblock;
 import mekanism.common.multiblock.IStructuralMultiblock;
+import mekanism.common.multiblock.MultiblockInteraction;
 import mekanism.common.multiblock.SynchronizedData;
+import mekanism.common.tile.multiblock.TileEntityThermalEvaporationController;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -20,14 +22,19 @@ public class TileEntityStructuralGlass extends TileEntity implements IStructural
 
     @Override
     public boolean onActivate(EntityPlayer player, EnumHand hand, ItemStack stack) {
+        if (owner != null && owner.isFormed()) {
+            return MultiblockInteraction.activate(world, pos, owner, player, hand, stack);
+        }
         if (master != null) {
             TileEntity masterTile = master.getTileEntity(world);
             if (masterTile instanceof IMultiblock<?> multiblock) {
                 return multiblock.onActivate(player, hand, stack);
+            } else if (masterTile instanceof TileEntityThermalEvaporationController controller) {
+                return controller.openStructureGui(player);
             }
             setController(null);
         }
-        return false;
+        return MultiblockInteraction.activate(world, pos, tile -> tile instanceof IStructuralMultiblock, player, hand, stack);
     }
 
     @Override
@@ -36,6 +43,8 @@ public class TileEntityStructuralGlass extends TileEntity implements IStructural
             TileEntity masterTile = master.getTileEntity(world);
             if (masterTile instanceof IMultiblock<?> multiblock) {
                 multiblock.doUpdate();
+            } else if (masterTile instanceof TileEntityThermalEvaporationController controller) {
+                controller.refreshStructure();
             } else {
                 setController(null);
             }

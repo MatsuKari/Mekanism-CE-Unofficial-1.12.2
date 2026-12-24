@@ -691,6 +691,28 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
         return false;
     }
 
+    /**
+     * Whether using this block opens the screen of the structure, and not one of its own.
+     */
+    public boolean opensStructureGui() {
+        return true;
+    }
+
+    /**
+     * A structure can be larger than the distance that players may interact over, what matters is how far away its hull is.
+     */
+    @Override
+    public double getInteractionDistanceSq(EntityPlayer player) {
+        T structure = this.structure;
+        if (structure == null || !structure.isFormed() || structure.minLocation == null || structure.maxLocation == null) {
+            return super.getInteractionDistanceSq(player);
+        }
+        double x = Math.max(0, Math.max(structure.minLocation.x - player.posX, player.posX - structure.maxLocation.x - 1));
+        double y = Math.max(0, Math.max(structure.minLocation.y - player.posY, player.posY - structure.maxLocation.y - 1));
+        double z = Math.max(0, Math.max(structure.minLocation.z - player.posZ, player.posZ - structure.maxLocation.z - 1));
+        return x * x + y * y + z * z;
+    }
+
     @Nonnull
     @Override
     @SideOnly(Side.CLIENT)

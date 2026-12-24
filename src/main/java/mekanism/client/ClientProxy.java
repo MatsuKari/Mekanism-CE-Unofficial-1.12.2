@@ -971,8 +971,9 @@ public class ClientProxy extends CommonProxy {
 
     private void doSparkle(TileEntity tileEntity, SparkleAnimation anim) {
         EntityPlayerSP player = Minecraft.getMinecraft().player;
-        // If player is within 16 blocks (256 = 16^2), show the status message/sparkles
-        if (tileEntity.getPos().distanceSq(player.getPosition()) <= 256) {
+        // If player is within 16 blocks (256 = 16^2) of the structure, show the status message/sparkles. The distance to the
+        // tile itself is no use, a large structure can have it on the far side
+        if (anim.getDistanceSq(player.posX, player.posY, player.posZ) <= 256) {
             if (MekanismConfig.current().client.enableMultiblockFormationParticles.val()) {
                 anim.run();
             } else {

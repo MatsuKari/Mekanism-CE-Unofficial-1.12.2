@@ -207,6 +207,13 @@ public abstract class TileEntityBasicBlock extends TileEntityRestrictedTick impl
         if (registeredUpgradeComponent == component) tickingUpgradeComponent = needed ? component : null;
     }
 
+    /**
+     * @return squared distance used to decide whether a player is close enough to change this block through its screen
+     */
+    public double getInteractionDistanceSq(EntityPlayer player) {
+        return player.getDistanceSq(pos);
+    }
+
     @Override
     public void onLoad() {
         super.onLoad();

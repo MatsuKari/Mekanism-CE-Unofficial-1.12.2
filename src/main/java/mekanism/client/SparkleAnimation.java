@@ -36,6 +36,19 @@ public class SparkleAnimation {
         this.nodeChecker = checker;
     }
 
+    /**
+     * @return squared distance from the given position to the closest point of the structure
+     */
+    public double getDistanceSq(double x, double y, double z) {
+        double xDistance = getDistance(x, corner1.getX(), corner2.getX());
+        double yDistance = getDistance(y, corner1.getY(), corner2.getY());
+        double zDistance = getDistance(z, corner1.getZ(), corner2.getZ());
+        return xDistance * xDistance + yDistance * yDistance + zDistance * zDistance;
+    }
+
+    private static double getDistance(double value, int first, int second) {
+        return Math.max(0, Math.max(Math.min(first, second) - value, value - Math.max(first, second) - 1));
+    }
 
     public void run() {
         if (MekanismConfig.current().general.dynamicTankEasterEgg.val()) {

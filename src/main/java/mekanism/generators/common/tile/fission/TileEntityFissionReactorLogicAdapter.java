@@ -151,6 +151,11 @@ public class TileEntityFissionReactorLogicAdapter extends TileEntityFissionReact
         return false;
     }
 
+    @Override
+    public boolean opensStructureGui() {
+        return false;
+    }
+
     private void applyActivationLogic() {
         activationPending = logicMode == LogicMode.ACTIVATION && (structure == null || !structure.isFormed());
         if (structure != null && structure.isFormed() && logicMode == LogicMode.ACTIVATION) {

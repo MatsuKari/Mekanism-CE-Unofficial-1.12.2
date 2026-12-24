@@ -323,6 +323,13 @@ public abstract class BlockBasic extends BlockTileDrops {
                 }
                 return true;
             }
+        } else if (tile instanceof TileEntityThermalEvaporationBlock block) {
+            if (world.isRemote) {
+                //Only the server knows the controller
+                return !entityplayer.isSneaking();
+            }
+            TileEntityThermalEvaporationController controller = block.getController();
+            return controller != null && controller.openStructureGui(entityplayer);
         } else if (tile instanceof TileEntitySecurityDesk desk) {
             UUID ownerUUID = desk.ownerUUID;
             if (!entityplayer.isSneaking()) {

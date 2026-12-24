@@ -6,6 +6,7 @@ import mekanism.api.*;
 import mekanism.api.heat.HeatAPI;
 import mekanism.api.heat.IHeatCapacitor;
 import mekanism.common.Mekanism;
+import net.minecraft.entity.player.EntityPlayer;
 import mekanism.common.base.IActiveState;
 import mekanism.common.base.ITankManager;
 import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
@@ -294,6 +295,26 @@ public class TileEntityThermalEvaporationController extends TileEntityThermalEva
                 }
             }
         }
+    }
+
+    /**
+     * Checks the structure again after one of its blocks changed.
+     */
+    public void refreshStructure() {
+        refresh();
+    }
+
+    /**
+     * Opens the screen of the structure for a player that used any of its blocks.
+     */
+    public boolean openStructureGui(EntityPlayer player) {
+        if (player.isSneaking() || !structured) {
+            return false;
+        }
+        if (!world.isRemote) {
+            player.openGui(Mekanism.instance, 33, world, pos.getX(), pos.getY(), pos.getZ());
+        }
+        return true;
     }
 
     public boolean canOperate(ThermalEvaporationRecipe recipe) {
