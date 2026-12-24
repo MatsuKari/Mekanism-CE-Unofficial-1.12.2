@@ -1,0 +1,22 @@
+{
+  "parent": "mekanism:robit",
+  "criteria": {
+    "change_skin": {
+      "trigger": "mekanism:change_robit_skin"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "mekanism:robit",
+      "nbt": "{mekData:{skin:\"trans\"}}"
+    },
+    "title": {
+      "translate": "advancements.mekanism.robit_aesthetics.title"
+    },
+    "description": {
+      "translate": "advancements.mekanism.robit_aesthetics.description"
+    },
+    "announce_to_chat": false,
+    "hidden": true
+  }
+}

@@ -2,6 +2,7 @@ package mekanism.client.gui.item;
 
 import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.element.tab.GuiSecurityTab;
+import mekanism.common.block.states.BlockStateMachine.MachineType;
 import mekanism.common.inventory.InventoryPersonalChest;
 import mekanism.common.inventory.container.item.PersonalStorageItemContainer;
 import mekanism.common.util.LangUtils;
@@ -15,14 +16,22 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class GuiPersonalStorageItem extends GuiMekanism<PersonalStorageItemContainer> {
 
+    private final String titleKey;
+
     public GuiPersonalStorageItem(InventoryPlayer inventory, InventoryPersonalChest inv) {
         super(new PersonalStorageItemContainer(inventory, inv));
+        titleKey = getTitleKey(inv.getStack());
         init();
     }
 
     public GuiPersonalStorageItem(InventoryPlayer inventory, EnumHand hand, int itemSlot, ItemStack stack) {
         super(new PersonalStorageItemContainer(inventory, hand, itemSlot, stack));
+        titleKey = getTitleKey(stack);
         init();
+    }
+
+    private static String getTitleKey(ItemStack stack) {
+        return MachineType.get(stack) == MachineType.PERSONAL_BARREL ? "tile.MachineBlock4.PersonalBarrel.name" : "tile.MachineBlock.PersonalChest.name";
     }
 
     private void init() {
@@ -39,7 +48,7 @@ public class GuiPersonalStorageItem extends GuiMekanism<PersonalStorageItemConta
 
     @Override
     protected void drawForegroundText(int mouseX, int mouseY) {
-        drawTitleText(new TextComponentString(LangUtils.localize("tile.MachineBlock.PersonalChest.name")), 6);
+        drawTitleText(new TextComponentString(LangUtils.localize(titleKey)), 6);
         renderInventoryText();
         super.drawForegroundText(mouseX, mouseY);
     }

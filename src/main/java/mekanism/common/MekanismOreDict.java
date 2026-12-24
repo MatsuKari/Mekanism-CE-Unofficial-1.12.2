@@ -1,5 +1,6 @@
 package mekanism.common;
 
+import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
 import mekanism.common.block.states.BlockStateTransmitter;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.tier.BaseTier;
@@ -90,6 +91,8 @@ public class MekanismOreDict {
 
         OreDictionary.registerOre("itemEnrichedAlloy", new ItemStack(MekanismItems.EnrichedAlloy));
         OreDictionary.registerOre("itemBioFuel", new ItemStack(MekanismItems.BioFuel));
+        OreDictionary.registerOre("blockBioFuel", BasicBlockType.BIO_FUEL_BLOCK.getStack(1));
+        OreDictionary.registerOre("blockFluorite", BasicBlockType.FLUORITE_BLOCK.getStack(1));
 
         OreDictionary.registerOre("blockLead", new ItemStack(MekanismBlocks.BasicBlock2, 1, 11));
         OreDictionary.registerOre("blockUranium", new ItemStack(MekanismBlocks.BasicBlock2, 1, 10));

@@ -9,6 +9,7 @@ import mekanism.common.tier.QIODriveTier;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.GameRegistry.ObjectHolder;
 import net.minecraftforge.registries.IForgeRegistry;
@@ -22,7 +23,12 @@ public class MekanismItems {
     public static final Item TeleportationCore = new ItemMekanism().setRarity(EnumRarity.RARE);
     public static final Item ElectrolyticCore = new ItemMekanism().setRarity(EnumRarity.UNCOMMON);
     public static final Item Substrate = new ItemMekanism();
-    public static final Item BioFuel = new ItemMekanism();
+    public static final Item BioFuel = new ItemMekanism() {
+        @Override
+        public int getItemBurnTime(ItemStack stack) {
+            return 100;
+        }
+    };
     public static final Item ItemProxy = new ItemProxy();
     public static final Item EnrichedIron = new ItemMekanism();
     public static final Item CompressedCarbon = new ItemMekanism();
@@ -156,6 +162,7 @@ public class MekanismItems {
     public static final ItemModule MODULE_HYDRAULIC_PROPULSION = new ItemModule(MekanismModules.HYDRAULIC_PROPULSION_UNIT);
     public static final ItemModule MODULE_MAGNETIC_ATTRACTION = new ItemModule(MekanismModules.MAGNETIC_ATTRACTION_UNIT);
     public static final ItemModule MODULE_FROST_WALKER = new ItemModule(MekanismModules.FROST_WALKER_UNIT);
+    public static final ItemModule MODULE_SOUL_SURFER = new ItemModule(MekanismModules.SOUL_SURFER_UNIT);
 
     public static final Item HDPE_REINFORCED_ELYTRA = new ItemHDPEElytra();
     public static final ItemMekaTool MEKA_TOOL = new ItemMekaTool();
@@ -327,6 +334,7 @@ public class MekanismItems {
         registry.register(initModule(MODULE_HYDRAULIC_PROPULSION));
         registry.register(initModule(MODULE_MAGNETIC_ATTRACTION));
         registry.register(initModule(MODULE_FROST_WALKER));
+        registry.register(initModule(MODULE_SOUL_SURFER));
         if (Mekanism.hooks.MekanismMixinHelp) {
             registry.register(initModule(MODULE_ELYTRA));
             registry.register(init(HDPE_REINFORCED_ELYTRA, "hdpe_elytra"));

@@ -1,5 +1,6 @@
 package mekanism.client;
 
+import mekanism.client.render.entity.RobitSkinModel;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import mekanism.api.Coord4D;
 import mekanism.api.EnumColor;
@@ -366,6 +367,7 @@ public class ClientProxy extends CommonProxy {
         registerItemRender(MekanismItems.MODULE_HYDRAULIC_PROPULSION);
         registerItemRender(MekanismItems.MODULE_MAGNETIC_ATTRACTION);
         registerItemRender(MekanismItems.MODULE_FROST_WALKER);
+        registerItemRender(MekanismItems.MODULE_SOUL_SURFER);
         if (Mekanism.hooks.MekanismMixinHelp) {
             registerItemRender(MekanismItems.MODULE_ELYTRA);
             registerItemRender(MekanismItems.HDPE_REINFORCED_ELYTRA);
@@ -766,7 +768,7 @@ public class ClientProxy extends CommonProxy {
                         new GuiQIOItemFrequencySelect(player.inventory, hand, itemSlot, stack) : null;
             }
             case 19 -> {
-                if (MachineType.get(stack) == MachineType.PERSONAL_CHEST) {
+                if (MachineType.isPersonalStorage(stack)) {
                     //Ensure the item didn't change. From testing even if it did things still seemed to work properly but better safe than sorry
                     return new mekanism.client.gui.item.GuiPersonalStorageItem(player.inventory, hand, itemSlot, stack);
                 }
@@ -1104,6 +1106,7 @@ public class ClientProxy extends CommonProxy {
     public void onModelBake(ModelBakeEvent event) {
         IRegistry<ModelResourceLocation, IBakedModel> modelRegistry = event.getModelRegistry();
         RenderPigmentMixer.bakeShaft();
+        RobitSkinModel.bake();
         qioDriveArrayModelBake(modelRegistry);
         ModelResourceLocation ERL = getInventoryMRL("EnergyCube");
         modelRegistry.putObject(ERL, RenderEnergyCubeItem.model = new ItemLayerWrapper(modelRegistry.getObject(ERL)));

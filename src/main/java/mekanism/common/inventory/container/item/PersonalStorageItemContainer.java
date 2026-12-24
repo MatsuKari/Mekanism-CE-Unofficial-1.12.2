@@ -76,7 +76,7 @@ public class PersonalStorageItemContainer extends MekanismItemContainer {
 
     @Override
     protected boolean isValidStack(@Nonnull ItemStack stack) {
-        return super.isValidStack(stack) && MachineType.get(stack) == MachineType.PERSONAL_CHEST && stack.getCount() == 1
+        return super.isValidStack(stack) && MachineType.isPersonalStorage(stack) && stack.getCount() == 1
                 && stack.getItem() instanceof ISecurityItem securityItem && securityItem.getOwnerUUID(stack) != null;
     }
 

@@ -854,6 +854,7 @@ public enum MekanismLang implements ILangEntry {
     MODULE_LOCOMOTIVE_BOOSTING_UNIT("module", "locomotive_boosting_unit"),
     MODULE_HYDRAULIC_PROPULSION_UNIT("module", "hydraulic_propulsion_unit"),
     MODULE_MAGNETIC_ATTRACTION_UNIT("module", "magnetic_attraction_unit"),
+    MODULE_SOUL_SURFER_UNIT("module", "soul_surfer_unit"),
     DESCRIPTION_ENERGY_UNIT("description", "energy_unit"),
     DESCRIPTION_EXCAVATION_ESCALATION_UNIT("description", "excavation_escalation_unit"),
     DESCRIPTION_ATTACK_AMPLIFICATION_UNIT("description", "attack_amplification_unit"),
@@ -874,6 +875,7 @@ public enum MekanismLang implements ILangEntry {
     DESCRIPTION_LOCOMOTIVE_BOOSTING_UNIT("description", "locomotive_boosting_unit"),
     DESCRIPTION_HYDRAULIC_PROPULSION_UNIT("description", "hydraulic_propulsion_unit"),
     DESCRIPTION_MAGNETIC_ATTRACTION_UNIT("description", "magnetic_attraction_unit"),
+    DESCRIPTION_SOUL_SURFER_UNIT("description", "soul_surfer_unit"),
 
     //Modules
     MODULE_ENABLED("module", "enabled"),

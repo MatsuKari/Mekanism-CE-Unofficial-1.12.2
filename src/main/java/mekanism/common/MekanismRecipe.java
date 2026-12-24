@@ -1,6 +1,7 @@
 package mekanism.common;
 
 
+import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
 import mekanism.common.recipe.ParityRecipes;
 import mekanism.common.recipe.PigmentRecipes;
 import mekanism.api.EnumColor;
@@ -212,6 +213,7 @@ public class MekanismRecipe {
 
             //Infuse objects
             InfuseRegistry.registerInfuseObject(new ItemStack(MekanismItems.BioFuel), new InfuseObject(bio, 5));
+            InfuseRegistry.registerInfuseObject(BasicBlockType.BIO_FUEL_BLOCK.getStack(1), new InfuseObject(bio, 45));
             InfuseRegistry.registerInfuseObject(new ItemStack(Items.COAL, 1, 0), new InfuseObject(carbon, 10));
             InfuseRegistry.registerInfuseObject(new ItemStack(Items.COAL, 1, 1), new InfuseObject(carbon, 20));
             InfuseRegistry.registerInfuseObject(new ItemStack(MekanismItems.OtherDust, 1, 8), new InfuseObject(carbon, 20));

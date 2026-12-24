@@ -1,0 +1,37 @@
+{
+  "result": {
+    "item": "mekanism:module_soul_surfer_unit"
+  },
+  "pattern": [
+    "ABA",
+    "APA",
+    "H#H"
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "A": {
+      "type": "forge:ore_dict",
+      "ore": "alloyElite"
+    },
+    "B": {
+      "item": "minecraft:soul_sand"
+    },
+    "P": {
+      "item": "mekanism:modulebase"
+    },
+    "H": {
+      "type": "forge:ore_dict",
+      "ore": "PoloniumPellet"
+    },
+    "#": [
+      {
+        "item": "mekanism:freerunners",
+        "data": 32767
+      },
+      {
+        "item": "mekanism:armoredfreerunners",
+        "data": 32767
+      }
+    ]
+  }
+}

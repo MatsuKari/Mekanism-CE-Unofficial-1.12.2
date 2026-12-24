@@ -74,6 +74,7 @@ public class EntityRobit extends EntityCreature implements ISlotBackedInventory,
     private static final DataParameter<Integer> SECURITY = EntityDataManager.createKey(EntityRobit.class, DataSerializers.VARINT);
     private static final DataParameter<Boolean> FOLLOW = EntityDataManager.createKey(EntityRobit.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> DROP_PICKUP = EntityDataManager.createKey(EntityRobit.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<String> SKIN = EntityDataManager.createKey(EntityRobit.class, DataSerializers.STRING);
 
     public enum ContainerType {
         MAIN,
@@ -95,6 +96,8 @@ public class EntityRobit extends EntityCreature implements ISlotBackedInventory,
     public int currentItemBurnTime = 0;
     public int furnaceCookTime = 0;
     public boolean texTick;
+    private int textureIndex;
+    private int lastTextureTick;
     private final Stopwatch lastClicked = Stopwatch.createStarted();
 
     public EntityRobit(World world) {
@@ -189,6 +192,7 @@ public class EntityRobit extends EntityCreature implements ISlotBackedInventory,
         dataManager.register(SECURITY, SecurityMode.PUBLIC.ordinal());
         dataManager.register(FOLLOW, false);
         dataManager.register(DROP_PICKUP, false);
+        dataManager.register(SKIN, RobitSkin.ROBIT.getName());
     }
 
     public double getRoundedTravelEnergy() {
@@ -374,6 +378,7 @@ public class EntityRobit extends EntityCreature implements ISlotBackedInventory,
         item.setName(entityItem.getItem(), getName());
         item.setOwnerUUID(entityItem.getItem(), getOwnerUUID());
         item.setSecurity(entityItem.getItem(), getSecurityMode());
+        item.setSkin(entityItem.getItem(), getSkin());
 
         float k = 0.05F;
         entityItem.motionX = 0;
@@ -393,6 +398,7 @@ public class EntityRobit extends EntityCreature implements ISlotBackedInventory,
         nbtTags.setInteger("securityMode", getSecurityMode().ordinal());
         nbtTags.setBoolean("follow", getFollowing());
         nbtTags.setBoolean("dropPickup", getDropPickup());
+        nbtTags.setString("skin", getSkin().getName());
         if (homeLocation != null) {
             homeLocation.write(nbtTags);
         }
@@ -410,6 +416,7 @@ public class EntityRobit extends EntityCreature implements ISlotBackedInventory,
         setSecurityMode(MekanismUtils.getByIndex(SecurityMode.values(), nbtTags.getInteger("securityMode"), SecurityMode.PUBLIC));
         setFollowing(nbtTags.getBoolean("follow"));
         setDropPickup(nbtTags.getBoolean("dropPickup"));
+        setSkin(RobitSkin.byNameOrDefault(nbtTags.getString("skin")));
         homeLocation = Coord4D.read(nbtTags);
         DataHandlerUtils.readContainers(getInventorySlots(null), nbtTags.getTagList(NBTConstants.ITEMS, NBT.TAG_COMPOUND));
     }
@@ -495,6 +502,29 @@ public class EntityRobit extends EntityCreature implements ISlotBackedInventory,
 
     public void setDropPickup(boolean pickup) {
         dataManager.set(DROP_PICKUP, pickup);
+    }
+
+    @Nonnull
+    public RobitSkin getSkin() {
+        return RobitSkin.byNameOrDefault(dataManager.get(SKIN));
+    }
+
+    public void setSkin(@Nonnull RobitSkin skin) {
+        dataManager.set(SKIN, skin.getName());
+    }
+
+    /**
+     * Client only, moves on to the next texture of the skin every three ticks while the robit is moving.
+     */
+    public int getTextureIndex() {
+        if (lastTextureTick != ticksExisted) {
+            lastTextureTick = ticksExisted;
+            if (ticksExisted % 3 == 0 && Math.abs(posX - prevPosX) + Math.abs(posZ - prevPosZ) > 0.001) {
+                textureIndex++;
+                texTick = !texTick;
+            }
+        }
+        return textureIndex;
     }
 
     @Override

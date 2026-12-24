@@ -2,6 +2,9 @@ package mekanism.client.model;
 
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.GlowInfo;
+import mekanism.client.render.entity.RobitSkinModel;
+import mekanism.common.entity.EntityRobit;
+import mekanism.common.entity.RobitSkin;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -128,6 +131,10 @@ public class ModelRobit extends ModelBase {
     public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         super.render(entity, f, f1, f2, f3, f4, f5);
         setRotationAngles(f, f1, f2, f3, f4, f5, entity);
+        if (entity instanceof EntityRobit robit && robit.getSkin() != RobitSkin.ROBIT) {
+            RobitSkinModel.render(robit.getSkin());
+            return;
+        }
 
         GlStateManager.pushMatrix();
         GlStateManager.rotate(180, 0, 1, 0);

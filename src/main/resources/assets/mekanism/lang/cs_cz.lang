@@ -1095,3 +1095,6 @@ gui.protection=Protection active
 gui.protection2=Secondary protection active
 gui.protection.off=Protection disabled
 mekanism.configgui.ctgy.multiblock.multiblock=Multiblock Machine Settings
+tile.BasicBlock3.FluoriteBlock.name=Blok Fluoritu
+tile.BasicBlock3.BioFuelBlock.name=Blok Bio Paliva
+tile.MachineBlock4.PersonalBarrel.name=Osobní barel

@@ -50,3 +50,16 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
 - The antiprotonic nucleosynthesizer uses the antimatter amounts and times of Mekanism 10, and has its other recipes for
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The SPS already used the values of Mekanism 10. The polonium per antimatter and the energy are now config options.
+
+## Backported from Mekanism 10 and later (10.0.5.2223)
+
+- Block of fluorite and block of bio fuel. The bio fuel block counts as nine bio fuel in the metallurgic infuser and the
+  bio generator, and burns in a furnace. Bio fuel itself burns in a furnace too.
+- Personal barrel. It faces all six directions, opens with a block above it, and opens from the hand like the personal
+  chest. The recipe uses wooden slabs, because 1.12 has no barrel.
+- Soul surfer unit for the MekaSuit boots, up to three. Soul sand no longer slows the wearer down and is faster than other
+  blocks. 1.12 has no Soul Speed enchantment, so the unit does the work of the enchantment itself.
+- Robit skins, with the window to choose them in the main screen of the robit. The skin stays on the item. The allay costume
+  is available from the start, because the advancement that unlocks it does not exist in 1.12.
+  - The robit models are "Model by CyanideX" and "Model by CyanideX, Modified by agnor99". The credits are in the files under
+    `assets/mekanism/models/robit`.

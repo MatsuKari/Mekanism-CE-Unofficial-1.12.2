@@ -27,7 +27,11 @@ public class TileEntityPersonalChest extends TileEntityContainerBlock implements
     public TileComponentSecurity securityComponent;
 
     public TileEntityPersonalChest() {
-        super("PersonalChest");
+        this("PersonalChest");
+    }
+
+    protected TileEntityPersonalChest(String name) {
+        super(name);
         initializeInventorySlots();
         securityComponent = new TileComponentSecurity(this);
     }
@@ -48,6 +52,10 @@ public class TileEntityPersonalChest extends TileEntityContainerBlock implements
     @Override
     public void onUpdate() {
         super.onUpdate();
+        updateLid();
+    }
+
+    protected void updateLid() {
         prevLidAngle = lidAngle;
         float increment = 0.1F;
         if ((!playersUsing.isEmpty()) && (lidAngle == 0.0F)) {

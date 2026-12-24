@@ -1,5 +1,7 @@
 package mekanism.common.block;
 
+import javax.annotation.Nullable;
+import net.minecraft.block.SoundType;
 import mekanism.api.Coord4D;
 import mekanism.api.IMekWrench;
 import mekanism.api.energy.IStrictEnergyStorage;
@@ -186,7 +188,8 @@ public abstract class BlockBasic extends BlockTileDrops {
             case REFINED_OBSIDIAN -> 2400F;
             case OSMIUM_BLOCK -> 12F;
             case STEEL_BLOCK, BRONZE_BLOCK, STEEL_CASING, SECURITY_DESK, THERMAL_EVAPORATION_BLOCK,
-                 THERMAL_EVAPORATION_VALVE, THERMAL_EVAPORATION_CONTROLLER -> 9F;
+                 THERMAL_EVAPORATION_VALVE, THERMAL_EVAPORATION_CONTROLLER, FLUORITE_BLOCK -> 9F;
+            case BIO_FUEL_BLOCK -> 0.5F;
             default -> defaultResistance;
         };
     }
@@ -199,8 +202,24 @@ public abstract class BlockBasic extends BlockTileDrops {
             return 50.0F;
         } else if (type == BasicBlockType.OSMIUM_BLOCK) {
             return 7.5F;
+        } else if (type == BasicBlockType.BIO_FUEL_BLOCK) {
+            return 0.5F;
         }
         return blockHardness;
+    }
+
+    @Nonnull
+    @Override
+    @Deprecated
+    public Material getMaterial(IBlockState state) {
+        //Bio fuel is loose plant matter, it can be broken by hand
+        return BasicBlockType.get(state) == BasicBlockType.BIO_FUEL_BLOCK ? Material.GRASS : super.getMaterial(state);
+    }
+
+    @Nonnull
+    @Override
+    public SoundType getSoundType(IBlockState state, World world, BlockPos pos, @Nullable Entity entity) {
+        return BasicBlockType.get(state) == BasicBlockType.BIO_FUEL_BLOCK ? SoundType.PLANT : super.getSoundType(state, world, pos, entity);
     }
 
     @Override

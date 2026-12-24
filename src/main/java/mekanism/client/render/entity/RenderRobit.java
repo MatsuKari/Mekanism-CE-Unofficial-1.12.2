@@ -2,8 +2,6 @@ package mekanism.client.render.entity;
 
 import mekanism.client.model.ModelRobit;
 import mekanism.common.entity.EntityRobit;
-import mekanism.common.util.MekanismUtils;
-import mekanism.common.util.MekanismUtils.ResourceType;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
@@ -21,11 +19,6 @@ public class RenderRobit extends RenderLiving<EntityRobit> {
 
     @Override
     protected ResourceLocation getEntityTexture(@Nonnull EntityRobit robit) {
-        if ((Math.abs(robit.posX - robit.prevPosX) + Math.abs(robit.posX - robit.prevPosX)) > 0.001) {
-            if (robit.ticksExisted % 3 == 0) {
-                robit.texTick = !robit.texTick;
-            }
-        }
-        return MekanismUtils.getResource(ResourceType.RENDER, "Robit" + (robit.texTick ? "2" : "") + ".png");
+        return robit.getSkin().getTexture(robit.getTextureIndex());
     }
 }

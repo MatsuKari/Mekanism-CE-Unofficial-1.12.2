@@ -432,7 +432,8 @@ public abstract class BlockMachine extends BlockMekanismContainer {
     @Override
     public float getExplosionResistance(World world, BlockPos pos, Entity exploder, Explosion explosion) {
         IBlockState state = world.getBlockState(pos);
-        if (MachineType.get(getMachineBlock(), state.getBlock().getMetaFromState(state)) != MachineType.PERSONAL_CHEST) {
+        MachineType type = MachineType.get(getMachineBlock(), state.getBlock().getMetaFromState(state));
+        if (type == null || !type.isPersonalStorage()) {
             return blockResistance;
         }
         return -1;

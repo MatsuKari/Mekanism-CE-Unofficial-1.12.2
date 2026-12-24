@@ -3,8 +3,10 @@ package mekanism.common.item;
 import mekanism.api.Coord4D;
 import mekanism.api.EnumColor;
 import mekanism.client.MekanismClient;
+import mekanism.common.MekanismLang;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.entity.EntityRobit;
+import mekanism.common.entity.RobitSkin;
 import mekanism.common.item.interfaces.IItemSustainedInventory;
 import mekanism.common.security.ISecurityItem;
 import mekanism.common.security.ISecurityTile.SecurityMode;
@@ -44,6 +46,7 @@ public class ItemRobit extends ItemEnergized implements IItemSustainedInventory,
     public void addInformation(ItemStack itemstack, World world, List<String> list, ITooltipFlag flag) {
         super.addInformation(itemstack, world, list, flag);
         list.add(EnumColor.INDIGO + LangUtils.localize("tooltip.name") + ": " + EnumColor.GREY + getName(itemstack));
+        list.add(EnumColor.INDIGO + MekanismLang.ROBIT_SKIN.translate(EnumColor.GREY + getSkin(itemstack).getLocalizedName()).getUnformattedText());
         if (hasSecurity(itemstack)) {
             list.add(SecurityUtils.getOwnerDisplay(Minecraft.getMinecraft().player, MekanismClient.clientUUIDMap.get(getOwnerUUID(itemstack))));
             list.add(EnumColor.GREY + LangUtils.localize("gui.security") + ": " + SecurityUtils.getSecurityDisplay(itemstack, Side.CLIENT));
@@ -70,6 +73,7 @@ public class ItemRobit extends ItemEnergized implements IItemSustainedInventory,
                     robit.setSecurityMode(getSecurity(itemstack));
                     robit.setInventory(getInventory(itemstack));
                     robit.setCustomNameTag(getName(itemstack));
+                    robit.setSkin(getSkin(itemstack));
                     world.spawnEntity(robit);
                     if (entityplayer instanceof EntityPlayerMP playerMP) {
                         CriteriaTriggers.SUMMONED_ENTITY.trigger(playerMP, robit);
@@ -94,6 +98,18 @@ public class ItemRobit extends ItemEnergized implements IItemSustainedInventory,
     public String getName(ItemStack itemstack) {
         String name = ItemDataUtils.getString(itemstack, "name");
         return name.isEmpty() ? LangUtils.localize("item.Robit.name") : name;
+    }
+
+    public void setSkin(ItemStack stack, RobitSkin skin) {
+        if (skin == RobitSkin.ROBIT) {
+            ItemDataUtils.removeData(stack, "skin");
+        } else {
+            ItemDataUtils.setString(stack, "skin", skin.getName());
+        }
+    }
+
+    public RobitSkin getSkin(ItemStack stack) {
+        return RobitSkin.byNameOrDefault(ItemDataUtils.getString(stack, "skin"));
     }
 
     @Override

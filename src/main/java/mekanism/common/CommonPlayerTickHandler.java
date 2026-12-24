@@ -16,6 +16,7 @@ import mekanism.common.content.gear.ModuleHelper;
 import mekanism.common.content.gear.mekasuit.ModuleGravitationalModulatingUnit;
 import mekanism.common.content.gear.mekasuit.ModuleHydraulicPropulsionUnit;
 import mekanism.common.content.gear.mekasuit.ModuleLocomotiveBoostingUnit;
+import mekanism.common.content.gear.mekasuit.ModuleSoulSurferUnit;
 import mekanism.common.entity.EntityFlame;
 import mekanism.common.inventory.slot.gas.GasInventorySlot;
 import mekanism.common.item.*;
@@ -105,6 +106,7 @@ public class CommonPlayerTickHandler {
 
     public void tickEnd(EntityPlayer player) {
         Mekanism.playerState.updateStepAssist(player);
+        ModuleSoulSurferUnit.updateSpeed(player);
 
         if (player instanceof EntityPlayerMP mp) {
             RadiationManager.INSTANCE.tickServer(mp);

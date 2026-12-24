@@ -2,11 +2,14 @@ package mekanism.common.network;
 
 import io.netty.buffer.ByteBuf;
 import mekanism.common.PacketHandler;
+import mekanism.common.advancements.MekanismCriteriaTriggers;
 import mekanism.common.entity.EntityRobit;
+import mekanism.common.entity.RobitSkin;
 import mekanism.common.network.PacketRobit.RobitMessage;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.SecurityUtils;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
@@ -48,6 +51,15 @@ public class PacketRobit implements IMessageHandler<RobitMessage, IMessage> {
                     case DROP_PICKUP:
                         robit.setDropPickup(!robit.getDropPickup());
                         break;
+                    case SKIN:
+                        RobitSkin skin = RobitSkin.byName(message.name);
+                        if (skin != null && skin != robit.getSkin()) {
+                            robit.setSkin(skin);
+                            if (player instanceof EntityPlayerMP playerMP) {
+                                MekanismCriteriaTriggers.CHANGE_ROBIT_SKIN.trigger(playerMP);
+                            }
+                        }
+                        break;
                 }
             }
         }, player);
@@ -59,7 +71,8 @@ public class PacketRobit implements IMessageHandler<RobitMessage, IMessage> {
         FOLLOW,
         NAME,
         GO_HOME,
-        DROP_PICKUP
+        DROP_PICKUP,
+        SKIN
     }
 
     public static class RobitMessage implements IMessage {
@@ -86,6 +99,12 @@ public class PacketRobit implements IMessageHandler<RobitMessage, IMessage> {
             this.name = trimName(name);
         }
 
+        public RobitMessage(int entityId, @Nonnull RobitSkin skin) {
+            activeType = RobitPacketType.SKIN;
+            this.entityId = entityId;
+            this.name = skin.getName();
+        }
+
         public RobitMessage(int entityId, int guiID) {
             activeType = RobitPacketType.GUI;
             this.entityId = entityId;
@@ -96,7 +115,7 @@ public class PacketRobit implements IMessageHandler<RobitMessage, IMessage> {
         public void toBytes(ByteBuf dataStream) {
             dataStream.writeInt(activeType.ordinal());
             dataStream.writeInt(entityId);
-            if (activeType == RobitPacketType.NAME) {
+            if (activeType == RobitPacketType.NAME || activeType == RobitPacketType.SKIN) {
                 PacketHandler.writeString(dataStream, trimName(name));
             } else if (activeType == RobitPacketType.GUI) {
                 dataStream.writeInt(guiID);
@@ -107,7 +126,7 @@ public class PacketRobit implements IMessageHandler<RobitMessage, IMessage> {
         public void fromBytes(ByteBuf dataStream) {
             activeType = MekanismUtils.getByIndex(RobitPacketType.values(), dataStream.readInt(), RobitPacketType.GUI);
             entityId = dataStream.readInt();
-            if (activeType == RobitPacketType.NAME) {
+            if (activeType == RobitPacketType.NAME || activeType == RobitPacketType.SKIN) {
                 name = trimName(PacketHandler.readString(dataStream));
             } else if (activeType == RobitPacketType.GUI) {
                 guiID = dataStream.readInt();

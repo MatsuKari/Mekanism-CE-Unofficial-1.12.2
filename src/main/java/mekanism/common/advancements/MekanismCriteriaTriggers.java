@@ -10,6 +10,7 @@ public final class MekanismCriteriaTriggers {
 
     public static final SimpleMekanismTrigger ALLOY_UPGRADE = register(new SimpleMekanismTrigger("alloy_upgrade"));
     public static final SimpleMekanismTrigger BLOCK_LASER = register(new SimpleMekanismTrigger("block_laser"));
+    public static final SimpleMekanismTrigger CHANGE_ROBIT_SKIN = register(new SimpleMekanismTrigger("change_robit_skin"));
     public static final ConfigurationCardTrigger CONFIGURATION_CARD = register(new ConfigurationCardTrigger());
     public static final MekanismDamageTrigger DAMAGE = register(new MekanismDamageTrigger());
     public static final SimpleMekanismTrigger TELEPORT = register(new SimpleMekanismTrigger("teleport"));

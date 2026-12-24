@@ -1,18 +1,45 @@
 {
-      "parent": "mekanism:basic_control_circuit",
-      "criteria": {"mekanism_personal_storage": {
-            "trigger": "minecraft:inventory_changed",
-            "conditions": {"items": [{
-                  "item": "mekanism:machineblock",
-                  "data": 13
-            }]}
-      }},
-      "display": {
-            "icon": {
-                  "item": "mekanism:machineblock",
-                  "data": 13
-            },
-            "description": {"translate": "advancements.mekanism.personal_storage.description"},
-            "title": {"translate": "advancements.mekanism.personal_storage.title"}
+  "parent": "mekanism:basic_control_circuit",
+  "criteria": {
+    "mekanism_personal_storage": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "mekanism:machineblock",
+            "data": 13
+          }
+        ]
       }
+    },
+    "mekanism_personal_barrel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "mekanism:machineblock4",
+            "data": 5
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mekanism_personal_storage",
+      "mekanism_personal_barrel"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "item": "mekanism:machineblock",
+      "data": 13
+    },
+    "description": {
+      "translate": "advancements.mekanism.personal_storage.description"
+    },
+    "title": {
+      "translate": "advancements.mekanism.personal_storage.title"
+    }
+  }
 }

@@ -1,5 +1,6 @@
 package mekanism.common;
 
+import mekanism.common.content.gear.mekasuit.ModuleSoulSurferUnit;
 import mekanism.api.gear.ModuleData;
 import mekanism.common.content.gear.ModuleHelper;
 import mekanism.common.content.gear.mekafishrod.ModuleintelligentUnit;
@@ -62,6 +63,7 @@ public class MekanismModules {
     public static final ModuleData<ModuleHydraulicPropulsionUnit> HYDRAULIC_PROPULSION_UNIT = ModuleHelper.register("hydraulic_propulsion_unit", ModuleHydraulicPropulsionUnit::new, builder -> builder.maxStackSize(4).rarity(EnumRarity.RARE));
     public static final ModuleData<ModuleMagneticAttractionUnit> MAGNETIC_ATTRACTION_UNIT = ModuleHelper.register("magnetic_attraction_unit", ModuleMagneticAttractionUnit::new, builder -> builder.maxStackSize(4).rarity(EnumRarity.RARE).handlesModeChange());
     public static final ModuleData<?> FROST_WALKER_UNIT = ModuleHelper.registerEnchantBased("frost_walker_unit", () -> Enchantments.FROST_WALKER, builder -> builder.maxStackSize(2).rarity(EnumRarity.RARE));
+    public static final ModuleData<ModuleSoulSurferUnit> SOUL_SURFER_UNIT = ModuleHelper.register("soul_surfer_unit", ModuleSoulSurferUnit::new, builder -> builder.maxStackSize(3).rarity(EnumRarity.RARE));
 
     //fish rod
     //水下收集模块【提高钓鱼时的幸运度】

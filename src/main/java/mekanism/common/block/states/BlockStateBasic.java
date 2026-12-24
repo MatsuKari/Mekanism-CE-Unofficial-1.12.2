@@ -98,7 +98,9 @@ public class BlockStateBasic extends ExtendedBlockState {
         FISSION_REACHER_CASING(BasicBlock.BASIC_BLOCK_3, 1, "FissionReacherCasing", null, false, BlockStateUtils.NO_ROTATION, false, false, false),
         CONTROL_ROD_ASSEMBLY(BasicBlock.BASIC_BLOCK_3, 2, "ControlRodAssembly"),
         FISSION_FUEL_ASSEMBLY(BasicBlock.BASIC_BLOCK_3, 3, "FissionFuelAssembly"),
-        SPS_PORT(BasicBlock.BASIC_BLOCK_3, 4, "SpsPort", TileEntitySPSPort::new, true, BlockStateUtils.NO_ROTATION, true, false, false, true);
+        SPS_PORT(BasicBlock.BASIC_BLOCK_3, 4, "SpsPort", TileEntitySPSPort::new, true, BlockStateUtils.NO_ROTATION, true, false, false, true),
+        FLUORITE_BLOCK(BasicBlock.BASIC_BLOCK_3, 5, "FluoriteBlock", null, false, BlockStateUtils.NO_ROTATION, false, false, false),
+        BIO_FUEL_BLOCK(BasicBlock.BASIC_BLOCK_3, 6, "BioFuelBlock", null, false, BlockStateUtils.NO_ROTATION, false, false, false);
 
         @Nonnull
         public BasicBlock blockType;

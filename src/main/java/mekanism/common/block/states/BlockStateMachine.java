@@ -142,10 +142,11 @@ public class BlockStateMachine extends ExtendedBlockState {
         SPS(MachineBlock.MACHINE_BLOCK_4, 13, "sps", 76, TileEntitySPS::new, true, false, false, Plane.HORIZONTAL, true, false, false),
         DIMENSIONAL_STABILIZER(MachineBlock.MACHINE_BLOCK_4, 14, "dimensional_stabilizer", 79, TileEntityDimensionalStabilizer::new, true, false, true, BlockStateUtils.NO_ROTATION, true, true, true),
 
-        //Pigment machines, always keep them last to not move the ordinals of the other machines
+        //Pigment machines and later additions, always keep them last to not move the ordinals of the other machines
         PIGMENT_EXTRACTOR(MachineBlock.MACHINE_BLOCK_3, 8, "PigmentExtractor", 100, TileEntityPigmentExtractor::new, true, false, true, Plane.HORIZONTAL, true, true, true),
         PIGMENT_MIXER(MachineBlock.MACHINE_BLOCK_3, 15, "PigmentMixer", 101, TileEntityPigmentMixer::new, true, true, true, Plane.HORIZONTAL, true, false, false),
-        PAINTING_MACHINE(MachineBlock.MACHINE_BLOCK_4, 15, "PaintingMachine", 102, TileEntityPaintingMachine::new, true, false, true, Plane.HORIZONTAL, true, true, true);
+        PAINTING_MACHINE(MachineBlock.MACHINE_BLOCK_4, 15, "PaintingMachine", 102, TileEntityPaintingMachine::new, true, false, true, Plane.HORIZONTAL, true, true, true),
+        PERSONAL_BARREL(MachineBlock.MACHINE_BLOCK_4, 5, "PersonalBarrel", 19, TileEntityPersonalBarrel::new, false, false, false, BlockStateUtils.ALL_FACINGS, true, true, true);
 
 
         private static final Map<MachineBlock, Int2ReferenceMap<MachineType>> VALID_METAS = new EnumMap<>(MachineBlock.class);
@@ -238,6 +239,18 @@ public class BlockStateMachine extends ExtendedBlockState {
         @Override
         public boolean isEnabled() {
             return MekanismConfig.current().general.machinesManager.isEnabled(this);
+        }
+
+        /**
+         * @return {@code true} for the blocks whose item keeps its own inventory and can be opened from the hand.
+         */
+        public boolean isPersonalStorage() {
+            return this == PERSONAL_CHEST || this == PERSONAL_BARREL;
+        }
+
+        public static boolean isPersonalStorage(ItemStack stack) {
+            MachineType type = get(stack);
+            return type != null && type.isPersonalStorage();
         }
 
         public boolean isValidMachine() {

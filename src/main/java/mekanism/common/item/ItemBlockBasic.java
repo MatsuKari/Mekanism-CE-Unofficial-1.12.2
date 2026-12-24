@@ -248,6 +248,9 @@ public class ItemBlockBasic extends ItemBlock implements ITierItem, IItemSustain
         if (this.metaBlock == MekanismBlocks.BasicBlock && itemStack.getMetadata() == 3) {
             return 16000; // ticks
         }
+        if (BasicBlockType.get(itemStack) == BasicBlockType.BIO_FUEL_BLOCK) {
+            return 1000;
+        }
         return super.getItemBurnTime(itemStack);
     }
 

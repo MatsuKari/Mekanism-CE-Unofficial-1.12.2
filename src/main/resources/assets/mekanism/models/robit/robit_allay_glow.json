@@ -1,0 +1,58 @@
+{
+  "credit": "Model by CyanideX, Modified by agnor99",
+  "textures": {
+    "robit": "mekanism:entity/robit/allay"
+  },
+  "elements": [
+    {
+      "name": "eyeLeft",
+      "from": [
+        8.5,
+        8,
+        9.51
+      ],
+      "to": [
+        9.5,
+        10,
+        10.51
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.5,
+            12,
+            7.5,
+            12.5
+          ],
+          "rotation": 270,
+          "texture": "#robit"
+        }
+      }
+    },
+    {
+      "name": "eyeRight",
+      "from": [
+        6.5,
+        8,
+        9.51
+      ],
+      "to": [
+        7.5,
+        10,
+        10.51
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.5,
+            12,
+            7.5,
+            12.5
+          ],
+          "rotation": 270,
+          "texture": "#robit"
+        }
+      }
+    }
+  ]
+}

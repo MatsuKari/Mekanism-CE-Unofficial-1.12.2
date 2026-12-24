@@ -802,3 +802,5 @@ gui.protection=Protection active
 gui.protection2=Secondary protection active
 gui.protection.off=Protection disabled
 mekanism.configgui.ctgy.multiblock.multiblock=Multiblock Machine Settings
+tile.MachineBlock4.PersonalBarrel.name=Personlig tønne
+robit_skin.mekanism.robit=Standard

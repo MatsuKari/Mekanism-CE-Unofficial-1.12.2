@@ -450,6 +450,7 @@ public class Mekanism {
         registerTileEntity(TileEntityOsmiumCompressor.class, "osmium_compressor");
         registerTileEntity(TileEntityPRC.class, "pressurized_reaction_chamber");
         registerTileEntity(TileEntityPersonalChest.class, "personal_chest");
+        registerTileEntity(TileEntityPersonalBarrel.class, "personal_barrel");
         registerTileEntity(TileEntityPrecisionSawmill.class, "precision_sawmill");
         registerTileEntity(TileEntityPressureDisperser.class, "pressure_disperser");
         registerTileEntity(TileEntityPressurizedTube.class, "pressurized_tube");
@@ -778,7 +779,8 @@ public class Mekanism {
 
         ModuleHelper.get().setSupported(MekanismItems.MEKASUIT_PANTS, MekanismModules.LOCOMOTIVE_BOOSTING_UNIT, MekanismModules.GYROSCOPIC_STABILIZATION_UNIT, MekanismModules.HYDROSTATIC_REPULSOR_UNIT, MekanismModules.MOTORIZED_SERVO_UNIT);
 
-        ModuleHelper.get().setSupported(MekanismItems.MEKASUIT_BOOTS, MekanismModules.HYDRAULIC_PROPULSION_UNIT, MekanismModules.MAGNETIC_ATTRACTION_UNIT, MekanismModules.FROST_WALKER_UNIT);
+        ModuleHelper.get().setSupported(MekanismItems.MEKASUIT_BOOTS, MekanismModules.HYDRAULIC_PROPULSION_UNIT, MekanismModules.MAGNETIC_ATTRACTION_UNIT, MekanismModules.FROST_WALKER_UNIT,
+                MekanismModules.SOUL_SURFER_UNIT);
 
         ModuleHelper.get().setSupported(MekanismItems.MEKA_FISHING_ROD, MekanismModules.FISHING_COLLECTING_UNIT, MekanismModules.FISHING_SPEED_UNIT, MekanismModules.FISHING_INTELLIGENT_UNIT, MekanismModules.FISHING_MULTIPLE_UNIT);
     }

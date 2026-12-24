@@ -177,7 +177,7 @@ public class CommonProxy implements IGuiProvider {
                 }
                 break;
             case 19:
-                if (MachineType.get(stack) == MachineType.PERSONAL_CHEST && stack.getCount() == 1
+                if (MachineType.isPersonalStorage(stack) && stack.getCount() == 1
                         && stack.getItem() instanceof ISecurityItem securityItem && securityItem.getOwnerUUID(stack) != null) {
                     //Ensure the item didn't change. From testing even if it did things still seemed to work properly but better safe than sorry
                     return new PersonalStorageItemContainer(player.inventory, hand, itemSlot, stack);

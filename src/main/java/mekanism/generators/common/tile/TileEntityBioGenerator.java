@@ -1,5 +1,6 @@
 package mekanism.generators.common.tile;
 
+import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
 import io.netty.buffer.ByteBuf;
 import mekanism.api.*;
 import mekanism.common.Mekanism;
@@ -131,7 +132,10 @@ public class TileEntityBioGenerator extends TileEntityGenerator implements ISust
     }
 
     public int getFuel(ItemStack itemstack) {
-        return itemstack.getItem() == MekanismItems.BioFuel ? 200 : 0;
+        if (itemstack.getItem() == MekanismItems.BioFuel) {
+            return 200;
+        }
+        return BasicBlockType.get(itemstack) == BasicBlockType.BIO_FUEL_BLOCK ? 1_800 : 0;
     }
 
     public static boolean isBioFuel(FluidStack stack) {

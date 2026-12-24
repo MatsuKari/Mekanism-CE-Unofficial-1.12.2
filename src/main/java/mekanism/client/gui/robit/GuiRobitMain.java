@@ -10,7 +10,9 @@ import mekanism.client.gui.element.button.MekanismButton;
 import mekanism.client.gui.element.button.MekanismImageButton;
 import mekanism.client.gui.element.tab.GuiSecurityTab;
 import mekanism.client.gui.element.window.GuiRobitRename;
+import mekanism.client.gui.element.window.GuiRobitSkinSelect;
 import mekanism.common.Mekanism;
+import mekanism.common.MekanismLang;
 import mekanism.common.entity.EntityRobit;
 import mekanism.common.inventory.container.robit.ContainerRobitMain;
 import mekanism.common.network.PacketRobit.RobitMessage;
@@ -31,6 +33,7 @@ public class GuiRobitMain extends GuiMekanism<ContainerRobitMain> {
 
     private final EntityRobit robit;
     private MekanismButton renameButton;
+    private MekanismButton skinButton;
 
     public GuiRobitMain(InventoryPlayer inventory, EntityRobit entity) {
         super(new ContainerRobitMain(inventory, entity));
@@ -52,6 +55,8 @@ public class GuiRobitMain extends GuiMekanism<ContainerRobitMain> {
                 }, getOnHover(() -> new TextComponentString(LangUtils.localize("gui.robit.teleport")))));
         renameButton = addButton(new MekanismImageButton(this, 6, 35, 18, getButtonLocation("rename"),
                 this::openRenameWindow, getOnHover(() -> new TextComponentString(LangUtils.localize("gui.robit.rename")))));
+        skinButton = addButton(new MekanismImageButton(this, 6, 54, 18, getButtonLocation("skin"),
+                this::openSkinWindow, getOnHover(MekanismLang.ROBIT_SKIN_SELECT)));
         addButton(new MekanismImageButton(this, 152, 35, 18, getButtonLocation("drop"),
                 () -> Mekanism.packetHandler.sendToServer(new RobitMessage(RobitPacketType.DROP_PICKUP, robit.getEntityId())),
                 getOnHover(() -> new TextComponentString(LangUtils.localize("gui.robit.togglePickup")))));
@@ -65,6 +70,13 @@ public class GuiRobitMain extends GuiMekanism<ContainerRobitMain> {
         renameButton.active = false;
         GuiRobitRename window = new GuiRobitRename(this, 27, 16, robit);
         window.setTabListeners(ignored -> renameButton.active = true, ignored -> renameButton.active = false);
+        addWindow(window);
+    }
+
+    private void openSkinWindow() {
+        skinButton.active = false;
+        GuiRobitSkinSelect window = new GuiRobitSkinSelect(this, 4, -12, robit);
+        window.setTabListeners(ignored -> skinButton.active = true, ignored -> skinButton.active = false);
         addWindow(window);
     }
 

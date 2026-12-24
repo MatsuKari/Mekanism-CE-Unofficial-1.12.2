@@ -1,6 +1,7 @@
 package mekanism.client.gui;
 
 import mekanism.common.inventory.container.ContainerPersonalChest;
+import mekanism.common.tile.TileEntityPersonalBarrel;
 import mekanism.common.tile.TileEntityPersonalChest;
 import mekanism.common.util.LangUtils;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -20,7 +21,8 @@ public class GuiPersonalStorageTile extends GuiMekanismTile<TileEntityPersonalCh
 
     @Override
     protected void drawForegroundText(int mouseX, int mouseY) {
-        drawTitleText(new TextComponentString(LangUtils.localize("tile.MachineBlock.PersonalChest.name")), 6);
+        drawTitleText(new TextComponentString(LangUtils.localize(tileEntity instanceof TileEntityPersonalBarrel ?
+                "tile.MachineBlock4.PersonalBarrel.name" : "tile.MachineBlock.PersonalChest.name")), 6);
         renderInventoryText();
         super.drawForegroundText(mouseX, mouseY);
     }
