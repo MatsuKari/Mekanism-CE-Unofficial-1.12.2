@@ -2,6 +2,7 @@ package mekanism.generators.common.content.turbine;
 
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import mekanism.api.Coord4D;
+import mekanism.common.MekanismLang;
 import mekanism.common.content.tank.TankUpdateProtocol;
 import mekanism.common.multiblock.MultiblockCache;
 import mekanism.common.multiblock.MultiblockManager;
@@ -45,11 +46,11 @@ public class TurbineUpdateProtocol extends UpdateProtocol<SynchronizedTurbineDat
     @Override
     protected boolean canForm(SynchronizedTurbineData structure) {
         if (structure.volLength % 2 != 1 || structure.volWidth % 2 != 1) {
-            return false;
+            return fail(MekanismLang.TURBINE_INVALID_EVEN_LENGTH);
         }
         int innerRadius = (Math.min(structure.volLength, structure.volWidth) - 3) / 2;
         if (innerRadius < Math.ceil((structure.volHeight - 2) / 4)) {
-            return false;
+            return fail(MekanismLang.TURBINE_INVALID_TOO_NARROW);
         }
         int centerX = structure.minLocation.x + (structure.volLength - 1) / 2;
         int centerZ = structure.minLocation.z + (structure.volWidth - 1) / 2;
@@ -66,13 +67,13 @@ public class TurbineUpdateProtocol extends UpdateProtocol<SynchronizedTurbineDat
             TileEntity tile = coord.getTileEntity(pointer.getWorld());
             if (tile instanceof TileEntityRotationalComplex) {
                 if (complex != null || coord.x != centerX || coord.z != centerZ) {
-                    return false;
+                    return fail(MekanismLang.TURBINE_INVALID_BAD_COMPLEX, coord);
                 }
                 structure.internalLocations.add(coord);
                 complex = coord;
             } else if (tile instanceof TileEntityTurbineRotor) {
                 if (coord.x != centerX || coord.z != centerZ) {
-                    return false;
+                    return fail(MekanismLang.TURBINE_INVALID_BAD_ROTOR, coord);
                 }
                 turbines.add(coord);
             } else if (tile instanceof TileEntityPressureDisperser) {
@@ -86,7 +87,7 @@ public class TurbineUpdateProtocol extends UpdateProtocol<SynchronizedTurbineDat
 
         //Terminate if complex doesn't exist
         if (complex == null) {
-            return false;
+            return fail(MekanismLang.TURBINE_INVALID_MISSING_COMPLEX);
         }
 
         //Make sure a flat, horizontal plane of dispersers exists within the multiblock around the complex
@@ -95,7 +96,7 @@ public class TurbineUpdateProtocol extends UpdateProtocol<SynchronizedTurbineDat
                 if (x != centerX || z != centerZ) {
                     TileEntity tile = pointer.getWorld().getTileEntity(new BlockPos(x, complex.y, z));
                     if (!(tile instanceof TileEntityPressureDisperser)) {
-                        return false;
+                        return fail(MekanismLang.TURBINE_INVALID_MISSING_DISPERSER, new Coord4D(x, complex.y, z, complex.dimensionId));
                     }
                     dispersers.remove(new Coord4D(x, complex.y, z, pointer.getWorld().provider.getDimension()));
                 }
@@ -104,13 +105,13 @@ public class TurbineUpdateProtocol extends UpdateProtocol<SynchronizedTurbineDat
 
         //If any dispersers were not processed, they're in the wrong place
         if (!dispersers.isEmpty()) {
-            return false;
+            return fail(MekanismLang.TURBINE_INVALID_MALFORMED_DISPERSERS);
         }
 
         //Make sure all condensers are in proper locations
         for (Coord4D coord : condensers) {
             if (coord.y <= complex.y) {
-                return false;
+                return fail(MekanismLang.TURBINE_INVALID_CONDENSER_BELOW_COMPLEX, coord);
             }
         }
 
@@ -128,13 +129,13 @@ public class TurbineUpdateProtocol extends UpdateProtocol<SynchronizedTurbineDat
                 turbines.remove(new Coord4D(centerX, y, centerZ, pointer.getWorld().provider.getDimension()));
             } else {
                 // Not a contiguous set of rotors
-                return false;
+                return fail(MekanismLang.TURBINE_INVALID_ROTORS_NOT_CONTIGUOUS);
             }
         }
 
         // If there are any rotors left over, they are in the wrong place in the structure
         if (!turbines.isEmpty()) {
-            return false;
+            return fail(MekanismLang.TURBINE_INVALID_BAD_ROTORS);
         }
 
         // Update the structure with number of blades found on rotors
@@ -151,13 +152,13 @@ public class TurbineUpdateProtocol extends UpdateProtocol<SynchronizedTurbineDat
         }
 
         if (coils.size() > structure.coils) {
-            return false;
+            return fail(MekanismLang.TURBINE_INVALID_MALFORMED_COILS);
         }
 
         for (Coord4D coord : structure.locations) {
             if (coord.getTileEntity(pointer.getWorld()) instanceof TileEntityTurbineVent) {
                 if (coord.y < complex.y) {
-                    return false;
+                    return fail(MekanismLang.TURBINE_INVALID_VENT_BELOW_COMPLEX, coord);
                 }
                 structure.vents++;
             }

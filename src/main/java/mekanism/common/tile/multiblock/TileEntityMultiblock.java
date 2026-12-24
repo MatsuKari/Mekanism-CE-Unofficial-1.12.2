@@ -9,6 +9,7 @@ import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
 import mekanism.common.capabilities.holder.slot.IInventorySlotHolder;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.multiblock.*;
+import mekanism.common.multiblock.IStructurePart;
 import mekanism.common.tile.prefab.TileEntityContainerBlock;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.block.state.IBlockState;
@@ -22,6 +23,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -30,7 +32,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extends TileEntityContainerBlock implements IMultiblock<T> {
+public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extends TileEntityContainerBlock implements IMultiblock<T>, IStructurePart {
 
     /**
      * The multiblock data for this structure.
@@ -395,6 +397,23 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
                 structure.didTick = true;
             }
         }
+    }
+
+    @Override
+    public boolean isPartOfFormedStructure() {
+        return structure != null;
+    }
+
+    @Override
+    public boolean canDescribeStructure() {
+        return true;
+    }
+
+    @Nullable
+    @Override
+    public ITextComponent describeStructureProblem() {
+        doUpdate();
+        return structure == null ? getProtocol().describeProblem() : null;
     }
 
     /**

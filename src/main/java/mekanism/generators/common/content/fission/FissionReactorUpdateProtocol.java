@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import mekanism.api.Coord4D;
 import mekanism.api.heat.HeatAPI;
+import mekanism.common.MekanismLang;
 import mekanism.common.multiblock.MultiblockCache;
 import mekanism.common.multiblock.MultiblockManager;
 import mekanism.common.multiblock.UpdateProtocol;
@@ -75,7 +76,7 @@ public class FissionReactorUpdateProtocol extends UpdateProtocol<SynchronizedFis
                 fuelCoords.add(coord);
             } else if (tile instanceof TileEntityControlRodAssembly) {
                 if (assembly.controlRodY != null) {
-                    return false;
+                    return fail(MekanismLang.FISSION_INVALID_EXTRA_CONTROL_ROD, coord);
                 }
                 assembly.controlRodY = coord.y;
                 structure.internalLocations.add(coord);
@@ -83,7 +84,7 @@ public class FissionReactorUpdateProtocol extends UpdateProtocol<SynchronizedFis
         }
 
         if (assemblies.isEmpty()) {
-            return false;
+            return fail(MekanismLang.FISSION_INVALID_MISSING_FUEL_ASSEMBLY);
         }
 
         structure.assemblies.clear();
@@ -91,21 +92,24 @@ public class FissionReactorUpdateProtocol extends UpdateProtocol<SynchronizedFis
         for (Map.Entry<AssemblyPos, FuelAssembly> entry : assemblies.entrySet()) {
             AssemblyPos pos = entry.getKey();
             FuelAssembly assembly = entry.getValue();
-            if (assembly.controlRodY == null || assembly.fuelYLevels.isEmpty()) {
-                return false;
+            if (assembly.fuelYLevels.isEmpty()) {
+                return fail(MekanismLang.FISSION_INVALID_BAD_FUEL_ASSEMBLY, new Coord4D(pos.x, assembly.controlRodY, pos.z, dimension));
             }
 
             assembly.fuelYLevels.sort(Comparator.naturalOrder());
+            if (assembly.controlRodY == null) {
+                return fail(MekanismLang.FISSION_INVALID_MISSING_CONTROL_ROD, new Coord4D(pos.x, assembly.fuelYLevels.get(assembly.fuelYLevels.size() - 1), pos.z, dimension));
+            }
             int previousY = -1;
             for (int fuelY : assembly.fuelYLevels) {
                 if (previousY != -1 && fuelY != previousY + 1) {
-                    return false;
+                    return fail(MekanismLang.FISSION_INVALID_MALFORMED_FUEL_ASSEMBLY, new Coord4D(pos.x, fuelY, pos.z, dimension));
                 }
                 previousY = fuelY;
             }
 
             if (assembly.controlRodY != previousY + 1) {
-                return false;
+                return fail(MekanismLang.FISSION_INVALID_BAD_CONTROL_ROD, new Coord4D(pos.x, assembly.controlRodY, pos.z, dimension));
             }
 
             Coord4D start = new Coord4D(pos.x, assembly.fuelYLevels.get(0), pos.z, dimension);

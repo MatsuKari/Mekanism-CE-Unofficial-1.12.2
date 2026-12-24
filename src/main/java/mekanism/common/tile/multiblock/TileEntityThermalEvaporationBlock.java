@@ -7,7 +7,10 @@ import mekanism.api.heat.IHeatCapacitor;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.capabilities.holder.heat.IHeatCapacitorHolder;
 import mekanism.common.capabilities.holder.heat.ProxiedHeatCapacitorHolder;
+import mekanism.common.config.MekanismConfig;
 import mekanism.common.integration.computer.IComputerIntegration;
+import mekanism.common.multiblock.IStructurePart;
+import mekanism.common.tile.TileEntityStructuralGlass;
 import mekanism.common.tile.prefab.TileEntityContainerBlock;
 import mekanism.common.util.InventoryUtils;
 import mekanism.common.util.MekanismUtils;
@@ -24,7 +27,7 @@ import java.util.Deque;
 import java.util.LinkedList;
 import java.util.Set;
 
-public class TileEntityThermalEvaporationBlock extends TileEntityContainerBlock implements IComputerIntegration {
+public class TileEntityThermalEvaporationBlock extends TileEntityContainerBlock implements IComputerIntegration, IStructurePart {
 
     private static final String[] methods = new String[]{"getTemperature", "getHeight", "isFormed", "getInput", "getOutput"};
     public Coord4D master;
@@ -134,6 +137,22 @@ public class TileEntityThermalEvaporationBlock extends TileEntityContainerBlock 
                 found.refresh();
             }
         }
+    }
+
+    @Override
+    public boolean isPartOfFormedStructure() {
+        TileEntityThermalEvaporationController controller = getController();
+        return controller != null && controller.structured;
+    }
+
+    @Override
+    public boolean needsController() {
+        return true;
+    }
+
+    @Override
+    public boolean connectsTo(TileEntity neighbor) {
+        return neighbor instanceof TileEntityThermalEvaporationBlock || neighbor instanceof TileEntityStructuralGlass && MekanismConfig.current().mekce.EnableGlassInThermal.val();
     }
 
     public TileEntityThermalEvaporationController getController() {

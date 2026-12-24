@@ -19,6 +19,7 @@ import mekanism.common.item.ItemConfigurator.ConfiguratorMode;
 import mekanism.common.item.interfaces.IItemHUDProvider;
 import mekanism.common.lib.radial.IRadialEnumModeItem;
 import mekanism.common.lib.radial.data.RadialDataHelper;
+import mekanism.common.multiblock.StructureDiagnosis;
 import mekanism.common.tier.BinTier;
 import mekanism.common.tier.FluidTankTier;
 import mekanism.common.tier.GasTankTier;
@@ -116,6 +117,13 @@ public class ItemConfigurator extends ItemEnergized implements IMekWrench, ITool
             Block block = world.getBlockState(pos).getBlock();
             TileEntity tile = world.getTileEntity(pos);
 
+            if (!player.isSneaking() && getMode(stack) != ConfiguratorMode.ROTATE) {
+                ITextComponent problem = StructureDiagnosis.describe(world, pos);
+                if (problem != null) {
+                    player.sendMessage(problem);
+                    return EnumActionResult.SUCCESS;
+                }
+            }
             if (getMode(stack).isConfigurating()) { //Configurate
                 TransmissionType transmissionType = Objects.requireNonNull(getMode(stack).getTransmission(), "Configurating state requires transmission type");
                 if (tile instanceof ISideConfiguration configuration && configuration.getConfig().supports(transmissionType)) {

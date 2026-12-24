@@ -1,18 +1,17 @@
 package mekanism.common.content.sps;
 
 import mekanism.api.Coord4D;
-import mekanism.api.EnumColor;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
 import mekanism.common.multiblock.IStructuralMultiblock;
 import mekanism.common.multiblock.MultiblockCache;
 import mekanism.common.multiblock.MultiblockManager;
+import mekanism.common.multiblock.StructureDiagnosis;
 import mekanism.common.multiblock.UpdateProtocol;
 import mekanism.common.tile.TileEntitySuperchargedCoil;
 import mekanism.common.tile.multiblock.TileEntityMultiblock;
 import mekanism.common.tile.multiblock.TileEntitySPSCasing;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -202,6 +201,7 @@ public class SPSUpdateProtocol extends UpdateProtocol<SynchronizedSPSData> {
      * @return null if there is no shell worth explaining or if nothing is wrong with it
      */
     @Nullable
+    @Override
     public ITextComponent describeProblem() {
         BlockPos pointerPos = pointer.getPos();
         BlockPos best = null;
@@ -229,7 +229,7 @@ public class SPSUpdateProtocol extends UpdateProtocol<SynchronizedSPSData> {
         BlockPos max = best.add(STRUCTURE_SIZE - 1, STRUCTURE_SIZE - 1, STRUCTURE_SIZE - 1);
         for (BlockPos pos : BlockPos.getAllInBox(best, max)) {
             if (isShellRequirement(pos, best, max) && !isAllowedInShell(pos, best, max)) {
-                return MekanismLang.MULTIBLOCK_INVALID_FRAME.translateColored(EnumColor.GREY, getPosText(pos));
+                return StructureDiagnosis.invalidShell(pointer.getWorld(), pos);
             }
         }
         for (BlockPos pos : BlockPos.getAllInBox(best.add(1, 1, 1), max.add(-1, -1, -1))) {
@@ -240,19 +240,13 @@ public class SPSUpdateProtocol extends UpdateProtocol<SynchronizedSPSData> {
                     connected |= BasicBlockType.get(pointer.getWorld().getBlockState(pos.offset(side))) == BasicBlockType.SPS_PORT;
                 }
                 if (!connected) {
-                    return MekanismLang.SPS_INVALID_DISCONNECTED_COIL.translateColored(EnumColor.GREY);
+                    return StructureDiagnosis.problem(MekanismLang.SPS_INVALID_DISCONNECTED_COIL);
                 }
             } else if (!pointer.getWorld().isAirBlock(pos)) {
-                IBlockState state = pointer.getWorld().getBlockState(pos);
-                return MekanismLang.MULTIBLOCK_INVALID_INNER.translateColored(EnumColor.GREY, getPosText(pos),
-                        new ItemStack(state.getBlock(), 1, state.getBlock().damageDropped(state)).getTextComponent());
+                return StructureDiagnosis.invalidInner(pointer.getWorld(), pos);
             }
         }
         return null;
-    }
-
-    private static String getPosText(BlockPos pos) {
-        return "(" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + ")";
     }
 
     private static boolean isShellRequirement(BlockPos pos, BlockPos min, BlockPos max) {

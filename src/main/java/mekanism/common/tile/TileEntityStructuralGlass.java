@@ -4,8 +4,11 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import mekanism.api.Coord4D;
 import mekanism.common.multiblock.IMultiblock;
 import mekanism.common.multiblock.IStructuralMultiblock;
+import mekanism.common.multiblock.IStructurePart;
 import mekanism.common.multiblock.MultiblockInteraction;
 import mekanism.common.multiblock.SynchronizedData;
+import mekanism.common.tile.multiblock.TileEntityMultiblock;
+import mekanism.common.tile.multiblock.TileEntityThermalEvaporationBlock;
 import mekanism.common.tile.multiblock.TileEntityThermalEvaporationController;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -15,7 +18,7 @@ import net.minecraft.util.EnumHand;
 
 import java.util.Set;
 
-public class TileEntityStructuralGlass extends TileEntity implements IStructuralMultiblock {
+public class TileEntityStructuralGlass extends TileEntity implements IStructuralMultiblock, IStructurePart {
 
     public Coord4D master;
     private SynchronizedData<?> owner;
@@ -54,6 +57,19 @@ public class TileEntityStructuralGlass extends TileEntity implements IStructural
                 multiblock.doUpdate();
             }
         }
+    }
+
+    @Override
+    public boolean isPartOfFormedStructure() {
+        if (owner != null) {
+            return owner.isFormed();
+        }
+        return master != null && master.getTileEntity(world) instanceof IStructurePart part && part.isPartOfFormedStructure();
+    }
+
+    @Override
+    public boolean connectsTo(TileEntity neighbor) {
+        return neighbor instanceof IStructuralMultiblock || neighbor instanceof TileEntityMultiblock || neighbor instanceof TileEntityThermalEvaporationBlock;
     }
 
     @Override

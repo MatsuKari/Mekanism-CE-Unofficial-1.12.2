@@ -1,9 +1,11 @@
 package mekanism.common.multiblock;
 
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import mekanism.api.Coord4D;
 import mekanism.api.gas.GasStack;
+import mekanism.common.MekanismLang;
 import mekanism.common.multiblock.persistence.ManagedCacheStore;
 import mekanism.common.multiblock.persistence.MultiblockPersistenceSession;
 import mekanism.common.tile.multiblock.TileEntityMultiblock;
@@ -13,6 +15,9 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraftforge.fluids.FluidStack;
 
 import javax.annotation.Nullable;
@@ -22,6 +27,9 @@ import java.util.*;
 public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
 
     private static final int MAX_ITERATED_NODES = 2048;
+    private static final int MAX_DESCRIBED_NODES = 4096;
+    private static final int MIN_SIZE = 3;
+    private static final int MAX_SIZE = 18;
 
     /**
      * The multiblock nodes that have already been iterated over.
@@ -36,6 +44,10 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
      * Whether a valid shape was found that the pointer is not a part of, in which case the result depends on the pointer.
      */
     private boolean touchesOtherStructure;
+
+    private boolean describing;
+    @Nullable
+    private ITextComponent problem;
 
     /**
      * The structures found, all connected by some nodes to the pointer.
@@ -171,6 +183,176 @@ public abstract class UpdateProtocol<T extends SynchronizedData<T>> {
 
     protected boolean canForm(T structure) {
         return true;
+    }
+
+    /**
+     * Rejects a structure in {@link #canForm} and remembers the reason if somebody asked for it.
+     */
+    protected final boolean fail(MekanismLang reason) {
+        if (describing) {
+            problem = StructureDiagnosis.problem(reason);
+        }
+        return false;
+    }
+
+    protected final boolean fail(MekanismLang reason, Coord4D coord) {
+        if (describing) {
+            problem = StructureDiagnosis.problemAt(reason, coord.getPos());
+        }
+        return false;
+    }
+
+    /**
+     * Explains the first thing that is wrong with the structure around the pointer, without changing anything.
+     *
+     * @return null if nothing is wrong with it or if the reason is not known
+     */
+    @Nullable
+    public ITextComponent describeProblem() {
+        Set<BlockPos> nodes = findConnectedNodes();
+        StructureBoundingBox box = findShell(nodes);
+        int length = box.getXSize(), height = box.getYSize(), width = box.getZSize();
+        if (length > MAX_SIZE || height > MAX_SIZE || width > MAX_SIZE) {
+            return StructureDiagnosis.invalidSize(MekanismLang.MULTIBLOCK_TOO_LARGE, getSizeText(length, height, width), getSizeText(MAX_SIZE, MAX_SIZE, MAX_SIZE));
+        } else if (length < MIN_SIZE || height < MIN_SIZE || width < MIN_SIZE) {
+            return StructureDiagnosis.invalidSize(MekanismLang.MULTIBLOCK_TOO_SMALL, getSizeText(length, height, width), getSizeText(MIN_SIZE, MIN_SIZE, MIN_SIZE));
+        }
+        World world = pointer.getWorld();
+        int dimension = world.provider.getDimension();
+        Set<Coord4D> locations = new ObjectOpenHashSet<>();
+        innerNodes.clear();
+        BlockPos illegalInner = null;
+        for (int y = box.minY; y <= box.maxY; y++) {
+            for (int x = box.minX; x <= box.maxX; x++) {
+                for (int z = box.minZ; z <= box.maxZ; z++) {
+                    if (x == box.minX || x == box.maxX || y == box.minY || y == box.maxY || z == box.minZ || z == box.maxZ) {
+                        if (!isViableNodeCached(x, y, z) ||
+                                isFrame(x, y, z, box.minX, box.maxX, box.minY, box.maxY, box.minZ, box.maxZ) && !isValidFrame(x, y, z)) {
+                            return StructureDiagnosis.invalidShell(world, new BlockPos(x, y, z));
+                        }
+                        locations.add(new Coord4D(x, y, z, dimension));
+                    } else if (!isValidInnerNode(x, y, z)) {
+                        if (illegalInner == null) {
+                            illegalInner = new BlockPos(x, y, z);
+                        }
+                    } else if (!isAir(x, y, z)) {
+                        innerNodes.add(new Coord4D(x, y, z, dimension));
+                    }
+                }
+            }
+        }
+        if (illegalInner != null) {
+            return StructureDiagnosis.invalidInner(world, illegalInner);
+        }
+        T structure = getNewStructure();
+        structure.locations = locations;
+        structure.volLength = length;
+        structure.volHeight = height;
+        structure.volWidth = width;
+        structure.volume = length * height * width;
+        structure.renderLocation = new Coord4D(box.minX, box.minY + 1, box.minZ, dimension);
+        structure.minLocation = new Coord4D(box.minX, box.minY, box.minZ, dimension);
+        structure.maxLocation = new Coord4D(box.maxX, box.maxY, box.maxZ, dimension);
+        onStructureCreated(structure, box.minX, box.minY, box.minZ, 0, length - 1, 0, height - 1, 0, width - 1);
+        problem = null;
+        describing = true;
+        boolean canForm;
+        try {
+            canForm = canForm(structure);
+        } finally {
+            describing = false;
+        }
+        if (!canForm) {
+            return problem;
+        }
+        //Additional blocks that touch the structure prevent it from forming
+        for (BlockPos node : nodes) {
+            if (!box.isVecInside(node)) {
+                return StructureDiagnosis.problemAt(MekanismLang.MULTIBLOCK_EXTRA_BLOCK, node);
+            }
+        }
+        return null;
+    }
+
+    private static String getSizeText(int length, int height, int width) {
+        return length + "x" + height + "x" + width;
+    }
+
+    private Set<BlockPos> findConnectedNodes() {
+        viableNodes.clear();
+        Set<BlockPos> nodes = new ObjectLinkedOpenHashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        nodes.add(pointer.getPos());
+        queue.add(pointer.getPos());
+        while (!queue.isEmpty() && nodes.size() < MAX_DESCRIBED_NODES) {
+            BlockPos node = queue.poll();
+            for (EnumFacing side : EnumFacing.VALUES) {
+                BlockPos next = node.offset(side);
+                if (isViableNodeCached(next.getX(), next.getY(), next.getZ()) && nodes.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+        return nodes;
+    }
+
+    /**
+     * Finds the box the connected blocks were most likely meant to be. Outer layers with only a few blocks do not count, as
+     * they are blocks that stick out and not a wall that is still missing something.
+     */
+    private StructureBoundingBox findShell(Set<BlockPos> nodes) {
+        StructureBoundingBox box = new StructureBoundingBox(pointer.getPos(), pointer.getPos());
+        for (BlockPos node : nodes) {
+            box.expandTo(new StructureBoundingBox(node, node));
+        }
+        while (true) {
+            int[] blocks = new int[EnumFacing.VALUES.length];
+            for (BlockPos node : nodes) {
+                if (box.isVecInside(node)) {
+                    if (node.getX() == box.minX) blocks[EnumFacing.WEST.ordinal()]++;
+                    if (node.getX() == box.maxX) blocks[EnumFacing.EAST.ordinal()]++;
+                    if (node.getY() == box.minY) blocks[EnumFacing.DOWN.ordinal()]++;
+                    if (node.getY() == box.maxY) blocks[EnumFacing.UP.ordinal()]++;
+                    if (node.getZ() == box.minZ) blocks[EnumFacing.NORTH.ordinal()]++;
+                    if (node.getZ() == box.maxZ) blocks[EnumFacing.SOUTH.ordinal()]++;
+                }
+            }
+            EnumFacing emptiest = null;
+            double lowestShare = 0.5;
+            for (EnumFacing side : EnumFacing.VALUES) {
+                int size, edge;
+                switch (side.getAxis()) {
+                    case X -> {
+                        size = box.getXSize();
+                        edge = 2 * (box.getYSize() + box.getZSize()) - 4;
+                    }
+                    case Y -> {
+                        size = box.getYSize();
+                        edge = 2 * (box.getXSize() + box.getZSize()) - 4;
+                    }
+                    default -> {
+                        size = box.getZSize();
+                        edge = 2 * (box.getXSize() + box.getYSize()) - 4;
+                    }
+                }
+                double share = blocks[side.ordinal()] / (double) Math.max(1, edge);
+                if (size > MIN_SIZE && share < lowestShare) {
+                    lowestShare = share;
+                    emptiest = side;
+                }
+            }
+            if (emptiest == null) {
+                return box;
+            }
+            switch (emptiest) {
+                case WEST -> box.minX++;
+                case EAST -> box.maxX--;
+                case DOWN -> box.minY++;
+                case UP -> box.maxY--;
+                case NORTH -> box.minZ++;
+                case SOUTH -> box.maxZ--;
+            }
+        }
     }
 
     public EnumFacing getSide(Coord4D obj, int xmin, int xmax, int ymin, int ymax, int zmin, int zmax) {

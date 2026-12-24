@@ -51,6 +51,15 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Backported from Mekanism 10 and later (10.0.5.2224)
+
+- Using a configurator on a block of an unfinished multiblock tells what is wrong with it and where: dynamic tank, boiler,
+  induction matrix, thermal evaporation plant, turbine, fission reactor, fusion reactor and SPS. It works on casings, ports,
+  valves, controllers and glass, in every mode except rotate, and while not sneaking.
+  - The texts are the ones of Mekanism 10, in its translations. Missing blocks, extra blocks that touch the structure and
+    a wrong size have their own texts, as Mekanism 10 says nothing about them or calls them an invalid block.
+  - The checks that decide whether a structure forms did not change.
+
 ## Backported from Mekanism 10 and later (10.0.5.2223)
 
 - Block of fluorite and block of bio fuel. The bio fuel block counts as nine bio fuel in the metallurgic infuser and the

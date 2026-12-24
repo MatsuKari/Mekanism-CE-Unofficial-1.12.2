@@ -10,11 +10,13 @@ import mekanism.api.inventory.IInventorySlot;
 import mekanism.common.LaserManager;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismFluids;
+import mekanism.common.MekanismLang;
 import mekanism.common.capabilities.gas.BasicGasTank;
 import mekanism.common.capabilities.heat.VariableHeatCapacitor;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.boiler.SynchronizedBoilerData;
 import mekanism.common.inventory.slot.gas.GasInventorySlot;
+import mekanism.common.multiblock.StructureDiagnosis;
 import mekanism.common.network.PacketTileEntity.TileEntityMessage;
 import mekanism.common.recipe.RecipeHandler;
 import mekanism.common.recipe.inputs.FluidInput;
@@ -33,12 +35,15 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 public class FusionReactor {
 
@@ -445,14 +450,56 @@ public class FusionReactor {
         }
     }
 
-    public boolean createFrame(Coord4D centre) {
-        int[][] positions = new int[][]{
-                {+2, +2, +0}, {+2, +1, +1}, {+2, +0, +2}, {+2, -1, +1}, {+2, -2, +0}, {+2, -1, -1}, {+2, +0, -2}, {+2, +1, -1}, {+1, +2, +1}, {+1, +1, +2}, {+1, -1, +2},
-                {+1, -2, +1}, {+1, -2, -1}, {+1, -1, -2}, {+1, +1, -2}, {+1, +2, -1}, {+0, +2, +2}, {+0, -2, +2}, {+0, -2, -2}, {+0, +2, -2}, {-1, +2, +1}, {-1, +1, +2},
-                {-1, -1, +2}, {-1, -2, +1}, {-1, -2, -1}, {-1, -1, -2}, {-1, +1, -2}, {-1, +2, -1}, {-2, +2, +0}, {-2, +1, +1}, {-2, +0, +2}, {-2, -1, +1}, {-2, -2, +0},
-                {-2, -1, -1}, {-2, +0, -2}, {-2, +1, -1},};
+    private static final int[][] FRAME_POSITIONS = new int[][]{
+            {+2, +2, +0}, {+2, +1, +1}, {+2, +0, +2}, {+2, -1, +1}, {+2, -2, +0}, {+2, -1, -1}, {+2, +0, -2}, {+2, +1, -1}, {+1, +2, +1}, {+1, +1, +2}, {+1, -1, +2},
+            {+1, -2, +1}, {+1, -2, -1}, {+1, -1, -2}, {+1, +1, -2}, {+1, +2, -1}, {+0, +2, +2}, {+0, -2, +2}, {+0, -2, -2}, {+0, +2, -2}, {-1, +2, +1}, {-1, +1, +2},
+            {-1, -1, +2}, {-1, -2, +1}, {-1, -2, -1}, {-1, -1, -2}, {-1, +1, -2}, {-1, +2, -1}, {-2, +2, +0}, {-2, +1, +1}, {-2, +0, +2}, {-2, -1, +1}, {-2, -2, +0},
+            {-2, -1, -1}, {-2, +0, -2}, {-2, +1, -1},};
+    private static final int[][] SIDE_POSITIONS = new int[][]{
+            {+2, +0, +0}, {+2, +1, +0}, {+2, +0, +1}, {+2, -1, +0}, {+2, +0, -1}, //EAST
+            {-2, +0, +0}, {-2, +1, +0}, {-2, +0, +1}, {-2, -1, +0}, {-2, +0, -1}, //WEST
+            {+0, +2, +0}, {+1, +2, +0}, {+0, +2, +1}, {-1, +2, +0}, {+0, +2, -1}, //TOP
+            {+0, -2, +0}, {+1, -2, +0}, {+0, -2, +1}, {-1, -2, +0}, {+0, -2, -1}, //BOTTOM
+            {+0, +0, +2}, {+1, +0, +2}, {+0, +1, +2}, {-1, +0, +2}, {+0, -1, +2}, //SOUTH
+            {+0, +0, -2}, {+1, +0, -2}, {+0, +1, -2}, {-1, +0, -2}, {+0, -1, -2}, //NORTH
+    };
 
-        for (int[] coords : positions) {
+    /**
+     * Mirrors the checks of {@link #formMultiblock(boolean)} and explains the first one that fails.
+     */
+    @Nullable
+    public ITextComponent describeProblem() {
+        World world = controller.getWorld();
+        BlockPos centre = controller.getPos().down(2);
+        for (int[] coords : FRAME_POSITIONS) {
+            BlockPos pos = centre.add(coords[0], coords[1], coords[2]);
+            TileEntity tile = world.getTileEntity(pos);
+            if (tile instanceof TileEntityReactorController) {
+                return StructureDiagnosis.problemAt(MekanismLang.MULTIBLOCK_INVALID_CONTROLLER_CONFLICT, pos);
+            } else if (!(tile instanceof TileEntityReactorBlock block) || !block.isFrame() || !canClaimReactorBlock(block)) {
+                return StructureDiagnosis.invalidShell(world, pos);
+            }
+        }
+        for (int[] coords : SIDE_POSITIONS) {
+            BlockPos pos = centre.add(coords[0], coords[1], coords[2]);
+            TileEntity tile = world.getTileEntity(pos);
+            if (tile instanceof TileEntityReactorController && tile != controller) {
+                return StructureDiagnosis.problemAt(MekanismLang.MULTIBLOCK_INVALID_CONTROLLER_CONFLICT, pos);
+            } else if (!(tile instanceof TileEntityReactorBlock block) || !canClaimReactorBlock(block) ||
+                    LaserManager.isReceptor(tile, null) && !(coords[1] == 0 && (coords[0] == 0 || coords[2] == 0))) {
+                return StructureDiagnosis.invalidShell(world, pos);
+            }
+        }
+        for (BlockPos pos : BlockPos.getAllInBox(centre.add(-1, -1, -1), centre.add(1, 1, 1))) {
+            if (!world.isAirBlock(pos)) {
+                return StructureDiagnosis.invalidInner(world, pos);
+            }
+        }
+        return null;
+    }
+
+    public boolean createFrame(Coord4D centre) {
+        for (int[] coords : FRAME_POSITIONS) {
             TileEntity tile = centre.clone().translate(coords[0], coords[1], coords[2]).getTileEntity(controller.getWorld());
             if (tile instanceof TileEntityReactorBlock block && block.isFrame() && canClaimReactorBlock(block)) {
                 reactorBlocks.add(block);
@@ -465,16 +512,7 @@ public class FusionReactor {
     }
 
     public boolean addSides(Coord4D centre) {
-        int[][] positions = new int[][]{
-                {+2, +0, +0}, {+2, +1, +0}, {+2, +0, +1}, {+2, -1, +0}, {+2, +0, -1}, //EAST
-                {-2, +0, +0}, {-2, +1, +0}, {-2, +0, +1}, {-2, -1, +0}, {-2, +0, -1}, //WEST
-                {+0, +2, +0}, {+1, +2, +0}, {+0, +2, +1}, {-1, +2, +0}, {+0, +2, -1}, //TOP
-                {+0, -2, +0}, {+1, -2, +0}, {+0, -2, +1}, {-1, -2, +0}, {+0, -2, -1}, //BOTTOM
-                {+0, +0, +2}, {+1, +0, +2}, {+0, +1, +2}, {-1, +0, +2}, {+0, -1, +2}, //SOUTH
-                {+0, +0, -2}, {+1, +0, -2}, {+0, +1, -2}, {-1, +0, -2}, {+0, -1, -2}, //NORTH
-        };
-
-        for (int[] coords : positions) {
+        for (int[] coords : SIDE_POSITIONS) {
             TileEntity tile = centre.clone().translate(coords[0], coords[1], coords[2]).getTileEntity(controller.getWorld());
 
             if (LaserManager.isReceptor(tile, null) && !(coords[1] == 0 && (coords[0] == 0 || coords[2] == 0))) {

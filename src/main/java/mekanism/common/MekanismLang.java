@@ -924,6 +924,30 @@ public enum MekanismLang implements ILangEntry {
     MODULE_RADIATION_CLEARANCE("module", "radiation_clearance"),
     MODULE_RADIATION_IMMUNITY("module", "radiation_immunity"),
     MODULE_RADIATION_RANGE_CLEARING("module", "radiation_range_clearing"),
+    //Multiblock formation
+    MULTIBLOCK_MISSING_BLOCK("multiblock", "missing_block"),
+    MULTIBLOCK_EXTRA_BLOCK("multiblock", "extra_block"),
+    MULTIBLOCK_TOO_SMALL("multiblock", "too_small"),
+    MULTIBLOCK_TOO_LARGE("multiblock", "too_large"),
+    //Generators
+    FISSION_INVALID_BAD_CONTROL_ROD("fission.mekanismgenerators.invalid_bad_control_rod"),
+    FISSION_INVALID_BAD_FUEL_ASSEMBLY("fission.mekanismgenerators.invalid_bad_fuel_assembly"),
+    FISSION_INVALID_EXTRA_CONTROL_ROD("fission.mekanismgenerators.invalid_extra_control_rod"),
+    FISSION_INVALID_MALFORMED_FUEL_ASSEMBLY("fission.mekanismgenerators.invalid_malformed_fuel_assembly"),
+    FISSION_INVALID_MISSING_FUEL_ASSEMBLY("fission.mekanismgenerators.invalid_missing_fuel_assembly"),
+    FISSION_INVALID_MISSING_CONTROL_ROD("fission.mekanismgenerators.missing_control_rod"),
+    TURBINE_INVALID_BAD_COMPLEX("turbine.mekanismgenerators.invalid_bad_complex"),
+    TURBINE_INVALID_BAD_ROTOR("turbine.mekanismgenerators.invalid_bad_rotor"),
+    TURBINE_INVALID_BAD_ROTORS("turbine.mekanismgenerators.invalid_bad_rotors"),
+    TURBINE_INVALID_CONDENSER_BELOW_COMPLEX("turbine.mekanismgenerators.invalid_condenser_below_complex"),
+    TURBINE_INVALID_EVEN_LENGTH("turbine.mekanismgenerators.invalid_even_length"),
+    TURBINE_INVALID_MALFORMED_COILS("turbine.mekanismgenerators.invalid_malformed_coils"),
+    TURBINE_INVALID_MALFORMED_DISPERSERS("turbine.mekanismgenerators.invalid_malformed_dispersers"),
+    TURBINE_INVALID_MISSING_COMPLEX("turbine.mekanismgenerators.invalid_missing_complex"),
+    TURBINE_INVALID_MISSING_DISPERSER("turbine.mekanismgenerators.invalid_missing_disperser"),
+    TURBINE_INVALID_ROTORS_NOT_CONTIGUOUS("turbine.mekanismgenerators.invalid_rotors_not_contiguous"),
+    TURBINE_INVALID_TOO_NARROW("turbine.mekanismgenerators.invalid_too_narrow"),
+    TURBINE_INVALID_VENT_BELOW_COMPLEX("turbine.mekanismgenerators.invalid_vent_below_complex"),
     ;
 
     private final String key;
@@ -944,6 +968,13 @@ public enum MekanismLang implements ILangEntry {
         this.key = key;
     }
 
+
+    /**
+     * Gets the key itself, unlike {@link #getTranslationKey()} which already translates it on the side that calls it.
+     */
+    public String getKey() {
+        return key;
+    }
 
     @Override
     public String getTranslationKey() {

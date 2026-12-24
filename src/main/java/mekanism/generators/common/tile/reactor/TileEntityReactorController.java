@@ -32,6 +32,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.*;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -41,6 +42,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -130,6 +132,18 @@ public class TileEntityReactorController extends TileEntityReactorBlock implemen
 
     public void radiateNeutrons(int neutrons) {
         //future impl
+    }
+
+    @Override
+    public boolean canDescribeStructure() {
+        return true;
+    }
+
+    @Nullable
+    @Override
+    public ITextComponent describeStructureProblem() {
+        formMultiblock(true);
+        return isFormed() ? null : getReactor().describeProblem();
     }
 
     public void formMultiblock(boolean keepBurning) {

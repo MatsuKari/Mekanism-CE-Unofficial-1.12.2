@@ -11,7 +11,6 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.sps.SPSCache;
 import mekanism.common.content.sps.SPSUpdateProtocol;
 import mekanism.common.content.sps.SynchronizedSPSData;
-import mekanism.common.item.ItemConfigurator;
 import mekanism.common.multiblock.MultiblockCache;
 import mekanism.common.multiblock.MultiblockManager;
 import mekanism.common.multiblock.UpdateProtocol;
@@ -27,7 +26,6 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -102,12 +100,6 @@ public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSDat
             Mekanism.packetHandler.sendUpdatePacket(this);
             player.openGui(Mekanism.instance, 78, world, getPos().getX(), getPos().getY(), getPos().getZ());
             return true;
-        } else if (!isRemote() && structure == null && hand == EnumHand.MAIN_HAND && stack.getItem() instanceof ItemConfigurator) {
-            ITextComponent problem = new SPSUpdateProtocol(this).describeProblem();
-            if (problem != null) {
-                player.sendMessage(problem);
-                return true;
-            }
         }
         return false;
     }

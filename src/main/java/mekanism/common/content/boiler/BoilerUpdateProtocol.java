@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import mekanism.api.Coord4D;
 import mekanism.api.heat.HeatAPI;
 import mekanism.common.Mekanism;
+import mekanism.common.MekanismLang;
 import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
 import mekanism.common.content.tank.SynchronizedTankData.ValveData;
 import mekanism.common.multiblock.MultiblockCache;
@@ -61,7 +62,7 @@ public class BoilerUpdateProtocol extends UpdateProtocol<SynchronizedBoilerData>
         }
         //Ensure at least one disperser exists
         if (dispersers.isEmpty()) {
-            return false;
+            return fail(MekanismLang.BOILER_INVALID_NO_DISPERSER);
         }
 
         //Find a single disperser contained within this multiblock
@@ -74,7 +75,7 @@ public class BoilerUpdateProtocol extends UpdateProtocol<SynchronizedBoilerData>
                 Coord4D coord4D = pos.translate(x, 0, z);
                 TileEntity tile = coord4D.getTileEntity(pointer.getWorld());
                 if (!(tile instanceof TileEntityPressureDisperser)) {
-                    return false;
+                    return fail(MekanismLang.BOILER_INVALID_MISSING_DISPERSER, coord4D);
                 }
                 dispersers.remove(coord4D);
             }
@@ -82,7 +83,7 @@ public class BoilerUpdateProtocol extends UpdateProtocol<SynchronizedBoilerData>
 
         //If there are more dispersers than those on the plane found, the structure is invalid
         if (!dispersers.isEmpty()) {
-            return false;
+            return fail(MekanismLang.BOILER_INVALID_EXTRA_DISPERSER);
         }
 
         if (elements.size() > 0) {
@@ -95,7 +96,7 @@ public class BoilerUpdateProtocol extends UpdateProtocol<SynchronizedBoilerData>
         }
 
         if (elements.size() > structure.superheatingElements) {
-            return false;
+            return fail(MekanismLang.BOILER_INVALID_SUPERHEATING);
         }
 
         Coord4D initAir = null;
@@ -115,7 +116,7 @@ public class BoilerUpdateProtocol extends UpdateProtocol<SynchronizedBoilerData>
 
         //Some air must exist for the structure to be valid
         if (initAir == null) {
-            return false;
+            return fail(MekanismLang.BOILER_INVALID_AIR_POCKETS);
         }
 
         //Gradle build requires these fields to be final
@@ -134,7 +135,7 @@ public class BoilerUpdateProtocol extends UpdateProtocol<SynchronizedBoilerData>
 
         //Make sure all air blocks are connected
         if (totalAir > structure.waterVolume) {
-            return false;
+            return fail(MekanismLang.BOILER_INVALID_AIR_POCKETS);
         }
 
         int steamHeight = (structure.renderLocation.y + structure.volHeight - 2) - initDisperser.y;

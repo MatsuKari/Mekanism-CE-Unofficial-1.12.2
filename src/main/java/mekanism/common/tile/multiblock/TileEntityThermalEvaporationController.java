@@ -7,6 +7,7 @@ import mekanism.api.heat.HeatAPI;
 import mekanism.api.heat.IHeatCapacitor;
 import mekanism.common.Mekanism;
 import net.minecraft.entity.player.EntityPlayer;
+import mekanism.common.MekanismLang;
 import mekanism.common.base.IActiveState;
 import mekanism.common.base.ITankManager;
 import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
@@ -21,6 +22,7 @@ import mekanism.common.capabilities.holder.slot.ProxiedInventorySlotHolder;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.inventory.slot.FluidInventorySlot;
 import mekanism.common.inventory.slot.OutputInventorySlot;
+import mekanism.common.multiblock.StructureDiagnosis;
 import mekanism.common.recipe.RecipeHandler;
 import mekanism.common.recipe.RecipeHandler.Recipe;
 import mekanism.common.recipe.cache.CachedRecipe;
@@ -47,6 +49,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -62,6 +65,7 @@ public class TileEntityThermalEvaporationController extends TileEntityThermalEva
 
     public static final int MAX_OUTPUT = 10000;
     public static final int MAX_HEIGHT = 18;
+    private static final int MIN_HEIGHT = 3;
     private static final double DEFAULT_MAX_TEMPERATURE = 3_000;
     private static final double DEFAULT_HEAT_CAPACITY = 100;
     private static final double DEFAULT_HEAT_DISSIPATION = 0.02;
@@ -544,6 +548,122 @@ public class TileEntityThermalEvaporationController extends TileEntityThermalEva
         return true;
     }
 
+    @Override
+    public boolean isPartOfFormedStructure() {
+        return structured;
+    }
+
+    @Override
+    public boolean canDescribeStructure() {
+        return true;
+    }
+
+    @Nullable
+    @Override
+    public ITextComponent describeStructureProblem() {
+        updatedThisTick = false;
+        refresh();
+        if (structured) {
+            return null;
+        }
+        BlockPos top = pos;
+        while (isStructureBlock(top.up())) {
+            top = top.up();
+        }
+        //The controller fits in either of the two middle columns, assume the one that leaves less to fix
+        EnumFacing left = MekanismUtils.getLeft(facing);
+        List<ITextComponent> asLeftColumn = findProblems(top.offset(left));
+        List<ITextComponent> asRightColumn = findProblems(top.offset(left, 2));
+        List<ITextComponent> problems = asRightColumn.size() < asLeftColumn.size() ? asRightColumn : asLeftColumn;
+        return problems.isEmpty() ? null : problems.get(0);
+    }
+
+    private boolean isStructureBlock(BlockPos pos) {
+        TileEntity tile = world.getTileEntity(pos);
+        return tile instanceof TileEntityThermalEvaporationBlock || tile instanceof TileEntityStructuralGlass && MekanismConfig.current().mekce.EnableGlassInThermal.val();
+    }
+
+    /**
+     * Mirrors the checks of {@link #buildStructure()}, but goes on after the first problem.
+     */
+    private List<ITextComponent> findProblems(BlockPos topCorner) {
+        List<ITextComponent> problems = new ArrayList<>();
+        EnumFacing right = MekanismUtils.getRight(facing);
+        EnumFacing back = MekanismUtils.getBack(facing);
+        for (int depth = 0; depth <= MAX_HEIGHT; depth++) {
+            BlockPos corner = topCorner.down(depth);
+            int walls = 0, center = 0;
+            BlockPos missingCenter = null, blockedCenter = null;
+            List<ITextComponent> layerProblems = new ArrayList<>();
+            for (int x = 0; x < 4; x++) {
+                for (int z = 0; z < 4; z++) {
+                    BlockPos part = corner.offset(right, x).offset(back, z);
+                    boolean valid = isStructureBlock(part);
+                    if ((x == 1 || x == 2) && (z == 1 || z == 2)) {
+                        if (world.getTileEntity(part) instanceof TileEntityThermalEvaporationBlock) {
+                            center++;
+                        } else if (missingCenter == null) {
+                            missingCenter = part;
+                        }
+                        if (blockedCenter == null && !world.isAirBlock(part)) {
+                            blockedCenter = part;
+                        }
+                        continue;
+                    } else if (depth == 0 && getCorner(x, z) != -1 && isSolarPanel(world.getTileEntity(part))) {
+                        continue;
+                    }
+                    if (!valid) {
+                        layerProblems.add(StructureDiagnosis.invalidShell(world, part));
+                    } else {
+                        walls++;
+                        if (world.getTileEntity(part) instanceof TileEntityThermalEvaporationController && !part.equals(pos)) {
+                            layerProblems.add(StructureDiagnosis.problemAt(MekanismLang.MULTIBLOCK_INVALID_CONTROLLER_CONFLICT, part));
+                        }
+                    }
+                    if (depth == 0 && isStructureBlock(part.up())) {
+                        layerProblems.add(StructureDiagnosis.problemAt(MekanismLang.MULTIBLOCK_EXTRA_BLOCK, part.up()));
+                    }
+                }
+            }
+            if (depth > 0 && walls == 0) {
+                //The walls ended without a floor
+                problems.add(StructureDiagnosis.invalidShell(world, corner.up().offset(right).offset(back)));
+                return problems;
+            }
+            problems.addAll(layerProblems);
+            if (depth > 0 && (center == 4 || center > 0 && !hasWalls(corner.down(), right, back))) {
+                if (center < 4) {
+                    problems.add(StructureDiagnosis.invalidShell(world, missingCenter));
+                }
+                int layers = depth + 1;
+                if (layers < MIN_HEIGHT || layers > MAX_HEIGHT) {
+                    problems.add(getHeightProblem(layers));
+                }
+                return problems;
+            } else if (blockedCenter != null) {
+                problems.add(StructureDiagnosis.invalidInner(world, blockedCenter));
+            }
+        }
+        problems.add(getHeightProblem(MAX_HEIGHT + 1));
+        return problems;
+    }
+
+    private boolean hasWalls(BlockPos corner, EnumFacing right, EnumFacing back) {
+        for (int x = 0; x < 4; x++) {
+            for (int z = 0; z < 4; z++) {
+                if ((x == 0 || x == 3 || z == 0 || z == 3) && isStructureBlock(corner.offset(right, x).offset(back, z))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static ITextComponent getHeightProblem(int layers) {
+        return layers < MIN_HEIGHT ? StructureDiagnosis.invalidSize(MekanismLang.MULTIBLOCK_TOO_SMALL, "4x" + layers + "x4", "4x" + MIN_HEIGHT + "x4") :
+                StructureDiagnosis.invalidSize(MekanismLang.MULTIBLOCK_TOO_LARGE, "4x" + layers + "x4", "4x" + MAX_HEIGHT + "x4");
+    }
+
     private void updateAmbientTemperature(BlockPos min, BlockPos max) {
         BlockPos[] corners = {
                 min,
@@ -665,8 +785,12 @@ public class TileEntityThermalEvaporationController extends TileEntityThermalEva
         return false;
     }
 
+    private static boolean isSolarPanel(TileEntity tile) {
+        return tile != null && !tile.isInvalid() && CapabilityUtils.hasCapability(tile, Capabilities.EVAPORATION_SOLAR_CAPABILITY, EnumFacing.DOWN);
+    }
+
     public boolean addSolarPanel(TileEntity tile, int i) {
-        if (tile != null && !tile.isInvalid() && CapabilityUtils.hasCapability(tile, Capabilities.EVAPORATION_SOLAR_CAPABILITY, EnumFacing.DOWN)) {
+        if (isSolarPanel(tile)) {
             solars[i] = CapabilityUtils.getCapability(tile, Capabilities.EVAPORATION_SOLAR_CAPABILITY, EnumFacing.DOWN);
             return true;
         }

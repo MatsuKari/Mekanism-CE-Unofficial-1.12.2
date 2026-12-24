@@ -2,9 +2,11 @@ package mekanism.generators.common.tile.reactor;
 
 import mekanism.api.Coord4D;
 import mekanism.common.capabilities.Capabilities;
+import mekanism.common.multiblock.IStructurePart;
 import mekanism.common.tile.prefab.TileEntityElectricBlock;
 import mekanism.common.util.InventoryUtils;
 import mekanism.generators.common.FusionReactor;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
@@ -13,7 +15,7 @@ import javax.annotation.Nonnull;
 import java.util.HashSet;
 import java.util.Set;
 
-public abstract class TileEntityReactorBlock extends TileEntityElectricBlock {
+public abstract class TileEntityReactorBlock extends TileEntityElectricBlock implements IStructurePart {
 
     public FusionReactor fusionReactor;
 
@@ -111,6 +113,21 @@ public abstract class TileEntityReactorBlock extends TileEntityElectricBlock {
                 found.formMultiblock(true);
             }
         }
+    }
+
+    @Override
+    public boolean isPartOfFormedStructure() {
+        return getReactor() != null && getReactor().isFormed();
+    }
+
+    @Override
+    public boolean needsController() {
+        return true;
+    }
+
+    @Override
+    public boolean connectsTo(TileEntity neighbor) {
+        return neighbor instanceof TileEntityReactorBlock;
     }
 
     @Nonnull

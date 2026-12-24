@@ -804,3 +804,7 @@ gui.protection.off=Protection disabled
 mekanism.configgui.ctgy.multiblock.multiblock=Multiblock Machine Settings
 tile.MachineBlock4.PersonalBarrel.name=Personlig tønne
 robit_skin.mekanism.robit=Standard
+multiblock.mekanism.missing_block=Kunne ikke dannes, manglende blokk ved %1$s.
+multiblock.mekanism.extra_block=Kunne ikke dannes, en ekstra blokk berører strukturen ved %1$s.
+multiblock.mekanism.too_small=Kunne ikke dannes, strukturen er for liten (%1$s). Minimum er %2$s.
+multiblock.mekanism.too_large=Kunne ikke dannes, strukturen er for stor (%1$s). Maksimum er %2$s.
