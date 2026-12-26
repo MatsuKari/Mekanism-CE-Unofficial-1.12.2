@@ -2678,3 +2678,5 @@ multiblock.mekanism.extra_block=Не удалось сформировать, л
 multiblock.mekanism.too_small=Не удалось сформировать, структура слишком мала (%1$s). Минимум: %2$s.
 multiblock.mekanism.too_large=Не удалось сформировать, структура слишком велика (%1$s). Максимум: %2$s.
 fission.mekanismgenerators.missing_control_rod=Не удалось сформировать, не хватает контрольного стержня для сборки топлива на %1$s.
+gas.superheatedunstabledimensional=Перегретый нестабильный пространственный газ
+fission.cooling.unstabledimensional=Охлаждение пространственным газом

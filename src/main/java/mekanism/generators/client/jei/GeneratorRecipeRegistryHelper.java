@@ -1,5 +1,6 @@
 package mekanism.generators.client.jei;
 
+import mekanism.common.content.GasCoolant;
 import mekanism.common.recipe.RecipeHandler;
 import mekanism.common.recipe.inputs.MachineInput;
 import mekanism.common.recipe.machines.MachineRecipe;
@@ -22,7 +23,8 @@ public class GeneratorRecipeRegistryHelper {
     public static void registerFissionReactor(IModRegistry registry) {
         registry.addRecipes(Arrays.asList(
                 FissionReactorRecipeWrapper.waterCooled(),
-                FissionReactorRecipeWrapper.sodiumCooled()
+                FissionReactorRecipeWrapper.sodiumCooled(),
+                FissionReactorRecipeWrapper.gasCooled(GasCoolant.UNSTABLE_DIMENSIONAL)
         ), FissionReactorRecipeCategory.UID);
         registry.addRecipeCatalyst(BlockStateGenerator.GeneratorType.FISSION_REACTOR_CASING.getStack(), FissionReactorRecipeCategory.UID);
         registry.addRecipeCatalyst(BlockStateGenerator.GeneratorType.FISSION_REACTOR_PORT.getStack(), FissionReactorRecipeCategory.UID);

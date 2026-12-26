@@ -6,9 +6,9 @@ import mekanism.api.*;
 import mekanism.api.gas.GasStack;
 import mekanism.api.heat.HeatAPI;
 import mekanism.common.Mekanism;
-import mekanism.common.MekanismFluids;
 import mekanism.common.capabilities.holder.heat.IHeatCapacitorHolder;
 import mekanism.common.capabilities.holder.heat.ProxiedHeatCapacitorHolder;
+import mekanism.common.content.GasCoolant;
 import mekanism.common.content.boiler.*;
 import mekanism.common.content.tank.SynchronizedTankData.ValveData;
 import mekanism.common.multiblock.MultiblockManager;
@@ -141,8 +141,8 @@ public class TileEntityBoilerCasing extends TileEntityMultiblock<SynchronizedBoi
                 structure.lastEnvironmentLoss = HeatAPI.isFinite(environmentLoss) ?
                         Math.max(0, Math.min(HeatAPI.MAX_HEAT, environmentLoss)) : 0;
                 GasStack superheatedCoolant = internalInputGasTank.getGas();
-                if (superheatedCoolant != null && superheatedCoolant.getGas() == MekanismFluids.SuperheatedSodium &&
-                        (internalOutputGasTank.isEmpty() || internalOutputGasTank.isTypeEqual(MekanismFluids.Sodium))) {
+                GasCoolant coolantType = superheatedCoolant == null ? null : GasCoolant.byHeated(superheatedCoolant.getGas());
+                if (coolantType != null && (internalOutputGasTank.isEmpty() || internalOutputGasTank.isTypeEqual(coolantType.getCooled()))) {
                     //Match higher-version behavior: cool a fraction of heated coolant and scale it down at high case temperatures.
                     double portionToCool = SynchronizedBoilerData.COOLANT_COOLING_EFFICIENCY * superheatedCoolant.amount;
                     double coolingAmount = portionToCool * (1 - HeatAPI.sanitizeTemperature(structure.getTemperature()) /
@@ -150,14 +150,14 @@ public class TileEntityBoilerCasing extends TileEntityMultiblock<SynchronizedBoi
                     int amountToCool = HeatAPI.isFinite(coolingAmount) ?
                             (int) Math.min(superheatedCoolant.amount, Math.max(0, Math.min(Integer.MAX_VALUE, Math.round(coolingAmount)))) : 0;
                     if (amountToCool > 0) {
-                        GasStack cooledCoolant = new GasStack(MekanismFluids.Sodium, amountToCool);
+                        GasStack cooledCoolant = new GasStack(coolantType.getCooled(), amountToCool);
                         GasStack simulatedRemainder = internalOutputGasTank.insert(cooledCoolant, Action.SIMULATE, AutomationType.INTERNAL);
                         int accepted = amountToCool - (simulatedRemainder == null ? 0 : simulatedRemainder.amount);
                         GasStack extracted = accepted <= 0 ? null : internalInputGasTank.extract(accepted, Action.EXECUTE, AutomationType.INTERNAL);
                         int cooled = extracted == null ? 0 : extracted.amount;
                         if (cooled > 0) {
-                            internalOutputGasTank.insert(new GasStack(MekanismFluids.Sodium, cooled), Action.EXECUTE, AutomationType.INTERNAL);
-                            structure.getHeatCapacitor().handleHeat(HeatAPI.multiplyHeat(cooled, SynchronizedBoilerData.SODIUM_THERMAL_ENTHALPY));
+                            internalOutputGasTank.insert(new GasStack(coolantType.getCooled(), cooled), Action.EXECUTE, AutomationType.INTERNAL);
+                            structure.getHeatCapacitor().handleHeat(HeatAPI.multiplyHeat(cooled, coolantType.getThermalEnthalpy()));
                         }
                     }
                 }

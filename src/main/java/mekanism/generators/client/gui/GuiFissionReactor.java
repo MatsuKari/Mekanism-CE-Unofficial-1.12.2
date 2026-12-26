@@ -20,6 +20,7 @@ import mekanism.client.gui.element.tab.GuiWarningTab;
 import mekanism.client.gui.warning.IWarningTracker;
 import mekanism.client.recipe_viewer.type.RecipeViewerRecipeType;
 import mekanism.common.Mekanism;
+import mekanism.common.content.GasCoolant;
 import mekanism.common.network.PacketTileEntity.TileEntityMessage;
 import mekanism.common.util.LangUtils;
 import mekanism.common.util.MekanismUtils;
@@ -136,8 +137,9 @@ public class GuiFissionReactor extends GuiMekanismTile<TileEntityFissionReactorC
         if (data.isForceDisabled()) {
             status += " (" + LangUtils.localize("fission.force_disabled") + ")";
         }
+        GasCoolant gasCoolant = data.gasCoolantTank.isEmpty() ? null : GasCoolant.byCooled(data.gasCoolantTank.getType());
         String coolingMode = data.coolantTank.getFluidAmount() > 0 ? LangUtils.localize("fission.cooling.water")
-                : (data.gasCoolantTank.getStored() > 0 ? LangUtils.localize("fission.cooling.sodium") : LangUtils.localize("fission.cooling.idle"));
+                : LangUtils.localize(gasCoolant == null ? "fission.cooling.idle" : gasCoolant.getCoolingKey());
         return Arrays.asList(
                 new TextComponentString(LangUtils.localize("gui.status") + ": " + status),
                 new TextComponentString(LangUtils.localize("gui.mode") + ": " + coolingMode),

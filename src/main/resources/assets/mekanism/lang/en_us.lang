@@ -2695,3 +2695,5 @@ multiblock.mekanism.extra_block=Couldn't form, extra block touching the structur
 multiblock.mekanism.too_small=Couldn't form, the structure is too small (%1$s). The minimum is %2$s.
 multiblock.mekanism.too_large=Couldn't form, the structure is too large (%1$s). The maximum is %2$s.
 fission.mekanismgenerators.missing_control_rod=Couldn't form, missing control rod for fuel assembly at %1$s.
+gas.superheatedunstabledimensional=Superheated Unstable Dimensional Gas
+fission.cooling.unstabledimensional=Dimensional Gas-Cooled

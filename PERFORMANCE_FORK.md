@@ -51,6 +51,14 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Unstable dimensional gas as a coolant (10.0.5.2225)
+
+- Fission reactors accept unstable dimensional gas like sodium and turn it into superheated unstable dimensional gas. The
+  boiler turns that back into the normal gas, so the loop loses nothing.
+- Each mB carries ten times the heat of sodium, in the reactor and in the boiler. `UnstableDimensionalThermalEnthalpy` in
+  the config changes both at once.
+- A reactor or boiler holds one gas coolant at a time. To change it, empty the tanks of the other one first.
+
 ## Backported from Mekanism 10 and later (10.0.5.2224)
 
 - Using a configurator on a block of an unfinished multiblock tells what is wrong with it and where: dynamic tank, boiler,

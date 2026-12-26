@@ -1781,3 +1781,5 @@ multiblock.mekanism.extra_block=Konnte nicht geformt werden, ein zusätzlicher B
 multiblock.mekanism.too_small=Konnte nicht geformt werden, die Struktur ist zu klein (%1$s). Das Minimum ist %2$s.
 multiblock.mekanism.too_large=Konnte nicht geformt werden, die Struktur ist zu groß (%1$s). Das Maximum ist %2$s.
 fission.mekanismgenerators.missing_control_rod=Fehlender Kontrollstab für eine Brennelement an der Stelle %1$s.
+gas.superheatedunstabledimensional=Überhitztes instabiles dimensionales Gas
+fission.cooling.unstabledimensional=Dimensionsgasgekühlt

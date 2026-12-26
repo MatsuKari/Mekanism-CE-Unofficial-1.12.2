@@ -12,6 +12,7 @@ import mekanism.common.capabilities.fluid.VariableCapacityFluidTank;
 import mekanism.common.capabilities.heat.VariableHeatCapacitor;
 import mekanism.common.capabilities.tank.ValidatingGasTank;
 import mekanism.common.config.MekanismConfig;
+import mekanism.common.content.GasCoolant;
 import mekanism.common.multiblock.SynchronizedData;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -51,6 +52,7 @@ public class SynchronizedFissionData extends SynchronizedData<SynchronizedFissio
             INVERSE_CONDUCTION_COEFFICIENT;
     private static final double DEFAULT_WATER_COOLING_CONDUCTIVITY = 0.5;
     private static final double DEFAULT_SODIUM_COOLING_CONDUCTIVITY = 1;
+    private static final double UNSTABLE_DIMENSIONAL_COOLING_CONDUCTIVITY = 1;
     private static final double DEFAULT_STEAM_ENERGY_EFFICIENCY = 0.2;
     private static final double DEFAULT_SODIUM_THERMAL_ENTHALPY = 5;
 
@@ -63,7 +65,7 @@ public class SynchronizedFissionData extends SynchronizedData<SynchronizedFissio
     public final ValidatingGasTank fuelTank = new ValidatingGasTank(1, gas -> gas == MekanismFluids.FissileFuel, this::isFormed);
     public final ValidatingGasTank wasteTank = new ValidatingGasTank(1, gas -> gas == MekanismFluids.NuclearWaste, this::isFormed);
     public final ValidatingGasTank gasCoolantTank = new ValidatingGasTank(1, this::isValidGasCoolant, this::isFormed);
-    public final ValidatingGasTank heatedCoolantTank = new ValidatingGasTank(1, gas -> gas == MekanismFluids.SuperheatedSodium, this::isFormed);
+    public final ValidatingGasTank heatedCoolantTank = new ValidatingGasTank(1, gas -> GasCoolant.byHeated(gas) != null, this::isFormed);
 
     public int fuelAssemblies;
     public int surfaceArea;
@@ -133,7 +135,9 @@ public class SynchronizedFissionData extends SynchronizedData<SynchronizedFissio
     }
 
     private boolean isValidGasCoolant(mekanism.api.gas.Gas gas) {
-        return gas == MekanismFluids.Sodium && coolantTank.getFluidAmount() == 0;
+        GasCoolant coolant = GasCoolant.byCooled(gas);
+        //Heated coolant of another type would block the output and make the reactor vent the new coolant
+        return coolant != null && coolantTank.getFluidAmount() == 0 && (heatedCoolantTank.isEmpty() || heatedCoolantTank.isTypeEqual(coolant.getHeated()));
     }
 
     private static double getBurnPerAssembly() {
@@ -380,7 +384,7 @@ public class SynchronizedFissionData extends SynchronizedData<SynchronizedFissio
         FluidStack fluid = coolantTank.getFluid();
         GasStack gas = gasCoolantTank.getGas();
         boolean fluidInvalidType = fluid != null && (fluid.amount <= 0 || fluid.getFluid() != FluidRegistry.WATER);
-        boolean gasInvalidType = gas != null && (gas.amount <= 0 || gas.getGas() != MekanismFluids.Sodium);
+        boolean gasInvalidType = gas != null && (gas.amount <= 0 || GasCoolant.byCooled(gas.getGas()) == null);
         boolean changed = false;
         if (fluidInvalidType) {
             coolantTank.setEmpty();
@@ -506,17 +510,19 @@ public class SynchronizedFissionData extends SynchronizedData<SynchronizedFissio
         }
 
         if (gasCoolantTank.getStored() > 0 && coolantTank.getFluidAmount() == 0) {
-            if (MekanismFluids.SuperheatedSodium == null) {
+            GasCoolant coolant = GasCoolant.byCooled(gasCoolantTank.getType());
+            if (coolant == null) {
                 lastBoilRate = 0;
                 return;
             }
-            double caseCoolantHeat = availableHeat * getSodiumCoolingConductivity();
-            double sodiumThermalEnthalpy = getSodiumThermalEnthalpy();
-            if (!HeatAPI.isFinite(caseCoolantHeat) || caseCoolantHeat <= 0 || sodiumThermalEnthalpy <= 0) {
+            boolean sodium = coolant == GasCoolant.SODIUM;
+            double caseCoolantHeat = availableHeat * (sodium ? getSodiumCoolingConductivity() : UNSTABLE_DIMENSIONAL_COOLING_CONDUCTIVITY);
+            double thermalEnthalpy = sodium ? getSodiumThermalEnthalpy() : coolant.getThermalEnthalpy();
+            if (!HeatAPI.isFinite(caseCoolantHeat) || caseCoolantHeat <= 0 || thermalEnthalpy <= 0) {
                 lastBoilRate = 0;
                 return;
             }
-            double heatAmount = caseCoolantHeat / sodiumThermalEnthalpy;
+            double heatAmount = caseCoolantHeat / thermalEnthalpy;
             int toHeat = HeatAPI.isFinite(heatAmount) ? (int) Math.min(Integer.MAX_VALUE, Math.max(0, Math.floor(heatAmount))) : Integer.MAX_VALUE;
             toHeat = Math.min(toHeat, gasCoolantTank.getStored());
             if (toHeat <= 0) {
@@ -531,8 +537,8 @@ public class SynchronizedFissionData extends SynchronizedData<SynchronizedFissio
                 return;
             }
             // Align 26.2 behavior: excess heated coolant is vented and does not block cooling.
-            heatedCoolantTank.insert(new GasStack(MekanismFluids.SuperheatedSodium, extractedAmount), Action.EXECUTE, AutomationType.INTERNAL);
-            double consumedHeat = HeatAPI.multiplyHeat(extractedAmount, sodiumThermalEnthalpy);
+            heatedCoolantTank.insert(new GasStack(coolant.getHeated(), extractedAmount), Action.EXECUTE, AutomationType.INTERNAL);
+            double consumedHeat = HeatAPI.multiplyHeat(extractedAmount, thermalEnthalpy);
             heatCapacitor.handleHeat(-consumedHeat);
             lastBoilRate = extractedAmount;
             return;

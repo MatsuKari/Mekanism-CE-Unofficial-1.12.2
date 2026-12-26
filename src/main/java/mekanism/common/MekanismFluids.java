@@ -81,6 +81,7 @@ public class MekanismFluids {
     public static final Gas NutrientSolution = new Gas("nutrientsolution", 0x1B9E7B);
     public static final Gas OxygenEnrichedWater = new Gas("oxygenenrichedwater", 0x6CE2FF);
     public static final Gas UnstableDimensional = new Gas("unstabledimensional", 0xFF9C1A);
+    public static final Gas SuperheatedUnstableDimensional = new Gas("superheatedunstabledimensional", 0xFF4F1A);
 
     /**
      * ADD END
@@ -153,6 +154,7 @@ public class MekanismFluids {
         GasRegistry.register(NutrientSolution);
         GasRegistry.register(OxygenEnrichedWater);
         GasRegistry.register(UnstableDimensional);
+        GasRegistry.register(SuperheatedUnstableDimensional);
 
         /**
          * ADD END

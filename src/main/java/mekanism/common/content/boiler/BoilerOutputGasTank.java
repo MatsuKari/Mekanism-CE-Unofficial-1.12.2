@@ -2,7 +2,7 @@ package mekanism.common.content.boiler;
 
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
-import mekanism.common.MekanismFluids;
+import mekanism.common.content.GasCoolant;
 import mekanism.common.tile.multiblock.TileEntityBoilerCasing;
 
 import javax.annotation.Nullable;
@@ -15,7 +15,7 @@ public class BoilerOutputGasTank extends BoilerGasTank {
 
     @Override
     public boolean isValid(@Nullable Gas gas) {
-        return gas == MekanismFluids.Sodium;
+        return GasCoolant.byCooled(gas) != null;
     }
 
     @Override

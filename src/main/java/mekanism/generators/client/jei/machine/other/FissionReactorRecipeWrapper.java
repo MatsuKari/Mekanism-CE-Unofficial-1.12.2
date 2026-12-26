@@ -4,6 +4,7 @@ import mekanism.api.gas.GasStack;
 import mekanism.client.SpecialColors;
 import mekanism.client.jei.MekanismJEI;
 import mekanism.common.MekanismFluids;
+import mekanism.common.content.GasCoolant;
 import mekanism.common.util.LangUtils;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
@@ -19,7 +20,7 @@ import java.util.List;
 
 public class FissionReactorRecipeWrapper implements IRecipeWrapper {
 
-    private final boolean sodiumCooled;
+    private final String coolingKey;
     private final GasStack fuelInput;
     @Nullable
     private final GasStack coolantInputGas;
@@ -31,10 +32,10 @@ public class FissionReactorRecipeWrapper implements IRecipeWrapper {
     private final FluidStack heatedCoolantOutputFluid;
     private final GasStack wasteOutput;
 
-    private FissionReactorRecipeWrapper(boolean sodiumCooled, GasStack fuelInput, @Nullable GasStack coolantInputGas,
+    private FissionReactorRecipeWrapper(String coolingKey, GasStack fuelInput, @Nullable GasStack coolantInputGas,
                                         @Nullable FluidStack coolantInputFluid, @Nullable GasStack heatedCoolantOutputGas,
                                         @Nullable FluidStack heatedCoolantOutputFluid, GasStack wasteOutput) {
-        this.sodiumCooled = sodiumCooled;
+        this.coolingKey = coolingKey;
         this.fuelInput = fuelInput.copy();
         this.coolantInputGas = coolantInputGas == null ? null : coolantInputGas.copy();
         this.coolantInputFluid = coolantInputFluid == null ? null : coolantInputFluid.copy();
@@ -44,7 +45,7 @@ public class FissionReactorRecipeWrapper implements IRecipeWrapper {
     }
 
     public static FissionReactorRecipeWrapper waterCooled() {
-        return new FissionReactorRecipeWrapper(false,
+        return new FissionReactorRecipeWrapper("fission.cooling.water",
                 new GasStack(MekanismFluids.FissileFuel, 1),
                 null,
                 new FluidStack(FluidRegistry.WATER, 1),
@@ -54,11 +55,15 @@ public class FissionReactorRecipeWrapper implements IRecipeWrapper {
     }
 
     public static FissionReactorRecipeWrapper sodiumCooled() {
-        return new FissionReactorRecipeWrapper(true,
+        return gasCooled(GasCoolant.SODIUM);
+    }
+
+    public static FissionReactorRecipeWrapper gasCooled(GasCoolant coolant) {
+        return new FissionReactorRecipeWrapper(coolant.getCoolingKey(),
                 new GasStack(MekanismFluids.FissileFuel, 1),
-                new GasStack(MekanismFluids.Sodium, 1),
+                new GasStack(coolant.getCooled(), 1),
                 null,
-                new GasStack(MekanismFluids.SuperheatedSodium, 1),
+                new GasStack(coolant.getHeated(), 1),
                 null,
                 new GasStack(MekanismFluids.NuclearWaste, 1));
     }
@@ -91,7 +96,7 @@ public class FissionReactorRecipeWrapper implements IRecipeWrapper {
     public void drawInfo(@Nonnull Minecraft minecraft, int recipeWidth, int recipeHeight, int mouseX, int mouseY) {
         List<String> lines = new ArrayList<>();
         lines.add(LangUtils.localize("gui.status") + ": " + LangUtils.localize("gui.on"));
-        lines.add(LangUtils.localize("gui.mode") + ": " + LangUtils.localize(sodiumCooled ? "fission.cooling.sodium" : "fission.cooling.water"));
+        lines.add(LangUtils.localize("gui.mode") + ": " + LangUtils.localize(coolingKey));
         lines.add(LangUtils.localize("gui.coolant") + ": " + getInputCoolantName() + " -> " + getOutputCoolantName());
         lines.add(LangUtils.localize("gui.output") + ": " + wasteOutput.getGas().getLocalizedName());
         int screenX = 45 - 6;

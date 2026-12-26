@@ -252,6 +252,10 @@ public class GeneralConfig extends BaseConfig {
     public final IntOption boilerCooledCoolantPerTank = new IntOption(this, "BoilerCooledCoolantPerTank", 256_000,
             "Cooled coolant capacity contributed by each block of the Boiler steam volume.", 1, Integer.MAX_VALUE);
 
+    public final DoubleOption unstableDimensionalThermalEnthalpy = new DoubleOption(this, "UnstableDimensionalThermalEnthalpy", 50D,
+            "Heat that each mB of unstable dimensional gas takes out of a fission reactor and gives to a Thermoelectric Boiler. Sodium uses 5.",
+            0.000_001D, 1_000_000_000D);
+
     public final DoubleOption heatPerFuelTick = new DoubleOption(this, "HeatPerFuelTick", 400D,
             "Amount of heat produced per fuel tick of a fuel's burn time in the Fuelwood Heater.", 0.1D, 4_000_000D);
 

@@ -2668,3 +2668,5 @@ multiblock.mekanism.extra_block=无法成型，%1$s处有多余的方块与结�
 multiblock.mekanism.too_small=无法成型，结构过小（%1$s）。最小为%2$s。
 multiblock.mekanism.too_large=无法成型，结构过大（%1$s）。最大为%2$s。
 fission.mekanismgenerators.missing_control_rod=多方块结构无法成型，在%1$s处缺少控制棒的燃料组件的控制棒组件。
+gas.superheatedunstabledimensional=过热的不稳定维度气体
+fission.cooling.unstabledimensional=维度气体冷却

@@ -4,9 +4,9 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import mekanism.api.Coord4D;
 import mekanism.api.gas.GasStack;
 import mekanism.api.heat.HeatAPI;
-import mekanism.common.MekanismFluids;
 import mekanism.common.capabilities.heat.VariableHeatCapacitor;
 import mekanism.common.config.MekanismConfig;
+import mekanism.common.content.GasCoolant;
 import mekanism.common.content.tank.SynchronizedTankData.ValveData;
 import mekanism.common.multiblock.SynchronizedData;
 import mekanism.common.util.FluidContainerUtils;
@@ -333,11 +333,11 @@ public class SynchronizedBoilerData extends SynchronizedData<SynchronizedBoilerD
             setSteamStackSize(0);
             changed = true;
         }
-        if (InputGas != null && (InputGas.amount <= 0 || InputGas.getGas() != MekanismFluids.SuperheatedSodium)) {
+        if (InputGas != null && (InputGas.amount <= 0 || GasCoolant.byHeated(InputGas.getGas()) == null)) {
             setInputGasStackSize(0);
             changed = true;
         }
-        if (OutputGas != null && (OutputGas.amount <= 0 || OutputGas.getGas() != MekanismFluids.Sodium)) {
+        if (OutputGas != null && (OutputGas.amount <= 0 || GasCoolant.byCooled(OutputGas.getGas()) == null)) {
             setOutputGasStackSize(0);
             changed = true;
         }
