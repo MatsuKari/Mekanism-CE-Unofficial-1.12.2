@@ -11,6 +11,7 @@ import mekanism.api.transmitters.TransmissionType;
 import mekanism.common.*;
 import mekanism.common.block.states.BlockStateTransmitter.TransmitterType;
 import mekanism.common.integration.actuallyadditions.ActuallyAdditionsSeed;
+import mekanism.common.integration.appliedenergistics.DualInterfaceGasHandler;
 import mekanism.common.integration.computer.CCPeripheral;
 import mekanism.common.integration.computer.OCDriver;
 import mekanism.common.integration.crafttweaker.CrafttweakerIntegration;
@@ -87,6 +88,7 @@ public final class MekanismHooks {
     public static final String CLEANROOM_MOD_ID = "cleanroom";
     public static final String FOOD_SPOILING_MOD_ID = "foodspoiling";
     public static final String FARMERS_DELIGHT_LEGACY_MOD_ID = "farmersdelight";
+    public static final String MEKANISM_ENERGISTICS_MOD_ID = "mekeng";
     public static final String AE2S_MOD_ID = "ae2";
     private static final String AE2S_ITEM_P2P_TAG = AE2S_MOD_ID + ":p2p_attunements/item_p2p_tunnel";
     private static final String AE2S_FLUID_P2P_TAG = AE2S_MOD_ID + ":p2p_attunements/fluid_p2p_tunnel";
@@ -130,6 +132,13 @@ public final class MekanismHooks {
         AE2SLoaded = Loader.isModLoaded(AE2S_MOD_ID);
         // AppliedCompatibility exposes the legacy AE2 mod ID while bridging AE2S, so AE2S must take precedence.
         AE2Loaded = !AE2SLoaded && Loader.isModLoaded(APPLIED_ENERGISTICS_2_MOD_ID);
+        if (AE2Loaded && Loader.isModLoaded(MEKANISM_ENERGISTICS_MOD_ID)) {
+            try {
+                DualInterfaceGasHandler.register();
+            } catch (LinkageError e) {
+                Mekanism.logger.warn("The installed AE2 or Mekanism Energistics version does not support gas in dual interfaces: {}", e.toString());
+            }
+        }
         BuildCraftLoaded = Loader.isModLoaded(BUILDCRAFT_MOD_ID);
         CCLoaded = Loader.isModLoaded(COMPUTERCRAFT_MOD_ID);
         CraftTweakerLoaded = Loader.isModLoaded(CRAFTTWEAKER_MOD_ID);

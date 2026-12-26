@@ -51,6 +51,14 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Gas into dual interfaces (10.0.5.2226)
+
+- The dual interface of AE2 Fluid Crafting, as a block or on a cable, now accepts gas when Mekanism Energistics is
+  installed. Machines with a gas output side facing it, and pressurized tubes, push gas straight into the ME network.
+- The network must be powered and have a gas storage cell with room. Nothing is lost when it is not: the gas stays in the
+  machine.
+- Gas can only go in. The trio interface and the gas interface keep their own behavior.
+
 ## Unstable dimensional gas as a coolant (10.0.5.2225)
 
 - Fission reactors accept unstable dimensional gas like sodium and turn it into superheated unstable dimensional gas. The
