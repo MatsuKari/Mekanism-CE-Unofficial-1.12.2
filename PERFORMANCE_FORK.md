@@ -51,6 +51,14 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Both gases of the electrolytic separator through one side (10.0.5.2227)
+
+- The gas side configuration of the electrolytic separator has a new option, Output, next to Output (1) and Output (2). A
+  side set to it pushes both gases. Several sides can use any mix of the three.
+- Placed separators and new ones keep Output (1) and Output (2) as their default sides.
+- A pressurized tube carries one gas at a time, so connect such a side to something that takes both, like a dual, trio or
+  gas interface.
+
 ## Gas into dual interfaces (10.0.5.2226)
 
 - The dual interface of AE2 Fluid Crafting, as a block or on a cable, now accepts gas when Mekanism Energistics is
