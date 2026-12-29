@@ -55,6 +55,8 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
 
 - The gas side configuration of the electrolytic separator has a new option, Output, next to Output (1) and Output (2). A
   side set to it pushes both gases. Several sides can use any mix of the three.
+- The tiered electrolytic separators of MekanismCeU-MoreMachine have the option too since 10.0.5.2228, without changes to
+  that mod.
 - Placed separators and new ones keep Output (1) and Output (2) as their default sides.
 - A pressurized tube carries one gas at a time, so connect such a side to something that takes both, like a dual, trio or
   gas interface.

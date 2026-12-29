@@ -632,6 +632,8 @@ public class TileComponentConfig implements ITileComponent, ISpecificContainerTr
         if (gasConfig != null) {
             addGasSlotInfo(gasConfig, DataType.OUTPUT_1, Collections.singletonList(leftOutputTank));
             addGasSlotInfo(gasConfig, DataType.OUTPUT_2, Collections.singletonList(rightOutputTank));
+            //Both gases through the same side. Added last, so the tanks keep the color of their own output
+            addGasSlotInfo(gasConfig, DataType.OUTPUT, Arrays.asList(leftOutputTank, rightOutputTank));
             notifyConfigChangeListeners(TransmissionType.GAS, null);
         }
         return gasConfig;

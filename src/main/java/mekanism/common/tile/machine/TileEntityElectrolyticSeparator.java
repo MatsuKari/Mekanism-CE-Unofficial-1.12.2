@@ -121,8 +121,6 @@ public class TileEntityElectrolyticSeparator extends TileEntityBasicMachine<Flui
 
         configComponent.addFluidSlotInfo(DataType.INPUT, fluidTank);
         configComponent.setupGasDualOutputConfig(leftTank, rightTank);
-        //Pushes both gases through the same side
-        configComponent.addGasSlotInfo(DataType.OUTPUT, leftTank, rightTank);
         configComponent.setConfig(TransmissionType.GAS, DataType.NONE, DataType.NONE, DataType.NONE, DataType.NONE, DataType.OUTPUT_1, DataType.OUTPUT_2);
 
         configComponent.setInputConfig(TransmissionType.ENERGY);
