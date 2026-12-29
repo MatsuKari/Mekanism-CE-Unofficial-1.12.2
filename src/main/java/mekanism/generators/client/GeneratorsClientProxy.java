@@ -51,6 +51,7 @@ public class GeneratorsClientProxy extends GeneratorsCommonProxy {
     public void registerTESRs() {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityAdvancedSolarGenerator.class, new RenderAdvancedSolarGenerator());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBioGenerator.class, RenderBioGenerator.INSTANCE);
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityFissionReactorCasing.class, new RenderFissionReactor());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityGasGenerator.class, new RenderGasGenerator());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityHeatGenerator.class, new RenderHeatGenerator());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityReactorController.class, new RenderReactor());

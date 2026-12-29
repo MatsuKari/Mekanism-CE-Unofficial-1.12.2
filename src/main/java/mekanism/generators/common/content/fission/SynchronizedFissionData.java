@@ -90,6 +90,13 @@ public class SynchronizedFissionData extends SynchronizedData<SynchronizedFissio
     public double lastBurnRate;
     public double lastEnvironmentLoss;
 
+    /**
+     * Client side only: what the renderer shows, the fill levels follow the tanks smoothly.
+     */
+    public float clientCoolantScale;
+    public float clientHeatedCoolantScale;
+    public int clientLight;
+
     private Coord4D reactorCenter;
     private AxisAlignedBB radiationBounds;
 
@@ -838,6 +845,21 @@ public class SynchronizedFissionData extends SynchronizedData<SynchronizedFissio
             return true;
         }
         return steamTank.getFluid() != null && (prevSteam == null || steamTank.getFluid().getFluid() != prevSteam.getFluid() || steamTank.getFluid().amount != prevSteam.amount);
+    }
+
+    public void updateClientScales() {
+        clientCoolantScale = gasCoolantTank.isEmpty() ? updateScale(clientCoolantScale, coolantTank.getFluidAmount(), coolantTank.getCapacity()) :
+                updateScale(clientCoolantScale, gasCoolantTank.getStored(), gasCoolantTank.getMaxGas());
+        clientHeatedCoolantScale = heatedCoolantTank.isEmpty() ? updateScale(clientHeatedCoolantScale, steamTank.getFluidAmount(), steamTank.getCapacity()) :
+                updateScale(clientHeatedCoolantScale, heatedCoolantTank.getStored(), heatedCoolantTank.getMaxGas());
+    }
+
+    private static float updateScale(float scale, int stored, int capacity) {
+        if (stored <= 0 || capacity <= 0) {
+            return 0;
+        }
+        float target = Math.min(1, (float) stored / capacity);
+        return scale == 0 || Math.abs(scale - target) < 0.001F ? target : (9 * scale + target) / 10;
     }
 
     public static class FormedAssembly {

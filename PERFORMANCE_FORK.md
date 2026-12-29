@@ -51,6 +51,15 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Contents of the fission reactor (10.0.5.2229)
+
+- A formed fission reactor shows its contents like in Mekanism V10: the fuel assemblies glow while fuel burns, the cold
+  coolant rises with its fill level, and the hot coolant or steam fills the reactor and gets denser. It works with water,
+  sodium and unstable dimensional gas. Before, nothing was drawn inside of the reactor.
+- With shader packs that are loaded through the API of Iris (Demonica), the fuel assemblies shine and stay visible through
+  the coolant. Tested with Complementary Unbound r5.10.1 with and without Euphoria Patches 1.11.8.
+- The server sends the positions of the fuel assemblies to the clients, so both sides need this version.
+
 ## Both gases of the electrolytic separator through one side (10.0.5.2227)
 
 - The gas side configuration of the electrolytic separator has a new option, Output, next to Output (1) and Output (2). A
