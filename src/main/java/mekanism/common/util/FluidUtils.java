@@ -5,6 +5,8 @@ import mekanism.api.AutomationType;
 import mekanism.api.fluid.IExtendedFluidTank;
 import mekanism.common.content.network.distribution.FluidHandlerTarget;
 import mekanism.common.tile.prefab.TileEntityBasicBlock;
+import mekanism.common.tile.transmitter.TileEntityMechanicalPipe;
+import mekanism.common.transmitters.grid.FluidNetwork;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -17,6 +19,7 @@ import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.EnumSet;
 import java.util.Set;
 
 public final class FluidUtils {
@@ -44,6 +47,30 @@ public final class FluidUtils {
                 tank.extract(emit(outputSides, simulated, from, cacheOwner), Action.EXECUTE, AutomationType.INTERNAL);
             }
         }
+    }
+
+    /**
+     * Emits steam. Unlike other fluids it may pass through a connected pipe network several times per tick, see
+     * {@link FluidNetwork#flushSteam()}.
+     */
+    public static void emitSteam(IExtendedFluidTank tank, TileEntity from) {
+        for (int pass = 0; pass < 32 && !tank.isEmpty(); pass++) {
+            int before = tank.getFluidAmount();
+            emit(EnumSet.allOf(EnumFacing.class), tank, from);
+            if (tank.getFluidAmount() == before && pass > 0 || !flushSteam(from)) {
+                return;
+            }
+        }
+    }
+
+    private static boolean flushSteam(TileEntity from) {
+        boolean[] flushed = new boolean[1];
+        EmitUtils.forEachSide(from.getWorld(), from.getPos(), EnumSet.allOf(EnumFacing.class), (tile, side) -> {
+            if (tile instanceof TileEntityMechanicalPipe pipe && pipe.getTransmitter().hasTransmitterNetwork()) {
+                flushed[0] |= pipe.getTransmitter().getTransmitterNetwork().flushSteam();
+            }
+        });
+        return flushed[0];
     }
 
     public static int emit(Set<EnumFacing> sides, @Nonnull FluidStack stack, TileEntity from) {

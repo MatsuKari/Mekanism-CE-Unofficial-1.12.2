@@ -1188,3 +1188,20 @@ multiblock.mekanism.extra_block=Nie można uformować, dodatkowy blok dotyka str
 multiblock.mekanism.too_small=Nie można uformować, struktura jest za mała (%1$s). Minimum to %2$s.
 multiblock.mekanism.too_large=Nie można uformować, struktura jest za duża (%1$s). Maksimum to %2$s.
 fission.mekanismgenerators.missing_control_rod=Nie można utworzyć, brakujący pręt kontrolny dla zespołu paliwa rozczepialnego w %1$s.
+
+# Texts of V10 that screens use
+generic.mekanism.with_parenthesis=%s (%s)
+gui.mekanism.none=Brak
+gui.mekanism.helmet_options=Opcje hełmu
+gui.mekanism.hud_overlay=Wygląd HUDa:
+gui.mekanism.default=Domyślny
+gui.mekanism.warning=Uwaga
+gui.mekanism.danger=Niebezpieczeństwo
+gui.mekanism.compass=Kompas
+filter.mekanism.filter=Filtr
+filter.mekanism.sorter.size_mode=Tryb ilości
+boiler.mekanism.water_tank=Zbiornik wody
+boiler.mekanism.coolant_tank=Zbiornik chłodziwa
+boiler.mekanism.steam_tank=Zbiornik parowy
+fission.mekanism.heated_coolant_tank=Ogrzany zbiornik chłodziwa
+robit.mekanism.rename=Zmień nazwę Robita

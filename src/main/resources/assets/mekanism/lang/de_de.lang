@@ -1783,3 +1783,22 @@ multiblock.mekanism.too_large=Konnte nicht geformt werden, die Struktur ist zu g
 fission.mekanismgenerators.missing_control_rod=Fehlender Kontrollstab für eine Brennelement an der Stelle %1$s.
 gas.superheatedunstabledimensional=Überhitztes instabiles dimensionales Gas
 fission.cooling.unstabledimensional=Dimensionsgasgekühlt
+
+# Texts of V10 that screens use
+generic.mekanism.with_parenthesis=%s (%s)
+gui.mekanism.none=Nichts
+gui.mekanism.helmet_options=Helm-Optionen
+gui.mekanism.hud_overlay=HUD Overlay:
+gui.mekanism.opacity=Deckkraft: %s%%
+gui.mekanism.jitter=Flickern: %s%%
+gui.mekanism.default=Standard
+gui.mekanism.warning=Warnung
+gui.mekanism.danger=Gefahr
+gui.mekanism.compass=Kompass
+filter.mekanism.filter=Filter
+filter.mekanism.sorter.size_mode=Größenmodus
+boiler.mekanism.water_tank=Wassertank
+boiler.mekanism.coolant_tank=Kühlmitteltank
+boiler.mekanism.steam_tank=Dampftank
+fission.mekanism.heated_coolant_tank=Tank mit erwärmtem Kühlmittel
+robit.mekanism.rename=Diesen Robit umbenennen

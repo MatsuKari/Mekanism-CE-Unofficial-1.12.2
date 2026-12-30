@@ -45,7 +45,7 @@ public class TileEntityRadioactiveWasteBarrel extends TileEntityContainerBlock i
     @Override
     protected IGasTankHolder getInitialGasTanks(IContentsListener listener) {
         GasTankHelper builder = createGasTankHelper();
-        gasTank = BasicGasTank.input(512000, gas -> gas != null && gas.isRadiation(), listener);
+        gasTank = BasicGasTank.create(512000, gas -> gas != null && gas.isRadiation(), listener);
         builder.addTank(gasTank, RelativeSide.TOP, RelativeSide.BOTTOM);
         return builder.build();
     }

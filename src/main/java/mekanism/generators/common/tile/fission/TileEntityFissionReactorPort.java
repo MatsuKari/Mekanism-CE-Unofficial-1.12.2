@@ -112,10 +112,13 @@ public class TileEntityFissionReactorPort extends TileEntityFissionReactorCasing
                     }
                 }
             });
+            FluidUtils.emitSteam(structure.steamTank, this);
         }
         if (mode == PortMode.OUTPUT_COOLANT) {
             emitGas(structure.heatedCoolantTank);
         }
+        wakeOutputAcceptors(mode == PortMode.OUTPUT_WASTE ? structure.wasteTank.getStored() :
+                Math.max(structure.steamTank.getFluidAmount(), structure.heatedCoolantTank.getStored()));
         syncCachedDataFromStructure();
     }
 
@@ -207,6 +210,7 @@ public class TileEntityFissionReactorPort extends TileEntityFissionReactorCasing
                     LangUtils.localize("tooltip.configurator.reactorPortEject") + " " + EnumColor.AQUA + modeText));
             Mekanism.packetHandler.sendUpdatePacket(this);
             markNoUpdateSync();
+            notifyPortModeChanged();
         }
         return EnumActionResult.SUCCESS;
     }

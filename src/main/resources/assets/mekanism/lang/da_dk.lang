@@ -1083,3 +1083,8 @@ multiblock.mekanism.missing_block=Kunne ikke dannes, manglende blok ved %1$s.
 multiblock.mekanism.extra_block=Kunne ikke dannes, en ekstra blok rører strukturen ved %1$s.
 multiblock.mekanism.too_small=Kunne ikke dannes, strukturen er for lille (%1$s). Minimum er %2$s.
 multiblock.mekanism.too_large=Kunne ikke dannes, strukturen er for stor (%1$s). Maksimum er %2$s.
+
+# Texts of V10 that screens use
+boiler.mekanism.water_tank=Vandtank
+boiler.mekanism.coolant_tank=Kølevæsketank
+boiler.mekanism.steam_tank=Damp Tank

@@ -510,3 +510,22 @@ multiblock.mekanism.extra_block=구성할 수 없습니다. %1$s에 구조물과
 multiblock.mekanism.too_small=구성할 수 없습니다. 구조물이 너무 작습니다(%1$s). 최소 크기는 %2$s입니다.
 multiblock.mekanism.too_large=구성할 수 없습니다. 구조물이 너무 큽니다(%1$s). 최대 크기는 %2$s입니다.
 fission.mekanismgenerators.missing_control_rod=%1$s에 존재하는 연료 집합체에 제어봉이 없어 구성될 수 없습니다.
+
+# Texts of V10 that screens use
+generic.mekanism.with_parenthesis=%s (%s)
+gui.mekanism.none=없음
+gui.mekanism.helmet_options=투구 설정
+gui.mekanism.hud_overlay=HUD 오버레이:
+gui.mekanism.opacity=투명도: %s%%
+gui.mekanism.jitter=지터: %s%%
+gui.mekanism.default=기본값
+gui.mekanism.warning=경고
+gui.mekanism.danger=위험
+gui.mekanism.compass=나침반
+filter.mekanism.filter=필터
+filter.mekanism.sorter.size_mode=수량 모드
+boiler.mekanism.water_tank=물탱크
+boiler.mekanism.coolant_tank=냉각제 탱크
+boiler.mekanism.steam_tank=증기 탱크
+fission.mekanism.heated_coolant_tank=가열된 냉각제 탱크
+robit.mekanism.rename=로빗 이름 바꾸기

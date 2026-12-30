@@ -374,6 +374,50 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
         }
     }
 
+    private static final int MIN_OUTPUT_WAKE_DELAY = 20;
+    private static final int MAX_OUTPUT_WAKE_DELAY = 400;
+    private int lastOutputStored;
+    private int outputWakeDelay = MIN_OUTPUT_WAKE_DELAY;
+    private long nextOutputWake = Long.MIN_VALUE;
+
+    /**
+     * Blocks that take the output of a port on their own, like the import buses of AE2 and Mekanism Energistics, go to sleep when
+     * the port offers nothing to connect to for a moment, and stay asleep until a neighbor changes. While nobody takes the output,
+     * tells the neighbors about it, less and less often.
+     *
+     * @param stored amount that is ready to be taken out of this port, 0 if it does not output anything
+     */
+    protected final void wakeOutputAcceptors(int stored) {
+        long gameTime = world.getTotalWorldTime();
+        if (stored <= 0 || stored < lastOutputStored || nextOutputWake - gameTime > MAX_OUTPUT_WAKE_DELAY) {
+            outputWakeDelay = MIN_OUTPUT_WAKE_DELAY;
+            nextOutputWake = gameTime + outputWakeDelay;
+        } else if (gameTime >= nextOutputWake) {
+            outputWakeDelay = Math.min(MAX_OUTPUT_WAKE_DELAY, outputWakeDelay * 2);
+            nextOutputWake = gameTime + outputWakeDelay;
+            notifyPortModeChanged();
+        }
+        lastOutputStored = stored;
+    }
+
+    /**
+     * Pipes, tubes and buses outside of the structure have to notice what a port accepts or offers now.
+     */
+    protected final void notifyPortModeChanged() {
+        int sides = getExternalTileSides();
+        for (EnumFacing side : EnumFacing.VALUES) {
+            if ((sides & 1 << side.ordinal()) != 0) {
+                BlockPos previousAnnouncer = announcingCasing;
+                announcingCasing = getPos();
+                try {
+                    MekanismUtils.notifyNeighborofChange(world, Coord4D.get(this).offset(side), getPos());
+                } finally {
+                    announcingCasing = previousAnnouncer;
+                }
+            }
+        }
+    }
+
     @Override
     public boolean supportsAsync() {
         return false;

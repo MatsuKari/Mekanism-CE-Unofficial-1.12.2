@@ -126,7 +126,7 @@ public class GuiGasGauge extends GuiTankGauge<GasStack, IExtendedGasTank> {
             tooltip.add(LangUtils.localize("gui.empty"));
             return tooltip;
         }
-        String amountText = gasTank.getStored() == Integer.MAX_VALUE ? LangUtils.localize("gui.infinite") : Integer.toString(gasTank.getStored());
+        String amountText = gasTank.getStored() == Integer.MAX_VALUE ? LangUtils.localize("gui.infinite") : gasTank.getStored() + " mB";
         tooltip.add(stack.getGas().getLocalizedName() + ": " + amountText);
         if (stack.getGas().isRadiation()) {
             tooltip.add(EnumColor.GREY + LangUtils.localize("chemical.mekanism.attribute.radiation") + EnumColor.INDIGO +

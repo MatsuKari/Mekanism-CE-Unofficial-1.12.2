@@ -37,13 +37,13 @@ public class GeneratorsConfig extends BaseConfig {
     public final IntOption turbineBladesPerCoil = new IntOption(this, "TurbineBladesPerCoil", 4,
             "The number of blades on each turbine coil per blade applied.");
 
-    public final DoubleOption turbineVentGasFlow = new DoubleOption(this, "TurbineVentGasFlow", 16000D,
+    public final DoubleOption turbineVentGasFlow = new DoubleOption(this, "TurbineVentGasFlow", 32000D,
             "The rate at which steam is vented into the turbine.");
 
-    public final DoubleOption turbineDisperserGasFlow = new DoubleOption(this, "TurbineDisperserGasFlow", 640D,
+    public final DoubleOption turbineDisperserGasFlow = new DoubleOption(this, "TurbineDisperserGasFlow", 1280D,
             "The rate at which steam is dispersed into the turbine.");
 
-    public final IntOption condenserRate = new IntOption(this, "TurbineCondenserFlowRate", 32000,
+    public final IntOption condenserRate = new IntOption(this, "TurbineCondenserFlowRate", 64000,
             "The rate at which steam is condensed in the turbine.");
 
     public final DoubleOption energyPerFusionFuel = new DoubleOption(this, "EnergyPerFusionFuel", 10_000_000D,
@@ -138,8 +138,30 @@ public class GeneratorsConfig extends BaseConfig {
     public TypeConfigManager<GeneratorType> generatorsManager = new TypeConfigManager<>(this, "generators", GeneratorType.class,
             GeneratorType::getGeneratorsForConfig, GeneratorType::getBlockName);
 
+    /**
+     * Existing config files contain the values of 1.12, which are half of the ones of V10. The boiler and the fission reactor
+     * already follow V10, so the turbine could not keep up with them. Runs once and leaves changed values alone.
+     */
+    private void updateTurbineFlow(Configuration config) {
+        String category = turbineVentGasFlow.category();
+        boolean updated = config.hasKey(category, "TurbineFlowOfV10");
+        config.get(category, "TurbineFlowOfV10", true, "Internal, marks that the steam flow of the turbine was updated to the values of V10. Do not change.");
+        if (!updated) {
+            updateDefault(config, category, "TurbineVentGasFlow", 16000, "32000.0");
+            updateDefault(config, category, "TurbineDisperserGasFlow", 640, "1280.0");
+            updateDefault(config, category, "TurbineCondenserFlowRate", 32000, "64000");
+        }
+    }
+
+    private static void updateDefault(Configuration config, String category, String key, double oldDefault, String newDefault) {
+        if (config.hasKey(category, key) && config.getCategory(category).get(key).getDouble() == oldDefault) {
+            config.getCategory(category).get(key).set(newDefault);
+        }
+    }
+
     @Override
     public void load(Configuration config) {
+        updateTurbineFlow(config);
         super.load(config);
         validate();
     }

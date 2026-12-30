@@ -1159,3 +1159,22 @@ multiblock.mekanism.extra_block=Não foi possível formar, há um bloco a mais e
 multiblock.mekanism.too_small=Não foi possível formar, a estrutura é demasiado pequena (%1$s). O mínimo é %2$s.
 multiblock.mekanism.too_large=Não foi possível formar, a estrutura é demasiado grande (%1$s). O máximo é %2$s.
 fission.mekanismgenerators.missing_control_rod=Não foi possível criar, falta uma barra de controlo para o conjunto de combustível em %1$s.
+
+# Texts of V10 that screens use
+generic.mekanism.with_parenthesis=%s (%s)
+gui.mekanism.none=Nenhuma
+gui.mekanism.helmet_options=Opções de Capacete
+gui.mekanism.hud_overlay=Sobreposição da HUD
+gui.mekanism.opacity=Opacidade: %s%%
+gui.mekanism.jitter=Jitter: %s%%
+gui.mekanism.default=Padrão
+gui.mekanism.warning=Atenção
+gui.mekanism.danger=Perigo
+gui.mekanism.compass=Bússola
+filter.mekanism.filter=filtro
+filter.mekanism.sorter.size_mode=Modo de Tamanho
+boiler.mekanism.water_tank=Tanque de Água
+boiler.mekanism.coolant_tank=Tanque Refrigerante
+boiler.mekanism.steam_tank=Tanque de Vapor
+fission.mekanism.heated_coolant_tank=Tanque de Resfriamento Aquecido
+robit.mekanism.rename=Renomear este Robit

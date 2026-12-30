@@ -934,3 +934,22 @@ multiblock.mekanism.extra_block=無法成型，%1$s處有多餘的方塊與結�
 multiblock.mekanism.too_small=無法成型，結構過小（%1$s）。最小為%2$s。
 multiblock.mekanism.too_large=無法成型，結構過大（%1$s）。最大為%2$s。
 fission.mekanismgenerators.missing_control_rod=無法成型，燃料組件在 %1$s 缺少控制棒組件。
+
+# Texts of V10 that screens use
+generic.mekanism.with_parenthesis=%s（%s）
+gui.mekanism.none=無
+gui.mekanism.helmet_options=頭盔設定
+gui.mekanism.hud_overlay=HUD 嵌入介面：
+gui.mekanism.opacity=透明度：%s%%
+gui.mekanism.jitter=抖動：%s%%
+gui.mekanism.default=預設
+gui.mekanism.warning=警告
+gui.mekanism.danger=危險
+gui.mekanism.compass=羅盤
+filter.mekanism.filter=過濾
+filter.mekanism.sorter.size_mode=尺寸模式
+boiler.mekanism.water_tank=水箱
+boiler.mekanism.coolant_tank=冷卻液箱
+boiler.mekanism.steam_tank=蒸汽箱
+fission.mekanism.heated_coolant_tank=加熱過的冷卻液箱
+robit.mekanism.rename=重新命名這個機器人

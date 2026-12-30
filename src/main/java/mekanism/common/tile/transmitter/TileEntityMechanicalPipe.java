@@ -87,6 +87,8 @@ public class TileEntityMechanicalPipe extends TileEntityTransmitter<IFluidHandle
             return;
         }
 
+        FluidStack stored = fluidTank.getFluid();
+        if (isGaseous(stored)) flushSteam();
         if (getAvailablePull() <= 0) return;
         boolean successAtLeaseOnce = false;
         for (EnumFacing side : EnumFacing.VALUES) {
@@ -98,12 +100,50 @@ public class TileEntityMechanicalPipe extends TileEntityTransmitter<IFluidHandle
             if (container == null) {
                 continue;
             }
+            FluidStack offered = stored == null ? container.drain(1, false) : stored;
+            if (isGaseous(offered)) {
+                successAtLeaseOnce |= pullSteam(container);
+                continue;
+            }
             successAtLeaseOnce |= pullFromAcceptor(container, available);
         }
 
         if (!successAtLeaseOnce) {
             nextTransfer = 20;
         }
+    }
+
+    private static boolean isGaseous(@Nullable FluidStack stack) {
+        return stack != null && stack.getFluid() != null && stack.getFluid().isGaseous(stack);
+    }
+
+    private boolean flushSteam() {
+        return getTransmitter().hasTransmitterNetwork() && getTransmitter().getTransmitterNetwork().flushSteam();
+    }
+
+    private int getAvailableSpace() {
+        return getTransmitter().hasTransmitterNetwork() ? getTransmitter().getTransmitterNetwork().getFluidNeeded() :
+                buffer.getCapacity() - buffer.getFluidAmount();
+    }
+
+    /**
+     * Pulls as much steam as a pressurized tube of the same tier pulls in V10.
+     */
+    private boolean pullSteam(IFluidHandler container) {
+        long left = (long) getPullAmount() * (tier.ordinal() < PipeTier.ELITE.ordinal() ? 6 : 40);
+        boolean pulled = false;
+        for (int pass = 0; pass < 32 && left > 0; pass++) {
+            int before = getAvailableSpace();
+            if (!pullFromAcceptor(container, (int) Math.min(left, before))) {
+                break;
+            }
+            pulled = true;
+            left -= Math.max(1, before - getAvailableSpace());
+            if (left > 0 && getAvailableSpace() <= 0 && !flushSteam()) {
+                break;
+            }
+        }
+        return pulled;
     }
 
     private boolean pullFromAcceptor(IFluidHandler container, int available) {
@@ -116,7 +156,7 @@ public class TileEntityMechanicalPipe extends TileEntityTransmitter<IFluidHandle
                 requested != null && !requested.isFluidEqual(simulated)) return false;
 
         // Capability callbacks may have filled or changed this network during simulation.
-        int amount = Math.min(simulated.amount, Math.min(available, getAvailablePull()));
+        int amount = Math.min(simulated.amount, Math.min(available, getAvailableSpace()));
         if (amount <= 0) return false;
         FluidStack toDrain = PipeUtils.copy(simulated, amount);
         if (takeFluid(toDrain, false) != amount) return false;

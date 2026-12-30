@@ -2670,3 +2670,22 @@ multiblock.mekanism.too_large=无法成型，结构过大（%1$s）。最大为%
 fission.mekanismgenerators.missing_control_rod=多方块结构无法成型，在%1$s处缺少控制棒的燃料组件的控制棒组件。
 gas.superheatedunstabledimensional=过热的不稳定维度气体
 fission.cooling.unstabledimensional=维度气体冷却
+
+# Texts of V10 that screens use
+generic.mekanism.with_parenthesis=%s (%s)
+gui.mekanism.none=无
+gui.mekanism.helmet_options=头盔选项
+gui.mekanism.hud_overlay=HUD覆盖：
+gui.mekanism.opacity=透明度：%s%%
+gui.mekanism.jitter=抖动：%s%%
+gui.mekanism.default=默认
+gui.mekanism.warning=警告
+gui.mekanism.danger=危险
+gui.mekanism.compass=指南针
+filter.mekanism.filter=过滤
+filter.mekanism.sorter.size_mode=范围模式
+boiler.mekanism.water_tank=水储罐
+boiler.mekanism.coolant_tank=冷却剂储罐
+boiler.mekanism.steam_tank=蒸汽储罐
+fission.mekanism.heated_coolant_tank=热冷却剂储罐
+robit.mekanism.rename=重命名该机器人

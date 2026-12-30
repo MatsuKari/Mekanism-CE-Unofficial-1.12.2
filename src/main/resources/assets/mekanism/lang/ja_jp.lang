@@ -1255,3 +1255,22 @@ multiblock.mekanism.extra_block=形成できません。%1$sに余分なブロ�
 multiblock.mekanism.too_small=形成できません。構造物が小さすぎます(%1$s)。最小は%2$sです。
 multiblock.mekanism.too_large=形成できません。構造物が大きすぎます(%1$s)。最大は%2$sです。
 fission.mekanismgenerators.missing_control_rod=構成に失敗しました。%1$sに燃料の部品用の制御棒がありません。
+
+# Texts of V10 that screens use
+generic.mekanism.with_parenthesis=%s (%s)
+gui.mekanism.none=なし
+gui.mekanism.helmet_options=ヘルメットオプション
+gui.mekanism.hud_overlay=HUDオーバーレイ:
+gui.mekanism.opacity=不透明度: %s%%
+gui.mekanism.jitter=散らばり: %s%%
+gui.mekanism.default=デフォルト
+gui.mekanism.warning=警告
+gui.mekanism.danger=危険
+gui.mekanism.compass=コンパス
+filter.mekanism.filter=フィルター
+filter.mekanism.sorter.size_mode=サイズモード
+boiler.mekanism.water_tank=水タンク
+boiler.mekanism.coolant_tank=冷媒タンク
+boiler.mekanism.steam_tank=蒸気タンク
+fission.mekanism.heated_coolant_tank=加熱された冷媒のタンク
+robit.mekanism.rename=このロビットを改名

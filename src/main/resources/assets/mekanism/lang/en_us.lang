@@ -2697,3 +2697,24 @@ multiblock.mekanism.too_large=Couldn't form, the structure is too large (%1$s). 
 fission.mekanismgenerators.missing_control_rod=Couldn't form, missing control rod for fuel assembly at %1$s.
 gas.superheatedunstabledimensional=Superheated Unstable Dimensional Gas
 fission.cooling.unstabledimensional=Dimensional Gas-Cooled
+
+# Texts of V10 that screens use
+generic.mekanism.with_parenthesis=%s (%s)
+gui.mekanism.none=None
+gui.mekanism.helmet_options=Helmet Options
+gui.mekanism.hud_overlay=HUD Overlay:
+gui.mekanism.opacity=Opacity: %s%%
+gui.mekanism.jitter=Jitter: %s%%
+gui.mekanism.default=Default
+gui.mekanism.warning=Warning
+gui.mekanism.danger=Danger
+gui.mekanism.compass=Compass
+filter.mekanism.filter=Filter
+filter.mekanism.sorter.size_mode=Size Mode
+boiler.mekanism.water_tank=Water Tank
+boiler.mekanism.coolant_tank=Coolant Tank
+boiler.mekanism.steam_tank=Steam Tank
+fission.mekanism.heated_coolant_tank=Heated Coolant Tank
+robit.mekanism.rename=Rename this Robit
+constants.mekanism.error=Error
+module.mekanism.blast_area=x

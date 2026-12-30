@@ -1131,3 +1131,17 @@ multiblock.mekanism.extra_block=Nelze sestavit, struktury se dotýká přebyteč
 multiblock.mekanism.too_small=Nelze sestavit, struktura je příliš malá (%1$s). Minimum je %2$s.
 multiblock.mekanism.too_large=Nelze sestavit, struktura je příliš velká (%1$s). Maximum je %2$s.
 fission.mekanismgenerators.missing_control_rod=Nelze vytvořit, chybí ovládací tyč pro sestavu paliva na %1$s.
+
+# Texts of V10 that screens use
+gui.mekanism.helmet_options=Možnosti helmy
+gui.mekanism.hud_overlay=HUD Překrytí:
+gui.mekanism.opacity=Průhlednost: %s%%
+gui.mekanism.default=Výchozí
+gui.mekanism.warning=Varování
+gui.mekanism.danger=Nebezpečí
+gui.mekanism.compass=Kompas
+filter.mekanism.filter=Filtr
+boiler.mekanism.water_tank=Vodní Nádrž
+boiler.mekanism.coolant_tank=Nadrž na Chladivo
+boiler.mekanism.steam_tank=Parní Nádrž
+fission.mekanism.heated_coolant_tank=Zásobník ohřáté chladící kapaliny

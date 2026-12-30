@@ -124,12 +124,14 @@ public class TileEntityBoilerValve extends TileEntityBoilerCasing implements ICo
         super.onUpdateServer();
         if (structure != null && structure.isFormed()) {
             if (mode == PortMode.OUTPUT_STEAM && structure.steamStored != null && structure.steamStored.amount > 0) {
-                FluidUtils.emit(EnumSet.allOf(EnumFacing.class), steamTank, this);
+                FluidUtils.emitSteam(steamTank, this);
             }
             if (mode == PortMode.OUTPUT_COOLANT) {
                 GasUtils.emit(EnumSet.allOf(EnumFacing.class), outputTank, this);
             }
         }
+        wakeOutputAcceptors(structure == null || !structure.isFormed() ? 0 : mode == PortMode.OUTPUT_STEAM ? structure.getSteamAmount() :
+                mode == PortMode.OUTPUT_COOLANT ? structure.getOutputGasAmount() : 0);
         updateSharedComparatorSignal();
     }
 
@@ -240,6 +242,7 @@ public class TileEntityBoilerValve extends TileEntityBoilerCasing implements ICo
                     LangUtils.localize("tooltip.configurator.reactorPortEject") + " " + EnumColor.AQUA + modeText));
             Mekanism.packetHandler.sendUpdatePacket(this);
             markNoUpdateSync();
+            notifyPortModeChanged();
         }
         return EnumActionResult.SUCCESS;
     }

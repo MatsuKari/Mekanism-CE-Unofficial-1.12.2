@@ -6,6 +6,7 @@ import mekanism.common.content.network.distribution.ResourceAcceptorCache;
 import mekanism.common.util.EmitUtils;
 import mekanism.common.util.FluidContainerUtils;
 import mekanism.common.util.LangUtils;
+import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -38,6 +39,11 @@ public class FluidNetwork extends BufferedNetwork<IFluidHandler, FluidNetwork, F
     private final ResourceAcceptorCache<IFluidHandler> acceptorCache = new ResourceAcceptorCache<>();
     private FluidHandlerTarget target;
     private FluidHandlerTarget reusableTarget;
+
+    private boolean flushing;
+    private long flushTick = Long.MIN_VALUE;
+    private long flushed;
+    private long lastFlushed;
 
     @Override
     protected double getSaveAmount() {
@@ -216,6 +222,54 @@ public class FluidNetwork extends BufferedNetwork<IFluidHandler, FluidNetwork, F
         }
     }
 
+    /**
+     * V10 moves steam as a chemical through pressurized tubes, which carry 4 to 16 times as much as the pipes that move it here.
+     * Hands the steam in the network over to its acceptors ahead of the tick of the network, so that a producer can fill the
+     * network several times per tick, up to the amount that tubes of the same tier carry in V10.
+     *
+     * @return whether there is space for more steam now
+     */
+    public boolean flushSteam() {
+        World world = getWorld();
+        if (flushing || buffer == null || world == null || world.isRemote || !buffer.getFluid().isGaseous(buffer)) {
+            return false;
+        }
+        long tick = world.getTotalWorldTime();
+        if (tick != flushTick) {
+            lastFlushed = tick == flushTick + 1 ? flushed : 0;
+            flushTick = tick;
+            flushed = 0;
+        }
+        long left = (long) getCapacity() * (getSteamFactor() - 1) - flushed;
+        if (left <= 0) {
+            return false;
+        }
+        flushing = true;
+        try {
+            collectTargets(buffer);
+            int sent = target == null || target.getHandlerCount() == 0 ? 0 : EmitUtils.sendToAcceptors(target, (int) Math.min(left, buffer.amount), buffer);
+            if (sent <= 0) {
+                return false;
+            }
+            flushed += sent;
+            didTransfer = true;
+            transferDelay = 2;
+            shrinkBuffer(sent);
+            return true;
+        } finally {
+            reusableTarget.reset(null);
+            target = null;
+            flushing = false;
+        }
+    }
+
+    /**
+     * Ratio between a pressurized tube of V10 and a mechanical pipe of 1.12: 4 for basic and advanced, 16 for elite and ultimate.
+     */
+    private int getSteamFactor() {
+        return !transmitters.isEmpty() && getCapacityAsDouble() / transmitters.size() < 8000 ? 4 : 16;
+    }
+
     @Override
     public void deregister() {
         acceptorCache.clear();
@@ -274,7 +328,8 @@ public class FluidNetwork extends BufferedNetwork<IFluidHandler, FluidNetwork, F
 
     @Override
     public String getFlowInfo() {
-        return prevTransferAmount + " mB/t";
+        long now = getWorld() == null ? 0 : getWorld().getTotalWorldTime();
+        return prevTransferAmount + (now == flushTick ? Math.max(flushed, lastFlushed) : now == flushTick + 1 ? flushed : 0) + " mB/t";
     }
 
     @Override

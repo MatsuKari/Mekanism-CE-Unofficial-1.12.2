@@ -51,6 +51,15 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Outputs of multiblocks (10.0.5.2231)
+
+- Import buses of AE2 and its addons sleep when a port offers nothing for a moment, for example while the structure is not formed, and only wake up when a neighbor changes. Ports of the fission reactor, boiler and SPS now tell their neighbors when the mode changes, and again (after 1 to 20 seconds) while nobody takes the output.
+- A valve that touches a valve of another structure remembered that it accepts nothing, so a boiler never filled a turbine that formed after it. That a block of this mod accepts nothing is no longer remembered.
+- Steam passes through a pipe network up to 4 (basic, advanced) or 16 times (elite, ultimate) per tick, which is what tubes of the same tier carry in V10. Other fluids and the capacity do not change.
+- The turbine follows V10: twice the steam flow (config values that still have the old default are updated once), and a full energy buffer does not stop the steam.
+- The Radioactive Waste Barrel can be emptied from the outside like in V10.
+- Adds the missing texts of the boiler gauges and other screens.
+
 ## Contents of multiblocks with shaders and Entity Culling (10.0.5.2230)
 
 - With shader packs on Demonica, steam, water and gases in the boiler, turbine, dynamic tank and thermal evaporation plant are

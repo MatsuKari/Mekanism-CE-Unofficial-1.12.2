@@ -2680,3 +2680,22 @@ multiblock.mekanism.too_large=Не удалось сформировать, ст
 fission.mekanismgenerators.missing_control_rod=Не удалось сформировать, не хватает контрольного стержня для сборки топлива на %1$s.
 gas.superheatedunstabledimensional=Перегретый нестабильный пространственный газ
 fission.cooling.unstabledimensional=Охлаждение пространственным газом
+
+# Texts of V10 that screens use
+generic.mekanism.with_parenthesis=%s (%s)
+gui.mekanism.none=Не назначено
+gui.mekanism.helmet_options=Настройки шлема
+gui.mekanism.hud_overlay=HUD:
+gui.mekanism.opacity=Прозрачность: %s%%
+gui.mekanism.jitter=Колебания: %s%%
+gui.mekanism.default=Основной
+gui.mekanism.warning=Предупреждение
+gui.mekanism.danger=Опасность
+gui.mekanism.compass=Компас
+filter.mekanism.filter=Фильтр
+filter.mekanism.sorter.size_mode=Режим Стопки
+boiler.mekanism.water_tank=Жидкостный бак
+boiler.mekanism.coolant_tank=Охлаждающий бак
+boiler.mekanism.steam_tank=Паровой бак
+fission.mekanism.heated_coolant_tank=Нагретая жидкость для охлаждения
+robit.mekanism.rename=Переименовать этого робита

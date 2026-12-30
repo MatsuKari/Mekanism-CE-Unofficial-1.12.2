@@ -98,6 +98,7 @@ public class TileEntitySPSPort extends TileEntitySPSCasing implements IConfigura
                 extract(toSupply, Action.EXECUTE, AutomationType.INTERNAL);
             }
         }
+        wakeOutputAcceptors(isFormed() && outputMode ? structure.outputTank.getStored() : 0);
         updateSharedComparatorSignal();
     }
 

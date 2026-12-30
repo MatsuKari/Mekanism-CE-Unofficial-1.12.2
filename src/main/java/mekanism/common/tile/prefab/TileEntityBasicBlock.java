@@ -637,12 +637,20 @@ public abstract class TileEntityBasicBlock extends TileEntityRestrictedTick impl
         }
     }
 
+    /**
+     * The blocks of this mod may start to accept something without a neighbor change, for example a valve when its structure
+     * forms, which does not notify other structures. That such a block accepts nothing right now must not be remembered.
+     */
+    private static boolean isCacheable(@Nullable Object handler, @Nullable TileEntity tile) {
+        return handler != null || !(tile instanceof TileEntityBasicBlock);
+    }
+
     public final EnergyAcceptorWrapper getCachedEnergyAcceptor(TileEntity tile, EnumFacing side) {
         int index = side.ordinal();
         if (!cachedEnergyAcceptorResolved[index] || cachedEnergyAcceptorTiles[index] != tile) {
             cachedEnergyAcceptorTiles[index] = tile;
             cachedEnergyAcceptors[index] = EnergyAcceptorWrapper.get(tile, side);
-            cachedEnergyAcceptorResolved[index] = true;
+            cachedEnergyAcceptorResolved[index] = isCacheable(cachedEnergyAcceptors[index], tile);
         }
         return cachedEnergyAcceptors[index];
     }
@@ -652,7 +660,7 @@ public abstract class TileEntityBasicBlock extends TileEntityRestrictedTick impl
         if (!cachedGasHandlerResolved[index] || cachedGasHandlerTiles[index] != tile) {
             cachedGasHandlerTiles[index] = tile;
             cachedGasHandlers[index] = CapabilityUtils.getCapability(tile, Capabilities.GAS_HANDLER_CAPABILITY, side);
-            cachedGasHandlerResolved[index] = true;
+            cachedGasHandlerResolved[index] = isCacheable(cachedGasHandlers[index], tile);
         }
         return cachedGasHandlers[index];
     }
@@ -662,7 +670,7 @@ public abstract class TileEntityBasicBlock extends TileEntityRestrictedTick impl
         if (!cachedFluidHandlerResolved[index] || cachedFluidHandlerTiles[index] != tile) {
             cachedFluidHandlerTiles[index] = tile;
             cachedFluidHandlers[index] = CapabilityUtils.getCapability(tile, CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, side);
-            cachedFluidHandlerResolved[index] = true;
+            cachedFluidHandlerResolved[index] = isCacheable(cachedFluidHandlers[index], tile);
         }
         return cachedFluidHandlers[index];
     }
@@ -673,7 +681,7 @@ public abstract class TileEntityBasicBlock extends TileEntityRestrictedTick impl
         if (!cachedItemHandlerResolved[index] || cachedItemHandlerTiles[index] != tile) {
             cachedItemHandlerTiles[index] = tile;
             cachedItemHandlers[index] = CapabilityUtils.getCapability(tile, CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side.getOpposite());
-            cachedItemHandlerResolved[index] = true;
+            cachedItemHandlerResolved[index] = isCacheable(cachedItemHandlers[index], tile);
         }
         return cachedItemHandlers[index];
     }

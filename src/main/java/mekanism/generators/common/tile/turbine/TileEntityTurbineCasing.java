@@ -61,29 +61,24 @@ public class TileEntityTurbineCasing extends TileEntityMultiblock<SynchronizedTu
                 double proportion = (double) stored / (double) structure.getFluidCapacity();
                 double flowRate = 0;
 
-                double energyNeeded = structure.getNeeded();
-                if (stored > 0 && energyNeeded > 0) {
+                if (stored > 0) {
                     double energyMultiplier = (MekanismConfig.current().general.maxEnergyPerSteam.val() / TurbineUpdateProtocol.MAX_BLADES) *
                             Math.min(structure.blades, structure.coils * MekanismConfig.current().generators.turbineBladesPerCoil.val());
-                    if (energyMultiplier <= 0) {
-                        structure.clientFlow = 0;
-                    } else {
-                        double rate = structure.lowerVolume * (structure.getDispersers() * MekanismConfig.current().generators.turbineDisperserGasFlow.val());
-                        rate = Math.min(rate, structure.vents * MekanismConfig.current().generators.turbineVentGasFlow.val());
+                    double rate = structure.lowerVolume * (structure.getDispersers() * MekanismConfig.current().generators.turbineDisperserGasFlow.val());
+                    rate = Math.min(rate, structure.vents * MekanismConfig.current().generators.turbineVentGasFlow.val());
 
-                        double origRate = rate;
-                        rate = Math.min(Math.min(stored, rate), energyNeeded / energyMultiplier) * proportion;
+                    double origRate = rate;
+                    //Like in V10 a full energy buffer does not stop the steam, energy that does not fit is lost
+                    rate = Math.min(stored, rate) * proportion;
 
-                        int clientFlow = MathUtils.clampToInt(rate);
-                        structure.clientFlow = clientFlow;
-                        if (clientFlow > 0) {
-                            flowRate = rate / origRate;
-                            structure.insert(energyMultiplier * rate, Action.EXECUTE, AutomationType.INTERNAL);
-                            structure.shrinkSteamStack(clientFlow);
-                            structure.setVentWaterStackSize(MathUtils.clampToInt(rate));
-                        }
+                    int clientFlow = MathUtils.clampToInt(rate);
+                    structure.clientFlow = clientFlow;
+                    if (clientFlow > 0) {
+                        flowRate = rate / origRate;
+                        structure.insert(energyMultiplier * rate, Action.EXECUTE, AutomationType.INTERNAL);
+                        structure.shrinkSteamStack(clientFlow);
+                        structure.setVentWaterStackSize(MathUtils.clampToInt(rate));
                     }
-
                 } else {
                     structure.clientFlow = 0;
                 }
