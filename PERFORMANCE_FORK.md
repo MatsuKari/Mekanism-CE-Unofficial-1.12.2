@@ -51,6 +51,14 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Contents of multiblocks with shaders and Entity Culling (10.0.5.2230)
+
+- With shader packs on Demonica, steam, water and gases in the boiler, turbine, dynamic tank and thermal evaporation plant are
+  translucent and use the light of the world. Before, they were opaque and as bright as a lamp.
+- With the mod Entity Culling, the contents of a multiblock no longer disappear while the one casing that draws them is hidden
+  behind other blocks. This also applies to the glowing fuel assemblies, the turbine blades and the plasma of the fusion reactor.
+- The option `GazeCullingTracking` no longer hides the contents of fission reactors with reactor glass.
+
 ## Contents of the fission reactor (10.0.5.2229)
 
 - A formed fission reactor shows its contents like in Mekanism V10: the fuel assemblies glow while fuel burns, the cold

@@ -5,6 +5,8 @@ import mekanism.client.render.FluidRenderer.RenderData;
 import mekanism.client.render.FluidRenderer.ValveRenderData;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.GlowInfo;
+import mekanism.client.render.MultiblockContentsRenderer;
+import mekanism.client.render.ShaderRenderCompat;
 import mekanism.common.content.tank.SynchronizedTankData.ValveData;
 import mekanism.common.tile.multiblock.TileEntityBoilerCasing;
 import net.minecraft.client.renderer.GlStateManager;
@@ -29,6 +31,7 @@ public class RenderThermoelectricBoiler extends TileEntitySpecialRenderer<TileEn
         if (tileEntity.clientHasStructure && tileEntity.isRendering && tileEntity.structure != null && tileEntity.structure.renderLocation != null && tileEntity.structure.upperRenderLocation != null) {
             FluidStack waterStored = tileEntity.structure.waterStored;
             boolean glChanged = false;
+            boolean shaders = ShaderRenderCompat.isIrisPackInUse();
             if (waterStored != null && waterStored.amount != 0) {
                 RenderData data = new RenderData();
                 data.location = tileEntity.structure.renderLocation;
@@ -38,21 +41,27 @@ public class RenderThermoelectricBoiler extends TileEntitySpecialRenderer<TileEn
                 data.fluidType = WATER;
 
                 if (data.height >= 1 && waterStored.getFluid() != null) {
-                    GlStateManager.pushMatrix();
-                    glChanged = enableGL();
-                    bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-                    FluidRenderer.translateToOrigin(data.location);
-                    GlowInfo glowInfo = MekanismRenderer.enableGlow(waterStored);
-                    float waterScale = tileEntity.clientWaterCapacity <= 0 ? 0 : Math.min(1, waterStored.amount / (float) tileEntity.clientWaterCapacity);
-                    MekanismRenderer.color(waterStored, waterScale);
-                    if (waterStored.getFluid().isGaseous(waterStored)) {
-                        FluidRenderer.getTankDisplay(data).render();
+                    if (shaders) {
+                        bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+                        MultiblockContentsRenderer.renderContents(tileEntity, x, y, z, data.location, data.length, data.height, data.width,
+                                MultiblockContentsRenderer.liquid(data.length, data.height, data.width, waterStored, tileEntity.prevWaterScale));
                     } else {
-                        FluidRenderer.getTankDisplay(data, tileEntity.prevWaterScale).render();
+                        GlStateManager.pushMatrix();
+                        glChanged = enableGL();
+                        bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+                        FluidRenderer.translateToOrigin(data.location);
+                        GlowInfo glowInfo = MekanismRenderer.enableGlow(waterStored);
+                        float waterScale = tileEntity.clientWaterCapacity <= 0 ? 0 : Math.min(1, waterStored.amount / (float) tileEntity.clientWaterCapacity);
+                        MekanismRenderer.color(waterStored, waterScale);
+                        if (waterStored.getFluid().isGaseous(waterStored)) {
+                            FluidRenderer.getTankDisplay(data).render();
+                        } else {
+                            FluidRenderer.getTankDisplay(data, tileEntity.prevWaterScale).render();
+                        }
+                        MekanismRenderer.resetColor();
+                        MekanismRenderer.disableGlow(glowInfo);
+                        GlStateManager.popMatrix();
                     }
-                    MekanismRenderer.resetColor();
-                    MekanismRenderer.disableGlow(glowInfo);
-                    GlStateManager.popMatrix();
 
                     for (ValveData valveData : tileEntity.valveViewing) {
                         GlStateManager.pushMatrix();
@@ -61,6 +70,9 @@ public class RenderThermoelectricBoiler extends TileEntitySpecialRenderer<TileEn
                         FluidRenderer.translateToOrigin(valveData.location);
                         GlowInfo valveGlowInfo = MekanismRenderer.enableGlow(waterStored);
                         MekanismRenderer.color(waterStored);
+                        if (shaders) {
+                            MultiblockContentsRenderer.useShaderBlend(1);
+                        }
                         FluidRenderer.getValveDisplay(ValveRenderData.get(data, valveData)).render();
                         MekanismRenderer.resetColor();
                         MekanismRenderer.disableGlow(valveGlowInfo);
@@ -77,7 +89,12 @@ public class RenderThermoelectricBoiler extends TileEntitySpecialRenderer<TileEn
                 data.width = tileEntity.structure.volWidth;
                 data.fluidType = STEAM;
 
-                if (data.height >= 1 && tileEntity.structure.steamStored.getFluid() != null) {
+                if (data.height >= 1 && tileEntity.structure.steamStored.getFluid() != null && shaders) {
+                    bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+                    MultiblockContentsRenderer.renderContents(tileEntity, x, y, z, data.location, data.length, data.height, data.width,
+                            MultiblockContentsRenderer.liquid(data.length, data.height, data.width, tileEntity.structure.steamStored,
+                                    tileEntity.clientSteamCapacity <= 0 ? 0 : tileEntity.structure.steamStored.amount / (double) tileEntity.clientSteamCapacity));
+                } else if (data.height >= 1 && tileEntity.structure.steamStored.getFluid() != null) {
                     GlStateManager.pushMatrix();
                     glChanged = enableGL();
                     bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
@@ -95,6 +112,7 @@ public class RenderThermoelectricBoiler extends TileEntitySpecialRenderer<TileEn
             if (glChanged) {
                 setLightmapDisabled(false);
                 MekanismRenderer.resetBlockRenderState();
+                GlStateManager.blendFunc(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA);
             }
         }
     }

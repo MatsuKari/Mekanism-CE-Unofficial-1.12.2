@@ -834,6 +834,14 @@ public class TileEntityThermalEvaporationController extends TileEntityThermalEva
         return super.shouldCullForOcclusion();
     }
 
+    /**
+     * Overrides the method that Entity Culling adds to tile entities: it only checks whether the block of the tile is hidden, but this one draws the contents of the whole structure.
+     */
+    @SideOnly(Side.CLIENT)
+    public boolean isForcedVisible() {
+        return shouldRenderInternalFluid();
+    }
+
     @SideOnly(Side.CLIENT)
     public boolean shouldRenderInternalFluid() {
         if (!structured || world == null || inputTank.getFluid() == null || inputTank.getFluidAmount() <= 0 || height - 2 < 1) {

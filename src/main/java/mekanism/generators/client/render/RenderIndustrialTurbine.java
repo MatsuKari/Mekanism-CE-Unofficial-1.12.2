@@ -5,6 +5,8 @@ import mekanism.client.render.FluidRenderer;
 import mekanism.client.render.FluidRenderer.RenderData;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.GlowInfo;
+import mekanism.client.render.MultiblockContentsRenderer;
+import mekanism.client.render.ShaderRenderCompat;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineCasing;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineRotor;
 import net.minecraft.client.renderer.GlStateManager;
@@ -57,7 +59,12 @@ public class RenderIndustrialTurbine extends TileEntitySpecialRenderer<TileEntit
                 data.width = tileEntity.structure.volWidth;
                 data.fluidType = STEAM;
 
-                if (data.location != null && data.height >= 1 && tileEntity.structure.fluidStored.getFluid() != null) {
+                if (data.location != null && data.height >= 1 && tileEntity.structure.fluidStored.getFluid() != null && ShaderRenderCompat.isIrisPackInUse()) {
+                    bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+                    MultiblockContentsRenderer.renderContents(tileEntity, x, y, z, data.location, data.length, data.height, data.width,
+                            MultiblockContentsRenderer.liquid(data.length, data.height, data.width, tileEntity.structure.fluidStored,
+                                    (double) tileEntity.structure.fluidStored.amount / tileEntity.structure.getFluidCapacity()));
+                } else if (data.location != null && data.height >= 1 && tileEntity.structure.fluidStored.getFluid() != null) {
                     GlStateManager.pushMatrix();
                     glChanged = enableGL();
                     bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);

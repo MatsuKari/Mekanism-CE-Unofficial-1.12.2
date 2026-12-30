@@ -4,6 +4,8 @@ import mekanism.client.render.FluidRenderer;
 import mekanism.client.render.FluidRenderer.RenderData;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.GlowInfo;
+import mekanism.client.render.MultiblockContentsRenderer;
+import mekanism.client.render.ShaderRenderCompat;
 import mekanism.common.tile.multiblock.TileEntityThermalEvaporationController;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.GlStateManager.DestFactor;
@@ -29,11 +31,17 @@ public class RenderThermalEvaporationController extends TileEntitySpecialRendere
             data.length = 2;
             data.width = 2;
             data.fluidType = tileEntity.inputTank.getFluid();
+            float fluidScale = (float) tileEntity.inputTank.getFluidAmount() / (float) tileEntity.getMaxFluid();
+            if (ShaderRenderCompat.isIrisPackInUse()) {
+                bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+                MultiblockContentsRenderer.renderContents(tileEntity, x, y, z, data.location, data.length, data.height, data.width,
+                        MultiblockContentsRenderer.liquid(data.length, data.height, data.width, data.fluidType, fluidScale));
+                return;
+            }
             GlStateManager.pushMatrix();
             glChanged = enableGL();
             bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
             FluidRenderer.translateToOrigin(data.location);
-            float fluidScale = (float) tileEntity.inputTank.getFluidAmount() / (float) tileEntity.getMaxFluid();
             GlowInfo glowInfo = MekanismRenderer.enableGlow(data.fluidType);
             MekanismRenderer.color(data.fluidType, fluidScale);
             if (data.fluidType.getFluid().isGaseous(data.fluidType)) {

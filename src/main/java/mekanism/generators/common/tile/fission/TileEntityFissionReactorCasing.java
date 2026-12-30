@@ -32,7 +32,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentString;
-import net.minecraft.world.EnumSkyBlock;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -48,7 +47,6 @@ public class TileEntityFissionReactorCasing extends TileEntityMultiblock<Synchro
     private int playSoundCooldown = 0;
     private boolean clientSoundActive;
     private boolean lastServerSoundActive;
-    private int lightCooldown;
 
     public TileEntityFissionReactorCasing() {
         this("FissionReactorCasing");
@@ -150,10 +148,6 @@ public class TileEntityFissionReactorCasing extends TileEntityMultiblock<Synchro
         super.onUpdateClient();
         if (isRendering && clientHasStructure && structure != null && structure.renderLocation != null) {
             structure.updateClientScales();
-            if (--lightCooldown <= 0) {
-                lightCooldown = 20;
-                structure.clientLight = getInteriorLight();
-            }
         }
         updateSound();
     }
@@ -174,34 +168,6 @@ public class TileEntityFissionReactorCasing extends TileEntityMultiblock<Synchro
             stopSound();
         }
         super.onChunkUnload();
-    }
-
-    /**
-     * @return the brightest light inside the reactor, in the format of {@link net.minecraft.world.World#getCombinedLight}
-     */
-    @SideOnly(Side.CLIENT)
-    private int getInteriorLight() {
-        int minX = structure.renderLocation.x + 1, minY = structure.renderLocation.y, minZ = structure.renderLocation.z + 1;
-        int maxX = minX + structure.volLength - 3, maxY = minY + structure.volHeight - 3, maxZ = minZ + structure.volWidth - 3;
-        int sky = 0, block = 0;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int y = minY; y <= maxY; y++) {
-            for (int x = minX; x <= maxX; x++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    //Light only comes in through the walls
-                    if (x == minX || x == maxX || y == minY || y == maxY || z == minZ || z == maxZ) {
-                        cursor.setPos(x, y, z);
-                        sky = Math.max(sky, world.getLightFor(EnumSkyBlock.SKY, cursor));
-                        block = Math.max(block, world.getLightFor(EnumSkyBlock.BLOCK, cursor));
-                    }
-                }
-            }
-        }
-        if (block > 0 && block < 15) {
-            //As bright as at the glass
-            block++;
-        }
-        return sky << 20 | block << 4;
     }
 
     @SideOnly(Side.CLIENT)

@@ -8,6 +8,8 @@ import mekanism.client.render.FluidRenderer.ValveRenderData;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.client.render.MekanismRenderer.GlowInfo;
 import mekanism.client.render.MekanismRenderer.Model3D;
+import mekanism.client.render.MultiblockContentsRenderer;
+import mekanism.client.render.ShaderRenderCompat;
 import mekanism.common.content.tank.SynchronizedTankData.ValveData;
 import mekanism.common.tile.multiblock.TileEntityDynamicTank;
 import net.minecraft.client.renderer.GlStateManager;
@@ -27,6 +29,7 @@ public class RenderDynamicTank extends TileEntitySpecialRenderer<TileEntityDynam
     @Override
     public void render(TileEntityDynamicTank tileEntity, double x, double y, double z, float partialTick, int destroyStage, float alpha) {
         boolean glChanged = false;
+        boolean shaders = ShaderRenderCompat.isIrisPackInUse();
         if (tileEntity.clientHasStructure && tileEntity.isRendering && tileEntity.structure != null) {
             GasStack gasStack = tileEntity.structure.gasstored;
             FluidStack renderStack = tileEntity.structure.fluidStored;
@@ -41,7 +44,7 @@ public class RenderDynamicTank extends TileEntitySpecialRenderer<TileEntityDynam
             }
 
             if (renderingGas && !gasHasFluid) {
-                glChanged = renderGasWithoutFluid(tileEntity, gasStack);
+                glChanged = renderGasWithoutFluid(tileEntity, x, y, z, gasStack, shaders);
             } else if (renderStack != null && renderStack.amount > 0) {
                 RenderData data = new RenderData();
                 data.location = tileEntity.structure.renderLocation;
@@ -51,26 +54,34 @@ public class RenderDynamicTank extends TileEntitySpecialRenderer<TileEntityDynam
                 data.fluidType = renderStack;
 
                 if (data.location != null && data.height >= 1) {
-                    GlStateManager.pushMatrix();
-                    glChanged = enableGL();
-                    bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-                    FluidRenderer.translateToOrigin(data.location);
-                    GlowInfo glowInfo = MekanismRenderer.enableGlow(data.fluidType);
                     float scale = tileEntity.clientCapacity <= 0 ? 0 : (float) data.fluidType.amount / (float) tileEntity.clientCapacity;
-                    if (renderingGas) {
-                        MekanismRenderer.color(gasStack.getGas(), Math.min(1, scale + 0.2F));
+                    if (shaders) {
+                        boolean gaseous = data.fluidType.getFluid().isGaseous(data.fluidType);
+                        bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+                        MultiblockContentsRenderer.renderContents(tileEntity, x, y, z, data.location, data.length, data.height, data.width, renderingGas ?
+                                MultiblockContentsRenderer.gas(data.length, data.height, data.width, gasStack, scale) :
+                                MultiblockContentsRenderer.liquid(data.length, data.height, data.width, data.fluidType, gaseous ? scale : tileEntity.prevScale));
                     } else {
-                        MekanismRenderer.color(data.fluidType, scale);
-                    }
-                    if (data.fluidType.getFluid().isGaseous(data.fluidType)) {
-                        FluidRenderer.getTankDisplay(data).render();
-                    } else {
-                        FluidRenderer.getTankDisplay(data, tileEntity.prevScale).render();
-                    }
+                        GlStateManager.pushMatrix();
+                        glChanged = enableGL();
+                        bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+                        FluidRenderer.translateToOrigin(data.location);
+                        GlowInfo glowInfo = MekanismRenderer.enableGlow(data.fluidType);
+                        if (renderingGas) {
+                            MekanismRenderer.color(gasStack.getGas(), Math.min(1, scale + 0.2F));
+                        } else {
+                            MekanismRenderer.color(data.fluidType, scale);
+                        }
+                        if (data.fluidType.getFluid().isGaseous(data.fluidType)) {
+                            FluidRenderer.getTankDisplay(data).render();
+                        } else {
+                            FluidRenderer.getTankDisplay(data, tileEntity.prevScale).render();
+                        }
 
-                    MekanismRenderer.resetColor();
-                    MekanismRenderer.disableGlow(glowInfo);
-                    GlStateManager.popMatrix();
+                        MekanismRenderer.resetColor();
+                        MekanismRenderer.disableGlow(glowInfo);
+                        GlStateManager.popMatrix();
+                    }
 
                     for (ValveData valveData : tileEntity.valveViewing) {
                         GlStateManager.pushMatrix();
@@ -83,6 +94,9 @@ public class RenderDynamicTank extends TileEntitySpecialRenderer<TileEntityDynam
                         } else {
                             MekanismRenderer.color(data.fluidType);
                         }
+                        if (shaders) {
+                            MultiblockContentsRenderer.useShaderBlend(1);
+                        }
                         FluidRenderer.getValveDisplay(ValveRenderData.get(data, valveData)).render();
                         MekanismRenderer.resetColor();
                         MekanismRenderer.disableGlow(valveGlowInfo);
@@ -94,11 +108,12 @@ public class RenderDynamicTank extends TileEntitySpecialRenderer<TileEntityDynam
             if (glChanged) {
                 setLightmapDisabled(false);
                 MekanismRenderer.resetBlockRenderState();
+                GlStateManager.blendFunc(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA);
             }
         }
     }
 
-    private boolean renderGasWithoutFluid(TileEntityDynamicTank tileEntity, GasStack gasStack) {
+    private boolean renderGasWithoutFluid(TileEntityDynamicTank tileEntity, double x, double y, double z, GasStack gasStack, boolean shaders) {
         if (gasStack == null || gasStack.getGas() == null || tileEntity.structure == null || tileEntity.structure.renderLocation == null) {
             return false;
         }
@@ -109,25 +124,31 @@ public class RenderDynamicTank extends TileEntitySpecialRenderer<TileEntityDynam
         float scale = tileEntity.clientCapacity <= 0 ? 0 : (float) gasStack.amount / (float) tileEntity.clientCapacity;
         Coord4D renderLocation = tileEntity.structure.renderLocation;
 
-        GlStateManager.pushMatrix();
-        enableGL();
-        bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-        FluidRenderer.translateToOrigin(renderLocation);
-        GlowInfo glowInfo = MekanismRenderer.enableGlow();
-        MekanismRenderer.color(gasStack.getGas(), Math.min(1, scale + 0.2F));
-        Model3D gasModel = new Model3D();
-        gasModel.baseBlock = Blocks.WATER;
-        gasModel.setTexture(MekanismRenderer.heatIcon);
-        gasModel.minX = 0.01;
-        gasModel.minY = 0.01;
-        gasModel.minZ = 0.01;
-        gasModel.maxX = tileEntity.structure.volLength - 0.01;
-        gasModel.maxY = innerHeight - 0.01;
-        gasModel.maxZ = tileEntity.structure.volWidth - 0.01;
-        MekanismRenderer.renderObject(gasModel);
-        MekanismRenderer.resetColor();
-        MekanismRenderer.disableGlow(glowInfo);
-        GlStateManager.popMatrix();
+        if (shaders) {
+            bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+            MultiblockContentsRenderer.renderContents(tileEntity, x, y, z, renderLocation, tileEntity.structure.volLength, innerHeight, tileEntity.structure.volWidth,
+                    MultiblockContentsRenderer.gas(tileEntity.structure.volLength, innerHeight, tileEntity.structure.volWidth, gasStack, scale));
+        } else {
+            GlStateManager.pushMatrix();
+            enableGL();
+            bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+            FluidRenderer.translateToOrigin(renderLocation);
+            GlowInfo glowInfo = MekanismRenderer.enableGlow();
+            MekanismRenderer.color(gasStack.getGas(), Math.min(1, scale + 0.2F));
+            Model3D gasModel = new Model3D();
+            gasModel.baseBlock = Blocks.WATER;
+            gasModel.setTexture(MekanismRenderer.heatIcon);
+            gasModel.minX = 0.01;
+            gasModel.minY = 0.01;
+            gasModel.minZ = 0.01;
+            gasModel.maxX = tileEntity.structure.volLength - 0.01;
+            gasModel.maxY = innerHeight - 0.01;
+            gasModel.maxZ = tileEntity.structure.volWidth - 0.01;
+            MekanismRenderer.renderObject(gasModel);
+            MekanismRenderer.resetColor();
+            MekanismRenderer.disableGlow(glowInfo);
+            GlStateManager.popMatrix();
+        }
 
         for (ValveData valveData : tileEntity.valveViewing) {
             Model3D valveModel = getGasValveDisplay(renderLocation, innerHeight, valveData);
@@ -138,6 +159,9 @@ public class RenderDynamicTank extends TileEntitySpecialRenderer<TileEntityDynam
                 FluidRenderer.translateToOrigin(valveData.location);
                 GlowInfo valveGlowInfo = MekanismRenderer.enableGlow();
                 MekanismRenderer.color(gasStack);
+                if (shaders) {
+                    MultiblockContentsRenderer.useShaderBlend(1);
+                }
                 MekanismRenderer.renderObject(valveModel);
                 MekanismRenderer.resetColor();
                 MekanismRenderer.disableGlow(valveGlowInfo);

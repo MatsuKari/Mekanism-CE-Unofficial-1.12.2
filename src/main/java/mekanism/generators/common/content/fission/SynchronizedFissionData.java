@@ -95,7 +95,6 @@ public class SynchronizedFissionData extends SynchronizedData<SynchronizedFissio
      */
     public float clientCoolantScale;
     public float clientHeatedCoolantScale;
-    public int clientLight;
 
     private Coord4D reactorCenter;
     private AxisAlignedBB radiationBounds;

@@ -210,6 +210,14 @@ public class TileEntityTurbineRotor extends TileEntityInternalMultiblock {
         return super.shouldCullForOcclusion();
     }
 
+    /**
+     * Overrides the method that Entity Culling adds to tile entities: it only checks whether the block of the tile is hidden, but the casing of the turbine decides whether the rotors are drawn.
+     */
+    @SideOnly(Side.CLIENT)
+    public boolean isForcedVisible() {
+        return getMultiblock() != null && shouldRenderRotorModel();
+    }
+
     @SideOnly(Side.CLIENT)
     public boolean shouldRenderRotorModel() {
         if (blades <= 0) {

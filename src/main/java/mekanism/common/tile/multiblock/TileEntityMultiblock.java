@@ -9,7 +9,6 @@ import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
 import mekanism.common.capabilities.holder.slot.IInventorySlotHolder;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.multiblock.*;
-import mekanism.common.multiblock.IStructurePart;
 import mekanism.common.tile.prefab.TileEntityContainerBlock;
 import mekanism.common.util.MekanismUtils;
 import net.minecraft.block.state.IBlockState;
@@ -746,6 +745,14 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
         return new AxisAlignedBB(getPos());
     }
 
+    /**
+     * Overrides the method that Entity Culling adds to tile entities: it only checks whether the block of the tile is hidden, but this one draws the contents of the whole structure.
+     */
+    @SideOnly(Side.CLIENT)
+    public boolean isForcedVisible() {
+        return clientHasStructure && isRendering;
+    }
+
     @Override
     public boolean persistInventory() {
         return false;
@@ -882,7 +889,7 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
                         continue;
                     }
                     IBlockState state = world.getBlockState(new BlockPos(x, y, z));
-                    if (BasicBlockType.get(state) != BasicBlockType.STRUCTURAL_GLASS) {
+                    if (BasicBlockType.get(state) != BasicBlockType.STRUCTURAL_GLASS && !isOtherGlass(state, x, y, z)) {
                         continue;
                     }
                     hasStructuralGlass = true;
@@ -912,6 +919,14 @@ public abstract class TileEntityMultiblock<T extends SynchronizedData<T>> extend
                     MULTIBLOCK_OCCLUSION_MAX_SAMPLE_POINTS - samplePoints.size()));
         }
         return new MultiblockOcclusionData(true, samplePoints);
+    }
+
+    /**
+     * The glass of reactors is not a part of this module.
+     */
+    @SideOnly(Side.CLIENT)
+    private boolean isOtherGlass(IBlockState state, int x, int y, int z) {
+        return !state.isOpaqueCube() && world.getTileEntity(new BlockPos(x, y, z)) instanceof IStructurePart;
     }
 
     @SideOnly(Side.CLIENT)

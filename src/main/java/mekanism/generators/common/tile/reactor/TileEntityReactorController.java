@@ -465,6 +465,14 @@ public class TileEntityReactorController extends TileEntityReactorBlock implemen
         return super.shouldCullForOcclusion();
     }
 
+    /**
+     * Overrides the method that Entity Culling adds to tile entities: it only checks whether the block of the tile is hidden, but this one draws the plasma in the center of the reactor.
+     */
+    @SideOnly(Side.CLIENT)
+    public boolean isForcedVisible() {
+        return shouldRenderPlasmaCore();
+    }
+
     @SideOnly(Side.CLIENT)
     public boolean shouldRenderPlasmaCore() {
         if (!isBurning() || !isFormed() || world == null) {
