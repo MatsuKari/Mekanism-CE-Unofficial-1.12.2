@@ -51,6 +51,12 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Gas machines in the interface terminals of AE2 (10.0.5.2233)
+
+- AE2 names an interface after the machine it faces, but only looks for item inventories. Interfaces (also dual, trio and other interfaces that use the AE2 code) at a side that only takes gas or fluid were listed as "Nothing". They now have the name of the machine in the Interface Terminal, the Wireless Interface Terminal and the Wireless Universal Terminal.
+- Only the result for "no machine found" in `DualityInterface.getTermName` is changed, names that AE2 or other mods already found stay the same.
+- ExtendedAE for 1.12.2 up to 1.6.1 hides the dual and trio interfaces from these terminals, this needs its 1.7.0.
+
 ## Turbine blades and boiler heat (10.0.5.2232)
 
 - The blades of a turbine turn whenever steam flows. A flow below 0.1% of the maximum was not sent to the client, and slightly higher ones were too slow to see. The slowest rotation is now 2% of the full speed (V10 has no such minimum, it stops the turbine at low flow).

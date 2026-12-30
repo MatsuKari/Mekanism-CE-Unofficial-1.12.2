@@ -62,6 +62,9 @@ public class MekanismCoreTransformer implements IClassTransformer {
     static final String tileEntityRendererDispatcherClass = "net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher";
     static final String tileEntityRenderMethodDesc = "(Lnet/minecraft/tileentity/TileEntity;FI)V";
     static final ObfSafeName tileEntityRenderMethodName = new ObfSafeName("render", "func_180546_a");
+    static final String dualityInterfaceClass = "appeng.helpers.DualityInterface";
+    static final ObfSafeName termNameMethod = new ObfSafeName("getTermName", "getTermName");
+    static final String interfaceNamesClass = "mekanism/common/integration/appliedenergistics/InterfaceNames";
     static final String coreMethodsClass = "mekanism/coremod/MekanismCoreMethods";
     static final String renderItemGuiHookMethod = "renderItemAndEffectIntoGUIHook";
     static final String renderItemGuiHookDesc = "(Lnet/minecraft/item/ItemStack;II)Z";
@@ -199,6 +202,37 @@ public class MekanismCoreTransformer implements IClassTransformer {
                     }
                     if (!transformed) {
                         mainLogger.warn("Failed to transform {} method {}.", tileEntityRendererDispatcherClass, tileEntityRenderMethodDesc);
+                    }
+                }
+            });
+        }
+        // Name of interfaces at gas machines in the interface terminals of AE2
+        if (dualityInterfaceClass.equals(transformedName) && basicClass != null) {
+            return transform(basicClass, dualityInterfaceClass, termNameMethod, new Transform() {
+                @Override
+                void transform(Iterator<MethodNode> methods) {
+                    int done = 0;
+                    while (methods.hasNext()) {
+                        MethodNode m = methods.next();
+                        if (!termNameMethod.matches(m.name) || !"()Ljava/lang/String;".equals(m.desc)) {
+                            continue;
+                        }
+                        for (AbstractInsnNode next : m.instructions.toArray()) {
+                            // Only the result for "no machine found" is changed: return "Nothing";
+                            if (next instanceof LdcInsnNode && "Nothing".equals(((LdcInsnNode) next).cst) && next.getNext() != null && next.getNext().getOpcode() == ARETURN) {
+                                InsnList toAdd = new InsnList();
+                                toAdd.add(new VarInsnNode(ALOAD, 0));
+                                toAdd.add(new FieldInsnNode(GETFIELD, "appeng/helpers/DualityInterface", "iHost", "Lappeng/helpers/IInterfaceHost;"));
+                                toAdd.add(new MethodInsnNode(INVOKESTATIC, interfaceNamesClass, "getMachineName",
+                                        "(Ljava/lang/String;Lappeng/helpers/IInterfaceHost;)Ljava/lang/String;", false));
+                                m.instructions.insert(next, toAdd);
+                                m.maxStack = Math.max(m.maxStack, 2);
+                                done++;
+                            }
+                        }
+                    }
+                    if (done == 0) {
+                        mainLogger.warn("Failed to transform {}, interfaces at gas machines have no name in the interface terminal.", dualityInterfaceClass);
                     }
                 }
             });
