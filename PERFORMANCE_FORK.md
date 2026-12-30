@@ -51,6 +51,13 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Turbine blades and boiler heat (10.0.5.2232)
+
+- The blades of a turbine turn whenever steam flows. A flow below 0.1% of the maximum was not sent to the client, and slightly higher ones were too slow to see. The slowest rotation is now 2% of the full speed (V10 has no such minimum, it stops the turbine at low flow).
+- The rotation belongs to the turbine that is drawn. Before, a shared map was cleared when a structure formed again or a world unloaded, and the blades stopped until the flow changed.
+- Fixes the rotation of rotors that do not know their position yet (not a number), and one that restarted with every update.
+- Config files made before July 2026 kept `SuperheatingHeatTransfer=10000` and `MaxEnergyPerSteam=100`, with which a superheating element boils 20 mB/t instead of the 320000 mB/t of V10. Both are updated once if they still have the old default.
+
 ## Outputs of multiblocks (10.0.5.2231)
 
 - Import buses of AE2 and its addons sleep when a port offers nothing for a moment, for example while the structure is not formed, and only wake up when a neighbor changes. Ports of the fission reactor, boiler and SPS now tell their neighbors when the mode changes, and again (after 1 to 20 seconds) while nobody takes the output.

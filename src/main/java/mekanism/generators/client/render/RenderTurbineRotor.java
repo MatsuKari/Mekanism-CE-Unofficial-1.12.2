@@ -3,7 +3,6 @@ package mekanism.generators.client.render;
 import mekanism.common.Mekanism;
 import mekanism.common.config.MekanismConfig;
 import mekanism.generators.client.model.ModelTurbine;
-import mekanism.generators.common.content.turbine.SynchronizedTurbineData;
 import mekanism.generators.common.tile.turbine.TileEntityTurbineRotor;
 import mekanism.generators.common.util.MekanismGeneratorUtils;
 import mekanism.generators.common.util.MekanismGeneratorUtils.ResourceType;
@@ -17,6 +16,10 @@ public class RenderTurbineRotor extends TileEntitySpecialRenderer<TileEntityTurb
 
     private static final float BASE_SPEED = 512F;
     public static boolean internalRender = false;
+    /**
+     * Rotation of the turbine that is drawing its rotors, only valid during {@link #internalRender}.
+     */
+    public static float turbineRotation;
     private ModelTurbine model = new ModelTurbine();
 
     @Override
@@ -36,13 +39,9 @@ public class RenderTurbineRotor extends TileEntitySpecialRenderer<TileEntityTurb
         bindTexture(MekanismGeneratorUtils.getResource(ResourceType.RENDER, "Turbine.png"));
 
         int baseIndex = tileEntity.getPosition() * 2;
-        float rotateSpeed = 0.0F;
+        float rotateSpeed = internalRender ? turbineRotation : 0;
 
-        if (tileEntity.getMultiblock() != null && SynchronizedTurbineData.clientRotationMap.containsKey(tileEntity.getMultiblock())) {
-            rotateSpeed = SynchronizedTurbineData.clientRotationMap.get(tileEntity.getMultiblock());
-        }
-
-        if (!Mekanism.proxy.isPaused() && MekanismConfig.current().client.windGeneratorRotating.val()) {
+        if (baseIndex >= 0 && !Mekanism.proxy.isPaused() && MekanismConfig.current().client.windGeneratorRotating.val()) {
             tileEntity.rotationLower = (tileEntity.rotationLower + rotateSpeed * BASE_SPEED * (1F / (float) (baseIndex + 1))) % 360;
             tileEntity.rotationUpper = (tileEntity.rotationUpper + rotateSpeed * BASE_SPEED * (1F / (float) (baseIndex + 2))) % 360;
         }

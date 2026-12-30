@@ -47,6 +47,15 @@ public abstract class BaseConfig {
     }
 
     /**
+     * Replaces the value of an existing config file only while it still is the old default.
+     */
+    protected static void updateDefault(Configuration config, String category, String key, double oldDefault, String newDefault) {
+        if (config.hasKey(category, key) && config.getCategory(category).get(key).getDouble() == oldDefault) {
+            config.getCategory(category).get(key).set(newDefault);
+        }
+    }
+
+    /**
      * Saves all options to the network buffer
      *
      * @param config buffer to save to

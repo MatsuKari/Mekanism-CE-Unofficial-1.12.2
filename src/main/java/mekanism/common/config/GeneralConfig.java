@@ -8,6 +8,8 @@ import mekanism.common.tier.GasTankTier;
 import mekanism.common.util.UnitDisplayUtils.EnergyType;
 import mekanism.common.util.UnitDisplayUtils.TempType;
 
+import net.minecraftforge.common.config.Configuration;
+
 import java.util.EnumMap;
 
 /**
@@ -369,6 +371,26 @@ public class GeneralConfig extends BaseConfig {
     public final IntSetOption defaultAmbientDimBlacklist = new IntSetOption(this, "defaultAmbientDimBlacklist", new int[]{}, "Default dimension gas collection recipe where the environmental collector does not work").setRequiresGameRestart();
 
     public final BooleanOption EnableDefaultAllAddAmbientGas = new BooleanOption(this, "EnableDefaultAllAddAmbientGas", true, "Enable the recipe to register the default environment collector for all dimensions").setRequiresGameRestart();
+
+    /**
+     * Existing config files contain the values of 1.12, with them a superheating element boils 20 mB/t instead of the 320000 mB/t
+     * of V10. The formula of the boiler already follows V10. Runs once and leaves changed values alone.
+     */
+    private void updateBoilerHeat(Configuration config) {
+        String category = superheatingHeatTransfer.category();
+        boolean updated = config.hasKey(category, "BoilerHeatOfV10");
+        config.get(category, "BoilerHeatOfV10", true, "Internal, marks that the heat values of the boiler were updated to the values of V10. Do not change.");
+        if (!updated) {
+            updateDefault(config, category, "SuperheatingHeatTransfer", 10000, "1.6E7");
+            updateDefault(config, category, "MaxEnergyPerSteam", 100, "10.0");
+        }
+    }
+
+    @Override
+    public void load(Configuration config) {
+        updateBoilerHeat(config);
+        super.load(config);
+    }
 
     @Override
     public String getCategory() {

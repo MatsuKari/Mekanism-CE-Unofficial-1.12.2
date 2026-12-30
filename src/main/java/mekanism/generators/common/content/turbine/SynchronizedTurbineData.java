@@ -23,6 +23,10 @@ public class SynchronizedTurbineData extends SynchronizedData<SynchronizedTurbin
     }
 
     public static final float ROTATION_THRESHOLD = 0.001F;
+    /**
+     * Slowest rotation of a turbine with flowing steam. The flow of a large turbine can be a very small part of its maximum, the blades would look stopped.
+     */
+    public static final float MIN_ROTATION = 0.02F;
     public static Map<String, Float> clientRotationMap = new Object2ObjectOpenHashMap<>();
 
     @Nullable

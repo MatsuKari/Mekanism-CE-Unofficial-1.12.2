@@ -153,12 +153,6 @@ public class GeneratorsConfig extends BaseConfig {
         }
     }
 
-    private static void updateDefault(Configuration config, String category, String key, double oldDefault, String newDefault) {
-        if (config.hasKey(category, key) && config.getCategory(category).get(key).getDouble() == oldDefault) {
-            config.getCategory(category).get(key).set(newDefault);
-        }
-    }
-
     @Override
     public void load(Configuration config) {
         updateTurbineFlow(config);

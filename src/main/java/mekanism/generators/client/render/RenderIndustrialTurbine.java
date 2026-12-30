@@ -37,6 +37,7 @@ public class RenderIndustrialTurbine extends TileEntitySpecialRenderer<TileEntit
         boolean glChanged = false;
         if (tileEntity.clientHasStructure && tileEntity.isRendering && tileEntity.structure != null && tileEntity.structure.complex != null) {
             RenderTurbineRotor.internalRender = true;
+            RenderTurbineRotor.turbineRotation = tileEntity.structure.clientRotation;
             Coord4D coord = tileEntity.structure.complex;
 
             while (true) {

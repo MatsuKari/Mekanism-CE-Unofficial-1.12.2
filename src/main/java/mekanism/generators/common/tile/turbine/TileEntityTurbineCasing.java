@@ -88,7 +88,7 @@ public class TileEntityTurbineCasing extends TileEntityMultiblock<SynchronizedTu
                     structure.shrinkSteamStack((int) Math.min(amount, Math.max(amount / 50, (long) structure.lastSteamInput * 2)));
                 }
 
-                float newRotation = (float) flowRate;
+                float newRotation = flowRate > 0 ? Math.max((float) flowRate, SynchronizedTurbineData.MIN_ROTATION) : 0;
                 boolean needsRotationUpdate = false;
 
                 if (Math.abs(newRotation - structure.clientRotation) > SynchronizedTurbineData.ROTATION_THRESHOLD) {
