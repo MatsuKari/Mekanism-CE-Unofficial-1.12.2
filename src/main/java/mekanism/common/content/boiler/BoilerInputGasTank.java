@@ -36,6 +36,6 @@ public class BoilerInputGasTank extends BoilerGasTank {
         if (multiblock.structure == null) {
             return 0;
         }
-        return multiblock.isRemote() ? multiblock.clientWaterCapacity : multiblock.structure.getInputGasCapacity();
+        return multiblock.isRemote() ? multiblock.clientInputGasCapacity : multiblock.structure.getInputGasCapacity();
     }
 }

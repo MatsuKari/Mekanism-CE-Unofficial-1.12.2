@@ -50,6 +50,8 @@ public class TileEntityBoilerCasing extends TileEntityMultiblock<SynchronizedBoi
      */
     public int clientWaterCapacity;
     public int clientSteamCapacity;
+    public int clientInputGasCapacity;
+    public int clientOutputGasCapacity;
 
     public float prevWaterScale;
 
@@ -256,6 +258,8 @@ public class TileEntityBoilerCasing extends TileEntityMultiblock<SynchronizedBoi
         if (structure != null) {
             data.add(structure.getWaterCapacity());
             data.add(structure.getSteamCapacity());
+            data.add(structure.getInputGasCapacity());
+            data.add(structure.getOutputGasCapacity());
             data.add(HeatAPI.isFinite(structure.lastEnvironmentLoss) ?
                     Math.max(0, Math.min(HeatAPI.MAX_HEAT, structure.lastEnvironmentLoss)) : 0);
             data.add(structure.lastBoilRate);
@@ -342,6 +346,8 @@ public class TileEntityBoilerCasing extends TileEntityMultiblock<SynchronizedBoi
             if (clientHasStructure) {
                 clientWaterCapacity = Math.max(0, dataStream.readInt());
                 clientSteamCapacity = Math.max(0, dataStream.readInt());
+                clientInputGasCapacity = Math.max(0, dataStream.readInt());
+                clientOutputGasCapacity = Math.max(0, dataStream.readInt());
                 double environmentLoss = dataStream.readDouble();
                 structure.lastEnvironmentLoss = HeatAPI.isFinite(environmentLoss) ?
                         Math.max(0, Math.min(HeatAPI.MAX_HEAT, environmentLoss)) : 0;

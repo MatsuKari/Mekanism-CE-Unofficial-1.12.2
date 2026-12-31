@@ -167,3 +167,9 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   is available from the start, because the advancement that unlocks it does not exist in 1.12.
   - The robit models are "Model by CyanideX" and "Model by CyanideX, Modified by agnor99". The credits are in the files under
     `assets/mekanism/models/robit`.
+
+## Coolant gauges of the boiler (10.0.5.2237)
+
+- The two coolant gauges of the boiler screen use the limits of the coolant tanks. They used the limits of the water and
+  steam tanks, so the heated coolant looked full at 1/16 and the cooled coolant at 62.5% of the real limit. Only the
+  screen was wrong, the tanks already accepted gas up to the real limit.
