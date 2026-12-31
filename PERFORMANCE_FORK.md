@@ -51,6 +51,10 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Larger tanks of the Solar Neutron Activator (10.0.5.2236)
+
+- The input tank holds 200,000 mB and the output tank 20,000 mB, both held 10,000 mB (the size in V10). Interfaces of AE2 only push a pattern when all of it fits, so one with 100,000 mB of nuclear waste for 10,000 mB of polonium was never sent, and a few mB left in the tank also stopped one with 10,000 mB.
+
 ## Turbine production as before (10.0.5.2235)
 
 - The turbine makes 100 J per mB of steam again (new option `TurbineEnergyPerSteam`), and its steam flow is back to the values before 10.0.5.2231. The largest turbine makes 220.8 MRF per tick again, not 44.16 MRF. Config files changed by 10.0.5.2231 to 10.0.5.2234 are put back once, values changed by hand stay.

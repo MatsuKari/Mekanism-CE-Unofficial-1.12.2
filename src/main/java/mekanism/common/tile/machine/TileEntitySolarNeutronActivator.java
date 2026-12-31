@@ -60,6 +60,11 @@ public class TileEntitySolarNeutronActivator extends TileEntityContainerBlock im
         IRecipeLookupHandler<SolarNeutronRecipe> {
 
     public static final int MAX_GAS = 10000;
+    /**
+     * AE2 interfaces only push a pattern when all of it fits into the tank, and the waste recipe takes ten times more gas than it gives.
+     */
+    public static final int MAX_INPUT_GAS = 20 * MAX_GAS;
+    public static final int MAX_OUTPUT_GAS = 2 * MAX_GAS;
     private final RecipeCacheLookupMonitor<SolarNeutronRecipe> recipeCacheLookupMonitor = new RecipeCacheLookupMonitor<>(this);
     public BasicGasTank inputTank;
     public BasicGasTank outputTank;
@@ -128,14 +133,14 @@ public class TileEntitySolarNeutronActivator extends TileEntityContainerBlock im
 
     private BasicGasTank getOrCreateInputTank() {
         if (inputTank == null) {
-            inputTank = BasicGasTank.input(MAX_GAS, gas -> RecipeHandler.Recipe.SOLAR_NEUTRON_ACTIVATOR.containsRecipe(gas), recipeCacheLookupMonitor);
+            inputTank = BasicGasTank.input(MAX_INPUT_GAS, gas -> RecipeHandler.Recipe.SOLAR_NEUTRON_ACTIVATOR.containsRecipe(gas), recipeCacheLookupMonitor);
         }
         return inputTank;
     }
 
     private BasicGasTank getOrCreateOutputTank() {
         if (outputTank == null) {
-            outputTank = BasicGasTank.output(MAX_GAS, this::onRecipeOutputContentsChanged);
+            outputTank = BasicGasTank.output(MAX_OUTPUT_GAS, this::onRecipeOutputContentsChanged);
         }
         return outputTank;
     }
