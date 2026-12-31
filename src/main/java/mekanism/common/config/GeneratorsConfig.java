@@ -37,14 +37,17 @@ public class GeneratorsConfig extends BaseConfig {
     public final IntOption turbineBladesPerCoil = new IntOption(this, "TurbineBladesPerCoil", 4,
             "The number of blades on each turbine coil per blade applied.");
 
-    public final DoubleOption turbineVentGasFlow = new DoubleOption(this, "TurbineVentGasFlow", 32000D,
+    public final DoubleOption turbineVentGasFlow = new DoubleOption(this, "TurbineVentGasFlow", 16000D,
             "The rate at which steam is vented into the turbine.");
 
-    public final DoubleOption turbineDisperserGasFlow = new DoubleOption(this, "TurbineDisperserGasFlow", 1280D,
+    public final DoubleOption turbineDisperserGasFlow = new DoubleOption(this, "TurbineDisperserGasFlow", 640D,
             "The rate at which steam is dispersed into the turbine.");
 
-    public final IntOption condenserRate = new IntOption(this, "TurbineCondenserFlowRate", 64000,
+    public final IntOption condenserRate = new IntOption(this, "TurbineCondenserFlowRate", 32000,
             "The rate at which steam is condensed in the turbine.");
+
+    public final DoubleOption turbineEnergyPerSteam = new DoubleOption(this, "TurbineEnergyPerSteam", 100D,
+            "Energy (Joules) that a turbine with the maximum number of blades makes from each mB of steam. Mekanism 10 uses 10.", 0, 1E9);
 
     public final DoubleOption energyPerFusionFuel = new DoubleOption(this, "EnergyPerFusionFuel", 10_000_000D,
             "Affects the Injection Rate, Max Temp, and Ignition Temp.", 0D, Integer.MAX_VALUE);
@@ -139,23 +142,22 @@ public class GeneratorsConfig extends BaseConfig {
             GeneratorType::getGeneratorsForConfig, GeneratorType::getBlockName);
 
     /**
-     * Existing config files contain the values of 1.12, which are half of the ones of V10. The boiler and the fission reactor
-     * already follow V10, so the turbine could not keep up with them. Runs once and leaves changed values alone.
+     * 10.0.5.2231 to 10.0.5.2234 doubled the steam flow of the turbine in existing config files and left a marker. Puts the previous
+     * values back once and removes the marker, changed values are left alone.
      */
-    private void updateTurbineFlow(Configuration config) {
+    private void restoreTurbineFlow(Configuration config) {
         String category = turbineVentGasFlow.category();
-        boolean updated = config.hasKey(category, "TurbineFlowOfV10");
-        config.get(category, "TurbineFlowOfV10", true, "Internal, marks that the steam flow of the turbine was updated to the values of V10. Do not change.");
-        if (!updated) {
-            updateDefault(config, category, "TurbineVentGasFlow", 16000, "32000.0");
-            updateDefault(config, category, "TurbineDisperserGasFlow", 640, "1280.0");
-            updateDefault(config, category, "TurbineCondenserFlowRate", 32000, "64000");
+        if (config.hasKey(category, "TurbineFlowOfV10")) {
+            updateDefault(config, category, "TurbineVentGasFlow", 32000, "16000.0");
+            updateDefault(config, category, "TurbineDisperserGasFlow", 1280, "640.0");
+            updateDefault(config, category, "TurbineCondenserFlowRate", 64000, "32000");
+            config.getCategory(category).remove("TurbineFlowOfV10");
         }
     }
 
     @Override
     public void load(Configuration config) {
-        updateTurbineFlow(config);
+        restoreTurbineFlow(config);
         super.load(config);
         validate();
     }

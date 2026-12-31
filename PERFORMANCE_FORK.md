@@ -51,6 +51,12 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Turbine production as before (10.0.5.2235)
+
+- The turbine makes 100 J per mB of steam again (new option `TurbineEnergyPerSteam`), and its steam flow is back to the values before 10.0.5.2231. The largest turbine makes 220.8 MRF per tick again, not 44.16 MRF. Config files changed by 10.0.5.2231 to 10.0.5.2234 are put back once, values changed by hand stay.
+- This differs from Mekanism 10 on purpose. The boiler and the fission reactor keep the heat values of V10 (`MaxEnergyPerSteam=10`), so the same heat gives ten times the energy it gives in V10.
+- A full energy buffer still does not stop the steam.
+
 ## Faster laser amplifiers (10.0.5.2234)
 
 - A laser that points at a Laser Amplifier sends up to 2,500,000 J (1,000,000 FE) per tick more into it, as far as it has the power. Before, a laser only sent 5,000 J (2,000 FE) per tick, and 400,000,000 FE took one laser almost three hours. The energy is taken from the laser, nothing is free.

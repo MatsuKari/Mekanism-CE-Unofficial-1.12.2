@@ -80,7 +80,7 @@ public class GuiTurbineStats extends GuiMekanismTile<TileEntityTurbineCasing, Co
     }
 
     private double getEnergyMultiplier(SynchronizedTurbineData data) {
-        return (MekanismConfig.current().general.maxEnergyPerSteam.val() / TurbineUpdateProtocol.MAX_BLADES) *
+        return (MekanismConfig.current().generators.turbineEnergyPerSteam.val() / TurbineUpdateProtocol.MAX_BLADES) *
                 Math.min(data.blades, data.coils * MekanismConfig.current().generators.turbineBladesPerCoil.val());
     }
 

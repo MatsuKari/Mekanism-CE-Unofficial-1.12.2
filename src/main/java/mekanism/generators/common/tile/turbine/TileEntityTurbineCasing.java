@@ -62,7 +62,7 @@ public class TileEntityTurbineCasing extends TileEntityMultiblock<SynchronizedTu
                 double flowRate = 0;
 
                 if (stored > 0) {
-                    double energyMultiplier = (MekanismConfig.current().general.maxEnergyPerSteam.val() / TurbineUpdateProtocol.MAX_BLADES) *
+                    double energyMultiplier = (MekanismConfig.current().generators.turbineEnergyPerSteam.val() / TurbineUpdateProtocol.MAX_BLADES) *
                             Math.min(structure.blades, structure.coils * MekanismConfig.current().generators.turbineBladesPerCoil.val());
                     double rate = structure.lowerVolume * (structure.getDispersers() * MekanismConfig.current().generators.turbineDisperserGasFlow.val());
                     rate = Math.min(rate, structure.vents * MekanismConfig.current().generators.turbineVentGasFlow.val());
