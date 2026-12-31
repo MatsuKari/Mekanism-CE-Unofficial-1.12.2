@@ -341,7 +341,7 @@ public class BlockStateMachine extends ExtendedBlockState {
                 case SEISMIC_VIBRATOR -> MekanismConfig.current().storage.seismicVibrator.val();
                 case PRESSURIZED_REACTION_CHAMBER -> MekanismConfig.current().storage.pressurizedReactionBase.val();
                 case FLUIDIC_PLENISHER -> MekanismConfig.current().storage.fluidicPlenisher.val();
-                case LASER -> MekanismConfig.current().storage.laser.val();
+                case LASER -> TileEntityLaser.getEnergyStorage();
                 case FORMULAIC_ASSEMBLICATOR -> MekanismConfig.current().storage.formulaicAssemblicator.val();
                 /**
                  * Add Start

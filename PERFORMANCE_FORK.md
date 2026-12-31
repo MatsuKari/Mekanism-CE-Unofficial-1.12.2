@@ -51,6 +51,12 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   items that exist in 1.12.2. The recipes that only this mod has are still there.
 - The polonium per antimatter and the energy of the SPS are now config options.
 
+## Faster laser amplifiers (10.0.5.2234)
+
+- A laser that points at a Laser Amplifier sends up to 2,500,000 J (1,000,000 FE) per tick more into it, as far as it has the power. Before, a laser only sent 5,000 J (2,000 FE) per tick, and 400,000,000 FE took one laser almost three hours. The energy is taken from the laser, nothing is free.
+- Digging speed, damage and all other targets of a laser stay the same. The energy storage of the laser is larger, to keep up.
+- Config option `LaserAmplifierCharging` in the usage category, 0 turns it off.
+
 ## Gas machines in the interface terminals of AE2 (10.0.5.2233)
 
 - AE2 names an interface after the machine it faces, but only looks for item inventories. Interfaces (also dual, trio and other interfaces that use the AE2 code) at a side that only takes gas or fluid were listed as "Nothing". They now have the name of the machine in the Interface Terminal, the Wireless Interface Terminal and the Wireless Universal Terminal.

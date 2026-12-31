@@ -75,6 +75,9 @@ public class UsageConfig extends BaseConfig {
     public final DoubleOption laser = new DoubleOption(this, "LaserUsage", 5000D,
             "Energy per operation tick (Joules).");
 
+    public final DoubleOption laserAmplifierCharging = new DoubleOption(this, "LaserAmplifierCharging", 2_500_000D,
+            "Additional energy per tick (Joules) that a laser with enough power sends into a Laser Amplifier it points at. Does not change digging, damage or other targets. 0 to disable.", 0, 1E12);
+
     public final DoubleOption heavyWaterElectrolysis = new DoubleOption(this, "HeavyWaterElectrolysisUsage", 800D,
             "Energy needed for one [recipe unit] of heavy water production (Joules).");
 

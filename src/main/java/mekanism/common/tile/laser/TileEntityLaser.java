@@ -24,8 +24,30 @@ public class TileEntityLaser extends TileEntityEffectsBlock {
     public double diggingProgress;
 
     public TileEntityLaser() {
-        super("machine.laser", "Laser", MekanismConfig.current().storage.laser.val());
+        super("machine.laser", "Laser", getEnergyStorage());
         initializeInventorySlots();
+    }
+
+    /**
+     * Energy storage of a laser, large enough to charge a laser amplifier at full speed every tick.
+     */
+    public static double getEnergyStorage() {
+        return Math.max(MekanismConfig.current().storage.laser.val(), 2 * (MekanismConfig.current().usage.laser.val() + MekanismConfig.current().usage.laserAmplifierCharging.val()));
+    }
+
+    /**
+     * Sends additional energy into a laser amplifier that was hit by the beam, without affecting entities or blocks in the way.
+     */
+    private void chargeAmplifier(TileEntity target, EnumFacing side) {
+        if (target instanceof TileEntityLaserAmplifier amplifier) {
+            double charge = Math.min(MekanismConfig.current().usage.laserAmplifierCharging.val(), amplifier.getMaxEnergy() - amplifier.getEnergy());
+            if (charge > 0) {
+                charge = getMainEnergyContainer().extract(charge, Action.EXECUTE, AutomationType.INTERNAL);
+                if (charge > 0) {
+                    amplifier.receiveLaserEnergy(charge, side);
+                }
+            }
+        }
     }
 
     @Override
@@ -78,6 +100,9 @@ public class TileEntityLaser extends TileEntityEffectsBlock {
                 }
             }
             getMainEnergyContainer().extract(firing, Action.EXECUTE, AutomationType.INTERNAL);
+            if (hitCoord != null) {
+                chargeAmplifier(hitCoord.getTileEntity(world), info.movingPos.sideHit);
+            }
         } else {
             setActive(false);
             diggingProgress = 0;
