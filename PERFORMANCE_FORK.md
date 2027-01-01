@@ -182,3 +182,12 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
 - The SPS accepts Reactor Glass as well as Structural Glass, like in Mekanism 10.
 - The SPS notices by itself when a block in its middle was the last thing that kept it from forming.
 - Placing or breaking Reactor Glass that only touches other glass updates the fission reactor and the SPS.
+
+## Storage buses on the QIO dashboard (10.0.5.2239)
+
+- The ME Storage Bus, the ME Fluid Storage Bus and the ME Gas Storage Bus (Mekanism Energistics) use the QIO frequency of a
+  dashboard when they are placed on its back, like Applied Mekanistics does for Mekanism 10. Before, this needed
+  MekanismCeu-AE-Upgrade, and without it an ME network did not see the QIO at all. The code comes from that mod, see
+  [LICENSE.md](LICENSE.md). With both mods installed, the dashboard is still only counted once.
+- A bus that was placed before the dashboard had a frequency works as soon as the frequency is chosen.
+- The security of the dashboard and of the frequency applies to the owner of the ME network.

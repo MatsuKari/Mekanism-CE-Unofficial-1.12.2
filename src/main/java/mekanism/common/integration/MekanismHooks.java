@@ -12,6 +12,7 @@ import mekanism.common.*;
 import mekanism.common.block.states.BlockStateTransmitter.TransmitterType;
 import mekanism.common.integration.actuallyadditions.ActuallyAdditionsSeed;
 import mekanism.common.integration.appliedenergistics.DualInterfaceGasHandler;
+import mekanism.common.integration.appliedenergistics.qio.QIOStorageBridge;
 import mekanism.common.integration.computer.CCPeripheral;
 import mekanism.common.integration.computer.OCDriver;
 import mekanism.common.integration.crafttweaker.CrafttweakerIntegration;
@@ -132,6 +133,13 @@ public final class MekanismHooks {
         AE2SLoaded = Loader.isModLoaded(AE2S_MOD_ID);
         // AppliedCompatibility exposes the legacy AE2 mod ID while bridging AE2S, so AE2S must take precedence.
         AE2Loaded = !AE2SLoaded && Loader.isModLoaded(APPLIED_ENERGISTICS_2_MOD_ID);
+        if (AE2Loaded) {
+            try {
+                QIOStorageBridge.register();
+            } catch (LinkageError e) {
+                Mekanism.logger.warn("The installed AE2 version does not support storage buses on the QIO dashboard: {}", e.toString());
+            }
+        }
         if (AE2Loaded && Loader.isModLoaded(MEKANISM_ENERGISTICS_MOD_ID)) {
             try {
                 DualInterfaceGasHandler.register();
