@@ -328,9 +328,7 @@ public class TileEntityTurbineValve extends TileEntityTurbineCasing implements m
                     return new Object[]{structure.clientFlow};
                 }
                 case 3 -> {
-                    double rate = structure.lowerVolume * (structure.clientDispersers * MekanismConfig.current().generators.turbineDisperserGasFlow.val());
-                    rate = Math.min(rate, structure.vents * MekanismConfig.current().generators.turbineVentGasFlow.val());
-                    return new Object[]{rate};
+                    return new Object[]{structure.getMaxFlow(structure.clientDispersers)};
                 }
                 case 4 -> {
                     return new Object[]{structure.lastSteamInput};

@@ -1,5 +1,6 @@
 package mekanism.generators.common.content.turbine;
 
+import mekanism.api.math.MathUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
@@ -70,7 +71,23 @@ public class SynchronizedTurbineData extends SynchronizedData<SynchronizedTurbin
     }
 
     public int getVentWaterCapacity() {
-        return condensers * MekanismConfig.current().generators.condenserRate.val();
+        return MathUtils.clampToInt(condensers * (double) MekanismConfig.current().generators.condenserRate.val() *
+                MekanismConfig.current().generators.turbineSteamFlowMultiplier.val());
+    }
+
+    /**
+     * Steam per tick that makes the maximum amount of energy.
+     */
+    public double getProductiveFlow(int dispersers) {
+        double rate = lowerVolume * (dispersers * MekanismConfig.current().generators.turbineDisperserGasFlow.val());
+        return Math.min(rate, vents * MekanismConfig.current().generators.turbineVentGasFlow.val());
+    }
+
+    /**
+     * Steam per tick that a full turbine takes. What is above the productive flow only turns into water.
+     */
+    public double getMaxFlow(int dispersers) {
+        return getProductiveFlow(dispersers) * MekanismConfig.current().generators.turbineSteamFlowMultiplier.val();
     }
 
     public int getSteamAmount() {

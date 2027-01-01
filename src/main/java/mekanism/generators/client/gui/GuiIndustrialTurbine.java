@@ -143,7 +143,7 @@ public class GuiIndustrialTurbine extends GuiMekanismTile<TileEntityTurbineCasin
     }
 
     private double getProductionRate(SynchronizedTurbineData data) {
-        return data.clientFlow * getEnergyMultiplier(data);
+        return Math.min(data.clientFlow, data.getProductiveFlow(data.clientDispersers)) * getEnergyMultiplier(data);
     }
 
     private double getEnergyMultiplier(SynchronizedTurbineData data) {
@@ -152,7 +152,6 @@ public class GuiIndustrialTurbine extends GuiMekanismTile<TileEntityTurbineCasin
     }
 
     private double getMaxFlowRate(SynchronizedTurbineData data) {
-        return Math.min(data.lowerVolume * data.clientDispersers * MekanismConfig.current().generators.turbineDisperserGasFlow.val(),
-                data.vents * MekanismConfig.current().generators.turbineVentGasFlow.val());
+        return data.getMaxFlow(data.clientDispersers);
     }
 }

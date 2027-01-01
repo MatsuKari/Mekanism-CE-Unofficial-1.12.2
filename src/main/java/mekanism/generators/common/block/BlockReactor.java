@@ -104,6 +104,9 @@ public abstract class BlockReactor extends Block implements ITileEntityProvider 
             if (tileEntity instanceof TileEntityBasicBlock block) {
                 block.onNeighborChange(neighborBlock);
             }
+            if (tileEntity instanceof TileEntityReactorGlass glass) {
+                glass.updateConnectedStructure(neighborPos);
+            }
         }
     }
 

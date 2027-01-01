@@ -38,6 +38,7 @@ import java.util.Queue;
 public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSData> {
 
     private static final double RENDER_EFFECT_EXPANSION = 1D;
+    private static final int FORMATION_RETRY_INTERVAL = 200;
     private final SoundEvent soundEvent = new SoundEvent(new ResourceLocation(Mekanism.MODID, "tile.machine.sps"));
 
     @SideOnly(Side.CLIENT)
@@ -108,6 +109,10 @@ public class TileEntitySPSCasing extends TileEntityMultiblock<SynchronizedSPSDat
     public void onUpdateServer() {
         super.onUpdateServer();
         if (structure == null) {
+            //Blocks in the middle do not touch the shell, so nothing tells it when they change
+            if ((ticker + (pos.hashCode() & 0x7FFFFFFF) % FORMATION_RETRY_INTERVAL) % FORMATION_RETRY_INTERVAL == 0) {
+                doUpdate();
+            }
             syncSoundState();
             return;
         }

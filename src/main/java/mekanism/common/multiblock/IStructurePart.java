@@ -40,6 +40,13 @@ public interface IStructurePart {
     }
 
     /**
+     * Whether this block is glass that every multiblock without a reactor in its name accepts in its walls, like the reactor glass of Mekanism 10.
+     */
+    default boolean isUniversalGlass() {
+        return false;
+    }
+
+    /**
      * Whether the tile next to this block may belong to the same structure.
      */
     default boolean connectsTo(TileEntity neighbor) {

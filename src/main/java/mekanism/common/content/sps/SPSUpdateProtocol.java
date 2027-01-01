@@ -4,6 +4,7 @@ import mekanism.api.Coord4D;
 import mekanism.common.Mekanism;
 import mekanism.common.MekanismLang;
 import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
+import mekanism.common.multiblock.IStructurePart;
 import mekanism.common.multiblock.IStructuralMultiblock;
 import mekanism.common.multiblock.MultiblockCache;
 import mekanism.common.multiblock.MultiblockManager;
@@ -42,6 +43,18 @@ public class SPSUpdateProtocol extends UpdateProtocol<SynchronizedSPSData> {
     protected boolean isValidFrame(int x, int y, int z) {
         BasicBlockType type = BasicBlockType.get(pointer.getWorld().getBlockState(new net.minecraft.util.math.BlockPos(x, y, z)));
         return type == BasicBlockType.SPS_CASING || type == BasicBlockType.SPS_PORT || type == BasicBlockType.STRUCTURAL_GLASS;
+    }
+
+    @Override
+    public boolean isViableNode(int x, int y, int z) {
+        return super.isViableNode(x, y, z) || isReactorGlass(new BlockPos(x, y, z));
+    }
+
+    /**
+     * Mekanism 10 accepts reactor glass as well as structural glass.
+     */
+    private boolean isReactorGlass(BlockPos pos) {
+        return isLoaded(pos) && pointer.getWorld().getTileEntity(pos) instanceof IStructurePart part && part.isUniversalGlass();
     }
 
     @Override
@@ -143,8 +156,8 @@ public class SPSUpdateProtocol extends UpdateProtocol<SynchronizedSPSData> {
                         BasicBlockType type = BasicBlockType.get(pointer.getWorld().getBlockState(new BlockPos(x, y, z)));
                         boolean isCasing = type == BasicBlockType.SPS_CASING;
                         boolean isPort = type == BasicBlockType.SPS_PORT;
-                        boolean isStructuralGlass = type == BasicBlockType.STRUCTURAL_GLASS;
-                        if ((isCasing || isPort || requirement == 2 && isStructuralGlass) && !isViableNode(x, y, z)) {
+                        boolean isGlass = type == BasicBlockType.STRUCTURAL_GLASS || requirement == 2 && isReactorGlass(pos.getPos());
+                        if ((isCasing || isPort || requirement == 2 && isGlass) && !isViableNode(x, y, z)) {
                             pointer.requestCacheRetry();
                             return null;
                         }
@@ -154,7 +167,7 @@ public class SPSUpdateProtocol extends UpdateProtocol<SynchronizedSPSData> {
                             }
                             structure.locations.add(pos);
                         } else if (requirement == 2) {
-                            if (!isCasing && !isPort && !isStructuralGlass) {
+                            if (!isCasing && !isPort && !isGlass) {
                                 return null;
                             }
                             structure.locations.add(pos);
@@ -259,7 +272,7 @@ public class SPSUpdateProtocol extends UpdateProtocol<SynchronizedSPSData> {
         if (type == BasicBlockType.SPS_CASING) {
             return true;
         }
-        return (type == BasicBlockType.SPS_PORT || type == BasicBlockType.STRUCTURAL_GLASS) &&
+        return (type == BasicBlockType.SPS_PORT || type == BasicBlockType.STRUCTURAL_GLASS || isReactorGlass(pos)) &&
                 getRequirement(pos.getX(), pos.getY(), pos.getZ(), min.getX(), max.getX(), min.getY(), max.getY(), min.getZ(), max.getZ()) == 2;
     }
 

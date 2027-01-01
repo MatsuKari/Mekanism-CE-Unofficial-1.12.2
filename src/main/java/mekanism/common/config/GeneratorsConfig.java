@@ -49,6 +49,10 @@ public class GeneratorsConfig extends BaseConfig {
     public final DoubleOption turbineEnergyPerSteam = new DoubleOption(this, "TurbineEnergyPerSteam", 100D,
             "Energy (Joules) that a turbine with the maximum number of blades makes from each mB of steam. Mekanism 10 uses 10.", 0, 1E9);
 
+    public final DoubleOption turbineSteamFlowMultiplier = new DoubleOption(this, "TurbineSteamFlowMultiplier", 2D,
+            "How much steam a turbine can take and condense, as a multiple of TurbineVentGasFlow, TurbineDisperserGasFlow and TurbineCondenserFlowRate. "
+                    + "Steam above those rates is turned into water without making more energy. 2 = the flow of Mekanism 10, 1 = no additional flow.", 1D, 1_000D);
+
     public final DoubleOption energyPerFusionFuel = new DoubleOption(this, "EnergyPerFusionFuel", 10_000_000D,
             "Affects the Injection Rate, Max Temp, and Ignition Temp.", 0D, Integer.MAX_VALUE);
 

@@ -64,9 +64,8 @@ public class TileEntityTurbineCasing extends TileEntityMultiblock<SynchronizedTu
                 if (stored > 0) {
                     double energyMultiplier = (MekanismConfig.current().generators.turbineEnergyPerSteam.val() / TurbineUpdateProtocol.MAX_BLADES) *
                             Math.min(structure.blades, structure.coils * MekanismConfig.current().generators.turbineBladesPerCoil.val());
-                    double rate = structure.lowerVolume * (structure.getDispersers() * MekanismConfig.current().generators.turbineDisperserGasFlow.val());
-                    rate = Math.min(rate, structure.vents * MekanismConfig.current().generators.turbineVentGasFlow.val());
-
+                    double productiveFlow = structure.getProductiveFlow(structure.getDispersers());
+                    double rate = structure.getMaxFlow(structure.getDispersers());
                     double origRate = rate;
                     //Like in V10 a full energy buffer does not stop the steam, energy that does not fit is lost
                     rate = Math.min(stored, rate) * proportion;
@@ -75,7 +74,7 @@ public class TileEntityTurbineCasing extends TileEntityMultiblock<SynchronizedTu
                     structure.clientFlow = clientFlow;
                     if (clientFlow > 0) {
                         flowRate = rate / origRate;
-                        structure.insert(energyMultiplier * rate, Action.EXECUTE, AutomationType.INTERNAL);
+                        structure.insert(energyMultiplier * Math.min(rate, productiveFlow), Action.EXECUTE, AutomationType.INTERNAL);
                         structure.shrinkSteamStack(clientFlow);
                         structure.setVentWaterStackSize(MathUtils.clampToInt(rate));
                     }

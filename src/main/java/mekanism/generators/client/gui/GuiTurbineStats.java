@@ -68,15 +68,15 @@ public class GuiTurbineStats extends GuiMekanismTile<TileEntityTurbineCasing, Co
             drawScrollingString(new TextComponentString(LangUtils.localize("gui.coils") + ": " + coils + (coils * 4 < blades ? limiting.getFormattedText() : "")),
                     4, 90, TextAlignment.LEFT, titleTextColor(), xSize - 4, 6, false);
             drawScrollingString(new TextComponentString(LangUtils.localize("gui.maxProduction") + ": " +
-                    MekanismUtils.getEnergyDisplay(getMaxFlowRate(data) * getEnergyMultiplier(data))), 0, 104, TextAlignment.LEFT, titleTextColor(), 6, false);
+                    MekanismUtils.getEnergyDisplay(getProductiveFlow(data) * getEnergyMultiplier(data))), 0, 104, TextAlignment.LEFT, titleTextColor(), 6, false);
             drawScrollingString(new TextComponentString(LangUtils.localize("gui.maxWaterOutput") + ": " +
-                    data.condensers * MekanismConfig.current().generators.condenserRate.val() + " mB/t"), 0, 113, TextAlignment.LEFT, titleTextColor(), 6, false);
+                    data.getVentWaterCapacity() + " mB/t"), 0, 113, TextAlignment.LEFT, titleTextColor(), 6, false);
         }
         super.drawForegroundText(mouseX, mouseY);
     }
 
     private double getProductionRate(SynchronizedTurbineData data) {
-        return data.clientFlow * getEnergyMultiplier(data);
+        return Math.min(data.clientFlow, data.getProductiveFlow(data.clientDispersers)) * getEnergyMultiplier(data);
     }
 
     private double getEnergyMultiplier(SynchronizedTurbineData data) {
@@ -84,8 +84,7 @@ public class GuiTurbineStats extends GuiMekanismTile<TileEntityTurbineCasing, Co
                 Math.min(data.blades, data.coils * MekanismConfig.current().generators.turbineBladesPerCoil.val());
     }
 
-    private double getMaxFlowRate(SynchronizedTurbineData data) {
-        return Math.min(data.lowerVolume * data.clientDispersers * MekanismConfig.current().generators.turbineDisperserGasFlow.val(),
-                data.vents * MekanismConfig.current().generators.turbineVentGasFlow.val());
+    private double getProductiveFlow(SynchronizedTurbineData data) {
+        return data.getProductiveFlow(data.clientDispersers);
     }
 }

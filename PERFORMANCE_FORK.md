@@ -173,3 +173,12 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
 - The two coolant gauges of the boiler screen use the limits of the coolant tanks. They used the limits of the water and
   steam tanks, so the heated coolant looked full at 1/16 and the cooled coolant at 62.5% of the real limit. Only the
   screen was wrong, the tanks already accepted gas up to the real limit.
+
+## Steam flow of the turbine and glass of the SPS (10.0.5.2238)
+
+- The turbine takes and condenses as much steam as in Mekanism 10, twice as much as before. The energy did not change: the
+  steam that made the maximum before still makes it, and steam above that only turns into water. The new option
+  `TurbineSteamFlowMultiplier` (2) sets how much more steam it takes, 1 is the previous flow.
+- The SPS accepts Reactor Glass as well as Structural Glass, like in Mekanism 10.
+- The SPS notices by itself when a block in its middle was the last thing that kept it from forming.
+- Placing or breaking Reactor Glass that only touches other glass updates the fission reactor and the SPS.
