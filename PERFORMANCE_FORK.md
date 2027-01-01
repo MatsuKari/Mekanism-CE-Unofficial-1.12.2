@@ -191,3 +191,8 @@ Code, models, textures and sounds come from [Mekanism](https://github.com/mekani
   [LICENSE.md](LICENSE.md). With both mods installed, the dashboard is still only counted once.
 - A bus that was placed before the dashboard had a frequency works as soon as the frequency is chosen.
 - The security of the dashboard and of the frequency applies to the owner of the ME network.
+
+## Essentia storage bus on the QIO dashboard (10.0.5.2240)
+
+- The Essentia Storage Bus of Thaumic Energistics uses the essentia drives of MekanismCeu-QIO-Storage in the same way. The
+  bus itself has to look for other storages, which the fork of Thaumic Energistics by MatsuKari does since version 2.8.1.

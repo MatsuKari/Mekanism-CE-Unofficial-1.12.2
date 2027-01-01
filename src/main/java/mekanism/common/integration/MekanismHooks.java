@@ -90,6 +90,7 @@ public final class MekanismHooks {
     public static final String FOOD_SPOILING_MOD_ID = "foodspoiling";
     public static final String FARMERS_DELIGHT_LEGACY_MOD_ID = "farmersdelight";
     public static final String MEKANISM_ENERGISTICS_MOD_ID = "mekeng";
+    public static final String THAUMIC_ENERGISTICS_MOD_ID = "thaumicenergistics";
     public static final String AE2S_MOD_ID = "ae2";
     private static final String AE2S_ITEM_P2P_TAG = AE2S_MOD_ID + ":p2p_attunements/item_p2p_tunnel";
     private static final String AE2S_FLUID_P2P_TAG = AE2S_MOD_ID + ":p2p_attunements/fluid_p2p_tunnel";

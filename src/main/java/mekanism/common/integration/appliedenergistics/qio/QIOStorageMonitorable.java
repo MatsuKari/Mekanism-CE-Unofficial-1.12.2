@@ -30,6 +30,9 @@ final class QIOStorageMonitorable implements IStorageMonitorable, IQIOStorageLis
     /** Needs the gas channel of Mekanism Energistics. */
     @Nullable
     private final QIOMEMonitor<?> gasMonitor;
+    /** Needs the essentia channel of Thaumic Energistics and the essentia drives of MekanismCeu-QIO-Storage. */
+    @Nullable
+    private final QIOMEMonitor<?> essentiaMonitor;
     private IActionSource actionSource;
     @Nullable
     private UUID requester;
@@ -50,6 +53,7 @@ final class QIOStorageMonitorable implements IStorageMonitorable, IQIOStorageLis
         this.fluidMonitor = new QIOFluidMonitor(this,
               AEApi.instance().storage().getStorageChannel(IFluidStorageChannel.class));
         this.gasMonitor = Loader.isModLoaded(MekanismHooks.MEKANISM_ENERGISTICS_MOD_ID) ? QIOGasMonitor.create(this) : null;
+        this.essentiaMonitor = Loader.isModLoaded(MekanismHooks.THAUMIC_ENERGISTICS_MOD_ID) ? QIOEssentiaMonitor.create(this) : null;
         if (view != null) {
             bindView(view);
         }
@@ -66,6 +70,9 @@ final class QIOStorageMonitorable implements IStorageMonitorable, IQIOStorageLis
         }
         if (gasMonitor != null && channel == gasMonitor.getChannel()) {
             return (IMEMonitor<T>) gasMonitor;
+        }
+        if (essentiaMonitor != null && channel == essentiaMonitor.getChannel()) {
+            return (IMEMonitor<T>) essentiaMonitor;
         }
         return null;
     }
@@ -111,6 +118,9 @@ final class QIOStorageMonitorable implements IStorageMonitorable, IQIOStorageLis
         fluidMonitor.close();
         if (gasMonitor != null) {
             gasMonitor.close();
+        }
+        if (essentiaMonitor != null) {
+            essentiaMonitor.close();
         }
     }
 
@@ -175,6 +185,9 @@ final class QIOStorageMonitorable implements IStorageMonitorable, IQIOStorageLis
         if (gasMonitor != null) {
             gasMonitor.onStorageChanged(changes);
         }
+        if (essentiaMonitor != null) {
+            essentiaMonitor.onStorageChanged(changes);
+        }
     }
 
     private void prepareBindingChange() {
@@ -182,6 +195,9 @@ final class QIOStorageMonitorable implements IStorageMonitorable, IQIOStorageLis
         fluidMonitor.onBindingChanging();
         if (gasMonitor != null) {
             gasMonitor.onBindingChanging();
+        }
+        if (essentiaMonitor != null) {
+            essentiaMonitor.onBindingChanging();
         }
         releaseView();
     }
@@ -199,6 +215,9 @@ final class QIOStorageMonitorable implements IStorageMonitorable, IQIOStorageLis
         fluidMonitor.onBindingChanged();
         if (gasMonitor != null) {
             gasMonitor.onBindingChanged();
+        }
+        if (essentiaMonitor != null) {
+            essentiaMonitor.onBindingChanged();
         }
     }
 

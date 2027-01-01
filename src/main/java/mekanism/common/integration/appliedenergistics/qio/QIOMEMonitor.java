@@ -31,6 +31,8 @@ abstract class QIOMEMonitor<T extends IAEStack<T>> implements IMEMonitor<T> {
 
     private final QIOStorageMonitorable owner;
     private final IStorageChannel<T> channel;
+    /** Null for resources of other mods, see {@link #matches}. */
+    @Nullable
     private final QIOStorageResourceKind kind;
     private final Map<IMEMonitorHandlerReceiver<T>, Object> listeners = new IdentityHashMap<>();
     private final Map<UUID, Long> reportedAmounts = new LinkedHashMap<>();
@@ -40,10 +42,15 @@ abstract class QIOMEMonitor<T extends IAEStack<T>> implements IMEMonitor<T> {
     private boolean closed;
 
     QIOMEMonitor(QIOStorageMonitorable owner, IStorageChannel<T> channel,
-          QIOStorageResourceKind kind) {
+          @Nullable QIOStorageResourceKind kind) {
         this.owner = owner;
         this.channel = channel;
         this.kind = kind;
+    }
+
+    /** Whether this channel shows the resource. */
+    protected boolean matches(QIOStorageEntry entry) {
+        return entry.getKind() == kind;
     }
 
     QIOStorageMonitorable getOwner() {
@@ -180,7 +187,7 @@ abstract class QIOMEMonitor<T extends IAEStack<T>> implements IMEMonitor<T> {
         List<T> deltas = new ArrayList<>();
         for (QIOStorageChange change : changes.getChanges()) {
             QIOStorageEntry entry = change.getResource();
-            if (entry.getKind() != kind) {
+            if (!matches(entry)) {
                 continue;
             }
             UUID resource = entry.getResourceUUID();
@@ -284,7 +291,7 @@ abstract class QIOMEMonitor<T extends IAEStack<T>> implements IMEMonitor<T> {
         }
         Map<UUID, QIOStorageEntry> result = new LinkedHashMap<>();
         for (QIOStorageEntry entry : snapshot.getEntries()) {
-            if (entry.getKind() == kind && entry.getAmountClamped() > 0) {
+            if (matches(entry) && entry.getAmountClamped() > 0) {
                 result.put(entry.getResourceUUID(), entry);
             }
         }
